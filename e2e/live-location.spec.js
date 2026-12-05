@@ -7,12 +7,7 @@
  * proving a real `driver-location-updated` socket event arrived.
  */
 import { test, expect } from '@playwright/test';
-
-const BASE_URL = 'https://genzrides.vercel.app';
-const API_BASE = 'https://genzrides-backend.onrender.com/api';
-
-const CUSTOMER = { email: 'rahulrishabhh@gmail.com', password: '#Rahul2004' };
-const DRIVER  = { email: 'ragulpant421@gmail.com', password: '#Rahul2004' };
+import { BASE_URL, API_BASE, CUSTOMER, DRIVER } from './config.js';
 
 // Madurai pickup → Thirumangalam drop (short local hop so booking is cheap/fast)
 const PICKUP = { lat: 9.9252, lng: 78.1198, address: 'Madurai' };

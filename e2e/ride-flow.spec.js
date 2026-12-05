@@ -4,13 +4,7 @@
  * Customer books → Driver accepts → Ride progresses → Completion
  */
 import { test, expect } from '@playwright/test';
-
-const BASE_URL = 'https://genzrides.vercel.app';
-const API_BASE = 'https://genzrides-backend.onrender.com/api';
-
-const CUSTOMER = { email: 'rahulrishabhh@gmail.com', password: '#Rahul2004' };
-const DRIVER  = { email: 'ragulpant421@gmail.com', password: '#Rahul2004' };
-const ADMIN   = { email: 'rahulrp4021@gmail.com', password: '#Rahul2004' };
+import { BASE_URL, API_BASE, CUSTOMER, DRIVER, ADMIN } from './config.js';
 
 const RESULTS = [];
 function step(name, status, details = '') {
@@ -49,7 +43,7 @@ async function shot(page, name, ms = 2000) {
 }
 
 async function dismissActiveRide(page) {
-  const API = 'https://genzrides-backend.onrender.com/api';
+  const API = API_BASE;
   
   const result = await page.evaluate(async (apiBase) => {
     const tokens = JSON.parse(localStorage.getItem('authTokens') || '{}');
