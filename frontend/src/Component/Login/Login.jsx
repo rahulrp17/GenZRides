@@ -101,22 +101,22 @@ const Login = () => {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl rounded-[30px] w-full p-6 sm:p-8"
+        className="w-full border border-ed-rule bg-ed-canvas rounded-[10px] shadow-[0_20px_60px_rgba(26,26,26,0.08)] p-6 sm:p-8"
       >
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-[0_0_20px_rgba(34,197,94,0.4)]">
-            <CarFront size={22} className="text-white" />
+        <div className="flex items-start gap-3 mb-2">
+          <div className="w-11 h-11 shrink-0 rounded-[8px] bg-ed-wine flex items-center justify-center">
+            <CarFront size={22} className="text-ed-canvas" />
           </div>
-          <div>
-            <h2 className="font-display text-2xl font-bold text-white tracking-tight">
+          <div className="min-w-0">
+            <h2 className="font-editorial text-2xl font-bold text-ed-ink tracking-tight">
               {isCreateAccount ? "Create Account" : "Welcome Back!"}
             </h2>
-            <p className="text-green-400 text-xs font-semibold uppercase tracking-[0.18em]">
+            <p className="font-editorial-mono text-ed-wine text-[10px] uppercase tracking-[0.22em] mt-0.5">
               {isCreateAccount ? "Join the ride" : "Rider Login"}
             </p>
           </div>
         </div>
-        <p className="text-gray-400 mb-6 text-sm">
+        <p className="font-editorial-body text-ed-ink-soft mb-6 text-sm">
           {isCreateAccount
             ? "Join us and start booking cabs effortlessly."
             : "Please login to continue."}
@@ -128,13 +128,13 @@ const Login = () => {
         >
           {isCreateAccount && (
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-1.5">
+              <label htmlFor="name" className="block font-editorial-body text-sm font-semibold text-ed-ink mb-1.5">
                 Name
               </label>
               <input
                 id="name"
                 type="text"
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition"
+                className="w-full px-4 py-3 bg-white border border-ed-rule rounded-[6px] font-editorial-body text-ed-ink placeholder-ed-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine transition"
                 placeholder="Enter your name"
                 required
                 minLength={2}
@@ -146,13 +146,13 @@ const Login = () => {
           )}
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-1.5">
+            <label htmlFor="email" className="block font-editorial-body text-sm font-semibold text-ed-ink mb-1.5">
               Email Address
             </label>
             <input
               id="email"
               type="email"
-              className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition"
+              className="w-full px-4 py-3 bg-white border border-ed-rule rounded-[6px] font-editorial-body text-ed-ink placeholder-ed-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine transition"
               placeholder="Enter your email"
               required
               value={email}
@@ -162,13 +162,13 @@ const Login = () => {
 
           {isCreateAccount && (
             <div>
-              <label htmlFor="phone" className="block text-sm font-medium text-gray-300 mb-1.5">
+              <label htmlFor="phone" className="block font-editorial-body text-sm font-semibold text-ed-ink mb-1.5">
                 Phone Number
               </label>
               <input
                 id="phone"
                 type="tel"
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition"
+                className="w-full px-4 py-3 bg-white border border-ed-rule rounded-[6px] font-editorial-body text-ed-ink placeholder-ed-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine transition"
                 placeholder="10-digit mobile number"
                 required
                 pattern="[6-9]\d{9}"
@@ -182,14 +182,14 @@ const Login = () => {
           )}
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-300 mb-1.5">
+            <label htmlFor="password" className="block font-editorial-body text-sm font-semibold text-ed-ink mb-1.5">
               Password
             </label>
             <div className="relative">
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
-                className="w-full px-4 py-3 pr-11 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition"
+                className="w-full px-4 py-3 pr-11 bg-white border border-ed-rule rounded-[6px] font-editorial-body text-ed-ink placeholder-ed-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine transition"
                 placeholder="********"
                 required
                 minLength={isCreateAccount ? 8 : undefined}
@@ -199,20 +199,21 @@ const Login = () => {
               <button
                 type="button"
                 onClick={togglePassword}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-400 transition-colors"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ed-ink-soft/70 hover:text-ed-wine transition-colors"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
             {isCreateAccount ? (
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="font-editorial-body text-xs text-ed-ink-soft/80 mt-1">
                 Min 8 chars, 1 uppercase, 1 lowercase, 1 number
               </p>
             ) : (
               <div className="text-right mt-1.5">
                 <span
                   onClick={() => navigate("/forgot-password")}
-                  className="text-xs text-green-400 hover:text-green-300 hover:underline cursor-pointer font-medium"
+                  className="font-editorial-body text-xs font-semibold text-ed-wine hover:underline cursor-pointer"
                 >
                   Forgot Password?
                 </span>
@@ -223,7 +224,7 @@ const Login = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex justify-center items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] text-white font-semibold py-3 rounded-2xl transition-all disabled:opacity-50"
+            className="w-full flex justify-center items-center gap-2 bg-ed-wine text-ed-canvas font-editorial-body font-semibold py-3 rounded-[6px] transition-colors hover:bg-ed-ink disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -236,12 +237,12 @@ const Login = () => {
             )}
           </button>
 
-          <div className="text-center mt-4 text-sm text-gray-400">
+          <div className="text-center mt-4 font-editorial-body text-sm text-ed-ink-soft">
             {isCreateAccount ? (
               <p>
                 Already have an account?{" "}
                 <span
-                  className="text-green-400 hover:text-green-300 hover:underline cursor-pointer font-semibold"
+                  className="text-ed-wine hover:underline cursor-pointer font-semibold"
                   onClick={() => {
                     setIsCreateAccount(false);
                     resetForm();
@@ -254,7 +255,7 @@ const Login = () => {
               <p>
                 Don&apos;t have an account?{" "}
                 <span
-                  className="text-green-400 hover:text-green-300 hover:underline cursor-pointer font-semibold"
+                  className="text-ed-wine hover:underline cursor-pointer font-semibold"
                   onClick={() => {
                     setIsCreateAccount(true);
                     resetForm();

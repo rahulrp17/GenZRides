@@ -7,6 +7,7 @@ import { MapPin, ArrowRight, Clock3, Route, Wallet, Eye } from "lucide-react";
 import PageHero from "../../Component/Landing/PageHero";
 import { Reveal, SectionHeading, GlowBlobs } from "../../Component/Landing/Reveal";
 import { cardHover } from "../../Component/Landing/motion";
+import FareNotes from "../../components/shared/FareNotes";
 import { hero2, MaduraiRameshwaram, CoimbatoreSalem, ChennaiBangalore, ChennaiMadurai, TrichyChennai, ChennaiCoimbatore, MaduraiTrichy } from "../../assets/images";
 
 const slugOf = (from, to) => `${from.toLowerCase()}-to-${to.toLowerCase()}`;
@@ -95,78 +96,70 @@ const ROUTES = [
 ];
 
 const RouteCard = ({ r, i }) => (
-  <Reveal key={`${r.from}-${r.to}`} delay={(i % 3) * 0.1} className="h-full">
+  <Reveal key={`${r.from}-${r.to}`} delay={(i % 3) * 0.08} className="h-full">
     <Motion.div
       {...cardHover}
-      className="group relative flex flex-col h-full min-h-[28rem] rounded-[30px] overflow-hidden bg-white/[0.05] backdrop-blur-xl border border-white/10 hover:border-green-500/40 hover:shadow-[0_12px_60px_-16px_rgba(16,185,129,0.35)] transition-all duration-300"
+      className="group relative flex h-full flex-col overflow-hidden rounded-[8px] border border-ed-rule bg-white transition-colors duration-200 hover:border-ed-ink-soft/50"
     >
-      {/* top accent line */}
-      <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent z-10" />
-
-      {/* image */}
-      <div className="relative h-44 sm:h-48 overflow-hidden shrink-0">
+      <div className="relative h-44 shrink-0 overflow-hidden sm:h-48">
         <img
           src={r.img}
           alt={`${r.from} to ${r.to}`}
           loading="lazy"
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0f0d] via-transparent to-transparent" />
-        <span className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-black/60 backdrop-blur-md border border-white/15 flex items-center justify-center">
-          <Route size={15} className="text-emerald-300" />
-        </span>
-        <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-emerald-500/40 text-emerald-300 text-[9px] font-semibold uppercase tracking-widest">
-          {r.tag}
+        <div className="absolute inset-0 bg-gradient-to-t from-ed-ink/60 via-transparent to-transparent" />
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-ed-ink/55 px-2.5 py-1 font-editorial-mono text-[9px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-sm">
+          <Route size={10} /> {r.tag}
         </span>
       </div>
 
-      {/* body */}
       <div className="relative flex flex-1 flex-col p-5 sm:p-6">
-        <p className="flex items-center gap-1.5 text-emerald-400 text-[11px] font-semibold uppercase tracking-[0.18em]">
-          <MapPin size={13} />
+        <p className="flex items-center gap-1.5 font-editorial-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ed-wine">
+          <MapPin size={11} />
           {r.from}
-          <ArrowRight size={13} className="text-gray-500" />
-          <MapPin size={13} />
+          <ArrowRight size={11} className="text-ed-ink-soft/40" />
           {r.to}
         </p>
-        <h3 className="font-display text-2xl font-bold text-white leading-tight mt-1.5">
+        <h3 className="mt-1.5 font-editorial text-2xl font-bold leading-tight text-ed-ink">
           {r.from} → {r.to}
         </h3>
-        <p className="text-gray-400 text-[13px] leading-relaxed mt-1.5">{r.desc}</p>
+        <p className="mt-1.5 font-editorial-body text-[13px] leading-[1.7] text-ed-ink-soft/80">
+          {r.desc}
+        </p>
 
-        <div className="flex flex-wrap gap-2 mt-3">
+        <div className="mt-3 flex flex-wrap gap-2">
           {r.meta.map((m) => (
             <span
               key={m}
-              className="inline-flex items-center gap-1 text-[11px] text-gray-300 bg-white/[0.06] border border-white/10 rounded-full px-2.5 py-1"
+              className="inline-flex items-center gap-1 rounded-[4px] border border-ed-rule px-2 py-1 font-editorial-mono text-[10px] text-ed-ink-soft/80"
             >
-              <Clock3 size={11} className="text-emerald-400" /> {m}
+              <Clock3 size={10} className="text-ed-navy" /> {m}
             </span>
           ))}
         </div>
 
-        <div className="flex items-center gap-3 mt-3.5 flex-1">
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-full px-3 py-1.5">
+        <div className="mt-3.5 flex flex-1 flex-wrap items-center gap-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-ed-rule bg-ed-parchment px-2.5 py-1.5 font-editorial-mono text-[11px] font-medium tabular-nums text-ed-ink">
             <Wallet size={12} /> {r.fare}
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-gray-300 bg-white/[0.06] border border-white/10 rounded-full px-3 py-1.5">
-            <Route size={12} className="text-gray-400" /> {r.distance}
+          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-ed-rule px-2.5 py-1.5 font-editorial-mono text-[11px] text-ed-ink-soft/70">
+            <Route size={12} /> {r.distance}
           </span>
         </div>
 
-        {/* action buttons */}
-        <div className="flex flex-col xs:flex-row sm:flex-row gap-2.5 mt-4 pt-4 border-t border-white/10">
+        <div className="mt-4 flex flex-col gap-2 border-t border-ed-rule pt-4 sm:flex-row">
           <Link
             to={`/routes/${slugOf(r.from, r.to)}`}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 rounded-2xl bg-white/[0.07] border border-white/15 text-sm font-semibold text-white hover:border-emerald-500/50 hover:text-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.25)] active:scale-[0.98] transition-all"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[6px] border border-ed-ink-soft px-3 py-2.5 font-editorial-body text-[12px] font-bold text-ed-ink transition-colors duration-200 hover:bg-ed-parchment"
           >
-            <Eye size={15} /> View Details
+            <Eye size={13} /> View Details
           </Link>
           <Link
             to="/booking"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-semibold hover:shadow-[0_0_25px_rgba(16,185,129,0.45)] active:scale-[0.98] transition-all"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[6px] bg-ed-ink px-3 py-2.5 font-editorial-body text-[12px] font-bold text-white transition-colors duration-200 hover:bg-ed-wine"
           >
-            Book This Route <ArrowRight size={15} />
+            Book This Route <ArrowRight size={13} />
           </Link>
         </div>
       </div>
@@ -175,7 +168,7 @@ const RouteCard = ({ r, i }) => (
 );
 
 const PopularRoutes = () => (
-  <main className="bg-black text-white overflow-x-clip">
+  <main className="overflow-x-clip bg-white font-editorial-body text-ed-ink">
     <SEO
       title="Popular Cab Routes — Chennai, Madurai, Bangalore & More"
       description="Top intercity cab routes: Chennai to Bangalore, Madurai, Trichy to Chennai and more. Fixed transparent fares with verified drivers."
@@ -191,16 +184,16 @@ const PopularRoutes = () => (
       img={hero2}
     />
 
-    <section className="relative py-14 sm:py-20">
+    <section className="relative overflow-hidden bg-white py-[clamp(3.5rem,7vw,6rem)]">
       <GlowBlobs />
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <div className="relative mx-auto w-full max-w-[1280px] px-6">
         <SectionHeading
           eyebrow="Top journeys"
           title="Our most-booked routes"
           sub="Tap any card to view route details or start an instant booking."
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 items-stretch">
+        <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {ROUTES.map((r, i) => (
             <RouteCard key={`${r.from}-${r.to}`} r={r} i={i} />
           ))}
@@ -209,27 +202,30 @@ const PopularRoutes = () => (
           <Reveal delay={0.2} className="h-full">
             <Motion.div
               {...cardHover}
-              className="relative flex flex-col justify-center items-start h-full min-h-[28rem] rounded-[30px] bg-gradient-to-br from-green-500/15 to-emerald-600/10 border border-green-500/30 backdrop-blur-lg p-6 sm:p-8 overflow-hidden"
+              className="relative flex h-full flex-col justify-center overflow-hidden rounded-[8px] border border-ed-rule bg-ed-parchment/50 p-6 sm:p-8"
             >
-              <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
-              <span className="w-12 h-12 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-600 flex items-center justify-center mb-4 shadow-[0_0_25px_rgba(34,197,94,0.4)]">
-                <Route size={22} className="text-white" />
+              <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-[6px] border border-ed-rule bg-white">
+                <Route size={22} className="text-ed-navy" />
               </span>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
-                Make Your Own Journey!
+              <h3 className="font-editorial text-2xl font-bold leading-tight text-ed-ink sm:text-[1.75rem]">
+                Make your own journey
               </h3>
-              <p className="text-gray-300 text-sm mt-2 leading-relaxed">
+              <p className="mt-2 font-editorial-body text-sm leading-[1.7] text-ed-ink-soft/80">
                 120+ towns served across Tamil Nadu and beyond. If there&apos;s a road, we&apos;ll drive it.
               </p>
               <Link
                 to="/booking"
-                className="inline-flex items-center gap-2 mt-5 px-6 py-3 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-semibold hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all"
+                className="mt-5 inline-flex w-fit items-center gap-2 rounded-[6px] bg-ed-ink px-6 py-3 font-editorial-body text-sm font-bold text-white transition-colors duration-200 hover:bg-ed-wine"
               >
-                Book Custom Trip <ArrowRight size={16} />
+                Book custom trip <ArrowRight size={16} />
               </Link>
             </Motion.div>
           </Reveal>
         </div>
+
+        <Reveal delay={0.15} className="mt-10">
+          <FareNotes variant="editorial" />
+        </Reveal>
       </div>
     </section>
   </main>

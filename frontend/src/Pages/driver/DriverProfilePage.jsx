@@ -9,6 +9,8 @@ import useAuth from '../../hooks/useAuth';
 import { CardSkeleton } from '../../components/shared/Skeleton';
 import ErrorState from '../../components/shared/ErrorState';
 import ProfileCard from '../../components/profile/ProfileCard';
+import ProfileTabs from '../../components/profile/ProfileTabs';
+import { LedgerPanel, LedgerRows, LedgerGrid } from '../../components/profile/ProfileLedger';
 import EditProfileModal from '../../components/profile/EditProfileModal';
 
 const TABS = [
@@ -18,12 +20,15 @@ const TABS = [
 ];
 
 const STATUS_TONE = {
-  Pending: 'bg-amber-500/15 text-amber-300 border-amber-500/25',
-  Approved: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25',
-  Rejected: 'bg-red-500/15 text-red-300 border-red-500/25',
+  Pending: 'border-amber-300 bg-amber-50 text-amber-800',
+  Approved: 'border-emerald-300 bg-emerald-50 text-emerald-800',
+  Rejected: 'border-red-300 bg-red-50 text-red-700',
 };
 
 const MAX_YEAR = new Date().getFullYear() + 1;
+
+const inputClass =
+  'w-full px-3 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder-ed-ink-soft/50 text-sm outline-none transition-colors focus:border-ed-wine focus:ring-1 focus:ring-ed-wine/20';
 
 const DriverProfile = () => {
   const { user, refreshUser } = useAuth();
@@ -100,7 +105,7 @@ const DriverProfile = () => {
 
   if (isLoading) {
     return (
-      <div className="max-w-2xl mx-auto space-y-6 pt-2 sm:pt-4">
+      <div className="max-w-3xl mx-auto space-y-6 pt-2 sm:pt-4">
         <CardSkeleton />
         <CardSkeleton />
       </div>
@@ -121,9 +126,9 @@ const DriverProfile = () => {
 
   const badges = [];
   if (d.approvalStatus) {
-    badges.push({ label: d.approvalStatus, className: STATUS_TONE[d.approvalStatus] || 'bg-white/5 text-gray-300 border-white/10' });
+    badges.push({ label: d.approvalStatus, className: STATUS_TONE[d.approvalStatus] });
   }
-  if (d.isOnline) badges.push({ label: 'Online', className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25' });
+  if (d.isOnline) badges.push({ label: 'Online', className: 'border-emerald-300 bg-emerald-50 text-emerald-800' });
   if (d.documents?.documentVerification && d.documents.documentVerification !== 'Pending') {
     badges.push({ label: `Docs: ${d.documents.documentVerification}` });
   }
@@ -144,8 +149,14 @@ const DriverProfile = () => {
   };
 
   return (
-    <Motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-2xl mx-auto space-y-6 pt-2 sm:pt-4">
-      <h1 className="font-display text-2xl font-bold text-white tracking-tight">Driver Profile</h1>
+    <Motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="max-w-3xl mx-auto">
+      <header className="mb-6">
+        <p className="text-[10px] uppercase tracking-[0.22em] text-ed-wine">Driver record</p>
+        <h1 className="font-display text-3xl sm:text-4xl text-ed-ink mt-1">Driver Profile</h1>
+        <p className="text-sm text-ed-ink-soft mt-1.5">
+          Identity, vehicle assignment, and sign-in credentials.
+        </p>
+      </header>
 
       <ProfileCard
         name={user?.name}
@@ -155,100 +166,90 @@ const DriverProfile = () => {
         roleLabel="Driver"
         badges={badges}
         stats={stats}
-        accent="emerald"
         onEdit={() => setEditOpen(true)}
         onAvatarChange={(file) => imageMutation.mutate(file)}
         uploading={imageMutation.isPending}
       />
 
-      {/* Tabs */}
-      <div className="flex gap-1 bg-white/10 rounded-xl p-1" role="tablist" aria-label="Profile sections">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 flex-1 justify-center py-2.5 min-h-[44px] rounded-lg text-sm font-medium transition ${
-              activeTab === tab.id ? 'bg-white/10 text-white shadow-sm' : 'text-gray-400 hover:text-gray-300'
-            }`}
-          >
-            <tab.Icon size={16} /> {tab.label}
-          </button>
-        ))}
+      <div className="mt-6">
+        <ProfileTabs tabs={TABS} active={activeTab} onChange={setActiveTab} />
       </div>
 
       {/* Account details (read-only, from backend) */}
       {activeTab === 'profile' && (
-        <div className="bg-white/5 backdrop-blur-lg rounded-[30px] p-6 shadow-sm border border-white/10 space-y-3">
-          <h3 className="text-sm font-semibold text-white">Account Details</h3>
-          {[
-            { label: 'Full Name', value: user?.name || '—' },
-            { label: 'Email', value: user?.email || '—' },
-            { label: 'Phone', value: user?.phone || '—' },
-            { label: 'License Number', value: d.licenseNumber || '—' },
-            { label: 'Aadhaar', value: d.aadhaarNumber ? `**** **** ${String(d.aadhaarNumber).slice(-4)}` : '—' },
-          ].map((row) => (
-            <div key={row.label} className="bg-white/5 rounded-xl px-4 py-3">
-              <p className="text-[11px] text-gray-500 uppercase tracking-wider">{row.label}</p>
-              <p className="font-medium text-white mt-0.5 break-words">{row.value}</p>
-            </div>
-          ))}
-          <p className="text-xs text-gray-500">License and identity details are verified by support — only name and vehicle info can be edited here.</p>
-        </div>
+        <LedgerPanel
+          title="Account Details"
+          footnote="License and identity details are verified by support — only name and vehicle info can be edited here."
+          className="mt-4"
+        >
+          <LedgerRows
+            rows={[
+              { label: 'Full Name', value: user?.name || '—' },
+              { label: 'Email', value: user?.email || '—' },
+              { label: 'Phone', value: user?.phone || '—', mono: true },
+              { label: 'License Number', value: d.licenseNumber || '—', mono: true },
+              {
+                label: 'Aadhaar',
+                value: d.aadhaarNumber ? `**** **** ${String(d.aadhaarNumber).slice(-4)}` : '—',
+                mono: true,
+              },
+            ]}
+          />
+        </LedgerPanel>
       )}
 
       {/* Vehicle details (read-only snapshot; editable fields live in Update Profile) */}
       {activeTab === 'vehicle' && (
-        <div className="bg-white/5 backdrop-blur-lg rounded-[30px] p-6 shadow-sm border border-white/10 space-y-3">
-          <div className="flex items-center gap-2">
-            <Car size={18} className="text-emerald-400" />
-            <h3 className="text-sm font-semibold text-white">Vehicle Details</h3>
-          </div>
+        <div className="mt-4 space-y-4">
           {vehicleType && (
-            <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4">
-              <p className="text-xs text-gray-400 mb-1">Vehicle Type</p>
-              <p className="text-sm font-semibold text-emerald-400">{vehicleType.name || 'N/A'}</p>
-              {vehicleType.seats && <p className="text-xs text-gray-400 mt-0.5">{vehicleType.seats} seats</p>}
+            <div className="bg-ed-canvas border border-ed-rule border-l-[3px] border-l-ed-wine px-5 py-4">
+              <p className="text-[10px] uppercase tracking-[0.16em] text-ed-ink-soft/70">Assigned Cab Type</p>
+              <p className="font-display text-xl text-ed-ink mt-1">{vehicleType.name || 'N/A'}</p>
+              {vehicleType.seats && (
+                <p className="text-[11px] text-ed-ink-soft/70 mt-0.5">{vehicleType.seats} seats</p>
+              )}
             </div>
           )}
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { label: 'Brand', value: d.vehicleBrand || '—' },
-              { label: 'Model', value: d.vehicleModel || '—' },
-              { label: 'Color', value: d.vehicleColor || '—' },
-              { label: 'Year', value: d.vehicleYear || '—' },
-              { label: 'Vehicle Number', value: d.vehicleNumber || '—' },
-              { label: 'Seats', value: d.seats ?? '—' },
-            ].map((row) => (
-              <div key={row.label} className="bg-white/5 rounded-xl px-4 py-3 min-w-0">
-                <p className="text-[11px] text-gray-500 uppercase tracking-wider">{row.label}</p>
-                <p className="font-medium text-white mt-0.5 truncate">{row.value}</p>
-              </div>
-            ))}
-          </div>
+          <LedgerPanel title="Vehicle Details">
+            <LedgerGrid
+              rows={[
+                { label: 'Brand', value: d.vehicleBrand || '—' },
+                { label: 'Model', value: d.vehicleModel || '—' },
+                { label: 'Color', value: d.vehicleColor || '—' },
+                { label: 'Year', value: d.vehicleYear || '—' },
+                { label: 'Vehicle Number', value: d.vehicleNumber || '—' },
+                { label: 'Seats', value: d.seats ?? '—' },
+              ]}
+            />
+          </LedgerPanel>
         </div>
       )}
 
       {/* Password */}
       {activeTab === 'password' && (
-        <div className="bg-white/5 backdrop-blur-lg rounded-[30px] p-6 shadow-sm border border-white/10">
-          <div className="mb-4">
-            <h3 className="text-sm font-medium text-gray-300">Change Password</h3>
-            <p className="text-xs text-gray-500 mt-0.5">You will remain logged in after changing your password.</p>
-          </div>
-          <form onSubmit={handleSubmitPassword((data) => passwordMutation.mutate(data))} className="space-y-4">
+        <LedgerPanel
+          title="Change Password"
+          description="You will remain logged in after changing your password."
+          className="mt-4"
+        >
+          <form onSubmit={handleSubmitPassword((data) => passwordMutation.mutate(data))} className="p-5 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">Current Password</label>
+              <label className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ed-ink-soft/70 mb-1.5">
+                Current Password
+              </label>
               <input
                 type="password"
                 {...registerPassword('currentPassword', { required: 'Required' })}
-                className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none"
+                className={inputClass}
               />
-              {passwordErrors.currentPassword && <p className="text-red-500 text-xs mt-1">{passwordErrors.currentPassword.message}</p>}
+              {passwordErrors.currentPassword && (
+                <p className="text-red-600 text-xs mt-1">{passwordErrors.currentPassword.message}</p>
+              )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">New Password</label>
+              <label className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ed-ink-soft/70 mb-1.5">
+                New Password
+              </label>
               <input
                 type="password"
                 {...registerPassword('newPassword', {
@@ -256,26 +257,27 @@ const DriverProfile = () => {
                   minLength: { value: 8, message: 'Min 8 characters' },
                   pattern: { value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, message: 'Must include uppercase, lowercase, and number' },
                 })}
-                className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none"
+                className={inputClass}
               />
-              {passwordErrors.newPassword && <p className="text-red-500 text-xs mt-1">{passwordErrors.newPassword.message}</p>}
+              {passwordErrors.newPassword && (
+                <p className="text-red-600 text-xs mt-1">{passwordErrors.newPassword.message}</p>
+              )}
             </div>
             <button
               type="submit"
               disabled={passwordMutation.isPending}
-              className="flex items-center gap-2 px-6 py-2.5 min-h-[44px] bg-emerald-600 text-white rounded-xl font-medium hover:bg-emerald-700 transition disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-ed-wine text-ed-canvas text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-ed-ink transition-colors disabled:opacity-50"
             >
-              <Lock size={16} /> {passwordMutation.isPending ? 'Changing...' : 'Change Password'}
+              <Lock size={14} /> {passwordMutation.isPending ? 'Changing...' : 'Change Password'}
             </button>
           </form>
-        </div>
+        </LedgerPanel>
       )}
 
       <EditProfileModal
         open={editOpen}
         onClose={() => setEditOpen(false)}
         title="Update Profile"
-        accent="emerald"
         defaultValues={editDefaults}
         fields={[
           {

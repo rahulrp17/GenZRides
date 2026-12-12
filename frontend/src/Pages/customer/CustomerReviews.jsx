@@ -134,14 +134,14 @@ const Reviews = () => {
         <form onSubmit={handleSubmit((data) => reviewMutation.mutate(data))} className="space-y-4">
           {completedBookings?.length > 1 && (
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">Ride</label>
+              <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Ride</label>
               <select
                 value={selectedBooking?._id || ''}
                 onChange={(e) => setSelectedBooking(completedBookings.find((b) => b._id === e.target.value) || null)}
-                className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-green-500/30 focus:border-green-500 outline-none [color-scheme:dark]"
+                className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink rounded-[6px] text-sm focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine outline-none"
               >
                 {completedBookings.map((b) => (
-                  <option key={b._id} value={b._id} className="bg-gray-900">
+                  <option key={b._id} value={b._id}>
                     {b.pickup?.address?.slice(0, 24) || 'Ride'} → {b.drop?.address?.slice(0, 24) || ''} · ₹{Number(b.finalFare ?? 0).toLocaleString('en-IN')}
                   </option>
                 ))}
@@ -149,18 +149,19 @@ const Reviews = () => {
             </div>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">Rating</label>
+            <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-2">Rating</label>
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => { setRating(s); setValue('rating', s, { shouldValidate: true }); }}
-                  className="p-1"
+                  className="p-1 min-w-[40px] min-h-[40px] grid place-items-center"
+                  aria-label={`${s} star${s > 1 ? 's' : ''}`}
                 >
                   <Star
                     size={28}
-                    className={s <= rating ? 'fill-amber-400 text-amber-400' : 'text-gray-500 hover:text-amber-200'}
+                    className={s <= rating ? 'fill-amber-500 text-amber-500' : 'text-ed-rule hover:text-amber-300'}
                   />
                 </button>
               ))}
@@ -168,18 +169,18 @@ const Reviews = () => {
             <input type="hidden" {...register('rating', { required: true })} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">Review (optional)</label>
+            <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Review (optional)</label>
             <textarea
               {...register('review')}
               rows={3}
               placeholder="Tell us about your experience..."
-              className="w-full px-4 py-2.5 border border-white/10 rounded-xl focus:ring-2 focus:ring-green-500/30 focus:border-green-500 outline-none resize-none"
+              className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink text-sm placeholder:text-ed-ink-soft/40 rounded-[6px] focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine outline-none resize-none"
             />
           </div>
           <button
             type="submit"
             disabled={reviewMutation.isPending}
-            className="w-full py-2.5 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-medium hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all disabled:opacity-50"
+            className="w-full py-2.5 min-h-[44px] bg-ed-wine text-ed-canvas rounded-[6px] font-semibold text-sm hover:bg-ed-wine/90 transition-colors disabled:opacity-50"
           >
             {reviewMutation.isPending ? 'Submitting...' : 'Submit Review'}
           </button>

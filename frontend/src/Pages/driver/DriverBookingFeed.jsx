@@ -11,12 +11,12 @@ import {
   Ban,
   RefreshCw,
   Wallet,
-  Sparkles,
   ArrowRight,
   Repeat,
   Check,
   Eye,
   Loader2,
+  User,
 } from "lucide-react";
 import { bookingAPI, driverAPI } from "../../services/endpoints";
 import { TableSkeleton } from "../../components/shared/Skeleton";
@@ -25,6 +25,7 @@ import EmptyState from "../../components/shared/EmptyState";
 import SearchBar from "../../components/shared/SearchBar";
 import ViewToggle from "../../components/shared/ViewToggle";
 import GlassTable from "../../components/shared/GlassTable";
+import Pagination from "../../components/shared/Pagination";
 import useDebounce from "../../hooks/useDebounce";
 import { useSocket } from "../../Context/SocketContext";
 import { BookingStatusBadge } from "../../utils/bookingStatus";
@@ -68,14 +69,28 @@ const DriverBookingFeed = ({
   const [payTab, setPayTab] = useState("all");
   const [sort, setSort] = useState("newest");
   const [search, setSearch] = useState("");
+  // Client-side paging: the API returns a bounded queue, but rendering all of
+  // it produced 6,000px-long pages. Ten rows per page keeps filters and the
+  // first row on screen together.
+  const PAGE_SIZE = 10;
+  const [page, setPage] = useState(1);
   // Debounced client-side filter over the fetched queue (bounded rows by
   // the API, so no backend round-trip is needed per keystroke).
   const debouncedSearch = useDebounce(search, 300);
   const [view, setView] = useState(() => {
+    // Drivers work from phones, and a seven-column table means horizontal
+    // panning there — so cards is the default below lg. The table stays the
+    // desktop default for "mine" and is still one tap away on mobile.
+    const fallback = () => {
+      if (mode !== "mine") return "cards";
+      return typeof window !== "undefined" && window.innerWidth >= 1024
+        ? "table"
+        : "cards";
+    };
     try {
-      return localStorage.getItem(storageKey) || "cards";
+      return localStorage.getItem(storageKey) || fallback();
     } catch {
-      return "cards";
+      return fallback();
     }
   });
   const changeView = (v) => {
@@ -297,6 +312,19 @@ const DriverBookingFeed = ({
   const freshRow = (b) =>
     isFresh(b._id) ? "bg-emerald-500/10 animate-pulse" : "";
 
+  // Keep the page in range when filters shrink the result set.
+  const totalPages = Math.max(1, Math.ceil(bookings.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageRows = useMemo(
+    () => bookings.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [bookings, safePage],
+  );
+
+  // Any filter change resets to the first page.
+  useEffect(() => {
+    setPage(1);
+  }, [payTab, sort, debouncedSearch]);
+
   if (isError) {
     return (
       <ErrorState
@@ -337,13 +365,13 @@ const DriverBookingFeed = ({
     const round = type === "Round Trip";
     return (
       <span
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border backdrop-blur ${
+        className={`inline-flex items-center gap-1 rounded-[3px] border px-1.5 py-0.5 text-[10px] font-semibold ${
           round
-            ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-            : "bg-sky-500/15 text-sky-300 border-sky-500/30"
+            ? "border-ed-wine/25 bg-ed-wine/[0.06] text-ed-wine"
+            : "border-ed-rule bg-ed-parchment/60 text-ed-ink-soft/80"
         }`}
       >
-        {round ? <Repeat size={12} /> : <ArrowRight size={12} />}
+        {round ? <Repeat size={11} /> : <ArrowRight size={11} />}
         {type || "One Way"}
       </span>
     );
@@ -355,10 +383,10 @@ const DriverBookingFeed = ({
       header: "Booking",
       cell: (b) => (
         <div className="min-w-[130px]">
-          <p className="font-mono text-xs text-gray-400">
+          <p className="font-mono text-[11px] text-ed-ink-soft/50">
             #{b._id?.slice(-6).toUpperCase()}
           </p>
-          <p className="text-[11px] text-gray-500 mt-0.5 whitespace-nowrap">
+          <p className="text-[11px] text-ed-ink-soft/50 mt-0.5 whitespace-nowrap">
             {formatBookedOn(b.createdAt)}
           </p>
         </div>
@@ -369,17 +397,17 @@ const DriverBookingFeed = ({
       cell: (b) => (
         <div className="min-w-[180px] max-w-[260px]">
           <p
-            className="text-xs text-gray-300 truncate"
+            className="text-[12px] text-ed-ink truncate"
             title={b.pickup?.address}
           >
-            <span className="text-green-400 font-bold">↑ </span>
+            <span className="text-emerald-700 font-bold">↑ </span>
             {b.pickup?.address || "N/A"}
           </p>
           <p
-            className="text-xs text-gray-300 truncate mt-1"
+            className="text-[12px] text-ed-ink-soft/70 truncate mt-1"
             title={b.drop?.address}
           >
-            <span className="text-red-400 font-bold">↓ </span>
+            <span className="text-red-700 font-bold">↓ </span>
             {b.drop?.address || "N/A"}
           </p>
         </div>
@@ -389,10 +417,10 @@ const DriverBookingFeed = ({
       header: "Customer",
       cell: (b) => (
         <div className="min-w-[120px] max-w-[180px]">
-          <p className="text-sm font-semibold text-white truncate">
+          <p className="text-[13px] font-semibold text-ed-ink truncate">
             {b.customer?.name || b.guestName || "Guest"}
           </p>
-          <p className="text-[11px] text-gray-500 truncate">
+          <p className="text-[11px] text-ed-ink-soft/50 truncate">
             {b.customer?.phone || b.guestPhone || ""}
           </p>
         </div>
@@ -417,7 +445,7 @@ const DriverBookingFeed = ({
       tdClassName: "text-right",
       thClassName: "text-right",
       cell: (b) => (
-        <span className="font-bold text-white tabular-nums whitespace-nowrap">
+        <span className="font-editorial text-[13px] font-semibold text-ed-ink tabular-nums whitespace-nowrap">
           ₹{(b.estimatedFare ?? 0).toLocaleString("en-IN")}
         </span>
       ),
@@ -425,7 +453,7 @@ const DriverBookingFeed = ({
     {
       header: "Pickup At",
       cell: (b) => (
-        <span className="text-xs text-gray-300 whitespace-nowrap">
+        <span className="text-[12px] text-ed-ink-soft/70 whitespace-nowrap">
           {formatDateTime(b.pickupDateTime)}
         </span>
       ),
@@ -441,7 +469,7 @@ const DriverBookingFeed = ({
               onClick={() => openBooking(b._id)}
               title="View details"
               aria-label={`View booking ${b._id?.slice(-6)}`}
-              className="p-2 min-w-[40px] min-h-[40px] inline-flex items-center justify-center bg-white/5 border border-white/10 text-gray-300 rounded-2xl text-xs hover:bg-white/10 transition"
+              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[5px] border border-ed-rule bg-ed-canvas text-ed-ink-soft transition-colors hover:bg-ed-parchment hover:text-ed-ink"
             >
               <Eye size={14} />
             </button>
@@ -452,7 +480,7 @@ const DriverBookingFeed = ({
                   disabled={acting}
                   title="Accept request"
                   aria-label={`Accept booking ${b._id?.slice(-6)}`}
-                  className="p-2 min-w-[40px] min-h-[40px] inline-flex items-center justify-center bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-2xl text-xs hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] active:scale-[0.98] transition-all disabled:opacity-50"
+                  className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[5px] bg-ed-wine text-ed-canvas transition-colors hover:bg-ed-ink disabled:opacity-50"
                 >
                   {acceptingId === b._id ? (
                     <Loader2 size={14} className="animate-spin" />
@@ -465,7 +493,7 @@ const DriverBookingFeed = ({
                   disabled={acting}
                   title="Reject request"
                   aria-label={`Reject request ${b._id?.slice(-6)}`}
-                  className="p-2 min-w-[40px] min-h-[40px] inline-flex items-center justify-center bg-red-500/15 border border-red-500/25 text-red-300 rounded-2xl text-xs hover:bg-red-500/25 transition disabled:opacity-50"
+                  className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[5px] border border-red-300 bg-ed-canvas text-red-700 transition-colors hover:bg-red-50 disabled:opacity-50"
                 >
                   <Ban size={14} />
                 </button>
@@ -479,129 +507,112 @@ const DriverBookingFeed = ({
 
   return (
     <Motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="space-y-4 sm:space-y-6 min-w-0"
+      transition={{ duration: 0.3 }}
+      className="min-w-0 space-y-3.5"
     >
-      {/* ── Hero panel: headline + live stats + refresh ─────────── */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-emerald-500/15 via-white/5 to-transparent p-4 sm:p-6">
-        <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 bg-emerald-500/20 blur-[100px]" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
-        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between min-w-0">
-          <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
-              <Sparkles size={12} /> {eyebrow}
-              <span className="relative flex w-1.5 h-1.5 ml-1">
-                <span className="absolute inline-flex w-full h-full rounded-full bg-emerald-400 opacity-60 animate-ping" />
-                <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              </span>
-            </p>
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight mt-1">
+      {/* ── Compact header: title row + inline figures ─────────── */}
+      <div className="border-b border-ed-rule pb-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2.5">
+            <h1 className="min-w-0 font-editorial text-xl font-semibold leading-tight text-ed-ink sm:text-2xl">
               {title}
             </h1>
-            <p className="text-xs text-gray-400 mt-1">
-              {isLoading ? "Finding rides near you…" : subtitle}
-            </p>
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium text-ed-wine">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ed-wine/50 opacity-60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-ed-wine" />
+              </span>
+              {eyebrow}
+            </span>
           </div>
-          <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:min-w-[380px]">
-            <div className="bg-black/30 border border-white/10 rounded-2xl px-3 py-2.5 text-center min-w-0">
-              <p className="text-lg sm:text-xl font-bold text-white leading-none">
-                {isLoading ? "–" : allBookings.length}
-              </p>
-              <p className="text-[10px] sm:text-[11px] text-gray-400 mt-1 truncate">
-                Rides open
-              </p>
-            </div>
-            <div className="bg-black/30 border border-white/10 rounded-2xl px-3 py-2.5 text-center min-w-0">
-              <p className="text-lg sm:text-xl font-bold text-emerald-300 leading-none truncate">
-                ₹{isLoading ? "–" : stats.total.toLocaleString("en-IN")}
-              </p>
-              <p className="text-[10px] sm:text-[11px] text-gray-400 mt-1 truncate">
-                Potential value
-              </p>
-            </div>
-            <div className="bg-black/30 border border-white/10 rounded-2xl px-3 py-2.5 text-center min-w-0">
-              <p className="text-lg sm:text-xl font-bold text-white leading-none">
-                {isLoading ? "–" : `${stats.avg.toFixed(0)} km`}
-              </p>
-              <p className="text-[10px] sm:text-[11px] text-gray-400 mt-1 truncate">
-                Avg trip
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="relative mt-4 flex flex-col sm:flex-row gap-2">
+
           <button
             onClick={() => refetch()}
             disabled={isFetching}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-2xl px-5 py-2.5 min-h-[44px] text-sm hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-60"
+            title={liveSubtitle}
+            className="inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-[6px] border border-ed-rule bg-ed-canvas px-2.5 py-1.5 text-[12px] font-semibold text-ed-ink-soft transition-colors hover:bg-ed-parchment hover:text-ed-ink disabled:opacity-60 sm:min-h-0"
           >
-            <RefreshCw size={15} className={isFetching ? "animate-spin" : ""} />
-            {isFetching ? "Refreshing…" : "Refresh now"}
+            <RefreshCw size={13} className={isFetching ? "animate-spin" : ""} />
+            <span>{isFetching ? "Refreshing…" : "Refresh"}</span>
           </button>
-          <p className="text-[11px] text-gray-500 self-center hidden md:block">
-            {liveSubtitle}
+        </div>
+
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="line-clamp-2 text-[11px] text-ed-ink-soft/60 sm:max-w-[58%] sm:truncate">
+            {isLoading ? "Finding rides near you…" : subtitle}
           </p>
+          <dl className="grid shrink-0 grid-cols-3 divide-x divide-ed-rule overflow-hidden rounded-[6px] border border-ed-rule bg-ed-canvas sm:w-auto">
+            {[
+              { value: isLoading ? "–" : allBookings.length, label: "open", tone: "text-ed-ink" },
+              {
+                value: isLoading ? "–" : `₹${stats.total.toLocaleString("en-IN")}`,
+                label: "value",
+                tone: "text-ed-wine",
+              },
+              {
+                value: isLoading ? "–" : `${stats.avg.toFixed(0)} km`,
+                label: "avg trip",
+                tone: "text-ed-ink",
+              },
+            ].map((s) => (
+              <div
+                key={s.label}
+                className="flex min-w-0 flex-col items-center gap-0.5 px-2 py-1.5 sm:flex-row sm:items-baseline sm:gap-1.5 sm:px-3"
+              >
+                <dd className={`font-editorial text-[15px] font-semibold leading-none tabular-nums ${s.tone}`}>
+                  {s.value}
+                </dd>
+                <dt className="truncate text-[10px] uppercase tracking-[0.1em] text-ed-ink-soft/50">
+                  {s.label}
+                </dt>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
 
       {hasActiveRide && (
-        <div className="relative overflow-hidden flex items-start gap-3 bg-gradient-to-br from-amber-500/15 to-amber-500/5 border border-amber-500/30 rounded-3xl p-4 sm:p-5">
-          <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-amber-400/70 via-amber-400/20 to-transparent" />
-          <span className="w-9 h-9 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center shrink-0">
-            <Ban size={17} className="text-amber-400" />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[8px] border border-amber-500/30 bg-amber-500/[0.06] px-3.5 py-2.5">
+          <span className="inline-flex min-w-0 items-center gap-2 text-[12px] text-ed-ink">
+            <Ban size={14} className="shrink-0 text-amber-700" />
+            <span className="truncate">
+              <span className="font-semibold">Active ride</span>
+              <span className="text-ed-ink-soft/70">
+                {" "}· {displayStatus(activeRide.bookingStatus)} — new requests paused
+              </span>
+            </span>
           </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-white">
-              Active ride · {displayStatus(activeRide.bookingStatus)}
-            </p>
-            <p className="text-xs text-slate-200/70 mt-1">
-              New requests are paused until your current ride completes or is
-              cancelled.
-            </p>
-            <button
-              onClick={() => navigate("/driver/ride")}
-              className="mt-3 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-2xl text-xs font-semibold hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] active:scale-[0.98] transition-all"
-            >
-              Go to Current Ride <ArrowRight size={14} />
-            </button>
-          </div>
+          <button
+            onClick={() => navigate("/driver/ride")}
+            className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-[5px] bg-ed-wine px-3 py-1.5 text-[11px] font-semibold text-ed-canvas transition-colors hover:bg-ed-ink"
+          >
+            Current ride <ArrowRight size={12} />
+          </button>
         </div>
       )}
 
-      {/* ── Search + filter tabs + sort + view toggle ──────── */}
+      {/* ── One toolbar row: search, payment filter, sort, view ─── */}
       {!isLoading && !hasActiveRide && allBookings.length > 0 && (
-        <div className="flex flex-col gap-2.5 min-w-0">
-          <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
-            <div className="relative flex-1 min-w-0">
-              <SearchBar
-                value={search}
-                onChange={setSearch}
-                placeholder="Search pickup, drop, booking ID, customer, trip type…"
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center min-w-0">
+          <div className="relative min-w-0 flex-1">
+            <SearchBar
+              value={search}
+              onChange={setSearch}
+              placeholder="Search pickup, drop, booking ID, customer, trip type…"
+            />
+            {isFetching && !isLoading && (
+              <span
+                className="pointer-events-none absolute right-11 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-ed-rule border-t-ed-wine"
+                aria-label="Refreshing"
               />
-              {isFetching && !isLoading && (
-                <span
-                  className="absolute right-11 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-white/20 border-t-emerald-400 rounded-full animate-spin pointer-events-none"
-                  aria-label="Refreshing"
-                />
-              )}
-            </div>
-            <div className="shrink-0">
-              <ViewToggle view={view} onChange={changeView} />
-            </div>
+            )}
           </div>
-          {debouncedSearch && (
-            <p className="text-xs text-gray-400" role="status">
-              <span className="text-white font-bold">{bookings.length}</span>{" "}
-              result{bookings.length === 1 ? "" : "s"} for{" "}
-              <span className="text-emerald-300 font-semibold">
-                “{debouncedSearch}”
-              </span>
-            </p>
-          )}
-          <div className="flex flex-col md:flex-row md:items-center gap-2.5 min-w-0">
+
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             <div
-              className="flex gap-1.5 bg-white/5 border border-white/10 rounded-2xl p-1.5 overflow-x-auto min-w-0"
+              className="flex gap-1 overflow-x-auto rounded-[6px] border border-ed-rule bg-ed-canvas p-1 min-w-0"
               role="tablist"
               aria-label="Filter by payment"
             >
@@ -611,34 +622,49 @@ const DriverBookingFeed = ({
                   role="tab"
                   aria-selected={payTab === t.id}
                   onClick={() => setPayTab(t.id)}
-                  className={`flex-1 md:flex-none whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold transition-all ${
+                  className={`inline-flex min-h-[32px] items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] px-3 py-1 text-[12px] font-semibold transition-colors ${
                     payTab === t.id
-                      ? "bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-[0_0_18px_rgba(34,197,94,0.35)]"
-                      : "text-gray-400 hover:text-white hover:bg-white/5"
+                      ? "bg-ed-wine text-ed-canvas"
+                      : "text-ed-ink-soft hover:bg-ed-parchment hover:text-ed-ink"
                   }`}
                 >
                   {t.label}
                   <span
-                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${payTab === t.id ? "bg-black/25 text-white" : "bg-white/10 text-gray-400"}`}
+                    className={`rounded-[3px] px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                      payTab === t.id ? "bg-ed-canvas/20 text-ed-canvas" : "bg-ed-parchment text-ed-ink-soft/70"
+                    }`}
                   >
                     {counts[t.id] ?? 0}
                   </span>
                 </button>
               ))}
             </div>
+
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
               aria-label="Sort bookings"
-              className="w-full md:w-auto md:ml-auto px-3.5 py-2.5 min-h-[44px] md:min-h-[40px] bg-white/5 border border-white/10 text-gray-200 rounded-2xl text-xs font-medium outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-500/40"
+              className="min-h-[36px] rounded-[6px] border border-ed-rule bg-ed-canvas px-2.5 py-1 text-[12px] font-medium text-ed-ink-soft outline-none focus:border-ed-wine focus:ring-2 focus:ring-ed-wine/20"
             >
               {SORTS.map((s) => (
-                <option key={s.id} value={s.id} className="bg-gray-900">
+                <option key={s.id} value={s.id}>
                   {s.label}
                 </option>
               ))}
             </select>
+
+            <div className="shrink-0">
+              <ViewToggle view={view} onChange={changeView} />
+            </div>
           </div>
+
+          {debouncedSearch && (
+            <p className="text-[11px] text-ed-ink-soft/70 lg:hidden" role="status">
+              <span className="font-semibold text-ed-ink">{bookings.length}</span>{" "}
+              result{bookings.length === 1 ? "" : "s"} for{" "}
+              <span className="font-semibold text-ed-wine">“{debouncedSearch}”</span>
+            </p>
+          )}
         </div>
       )}
 
@@ -670,7 +696,7 @@ const DriverBookingFeed = ({
             debouncedSearch && !hasActiveRide ? (
               <button
                 onClick={() => setSearch("")}
-                className="px-5 py-2.5 min-h-[44px] rounded-2xl bg-white/5 border border-white/15 text-sm font-semibold text-white hover:bg-white/10 transition"
+                className="rounded-[6px] border border-ed-rule bg-ed-canvas px-4 py-2 min-h-[40px] text-[12px] font-semibold text-ed-ink-soft transition-colors hover:bg-ed-parchment hover:text-ed-ink"
               >
                 Clear search
               </button>
@@ -678,38 +704,25 @@ const DriverBookingFeed = ({
           }
         />
       ) : view === "cards" ? (
-        <div className="grid gap-2.5 sm:gap-3 w-full max-w-full">
-          {bookings.map((b, i) => (
+        <div className="grid gap-2 w-full max-w-full">
+          {pageRows.map((b, i) => (
             <Motion.article
               key={b._id}
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(i * 0.05, 0.3), duration: 0.32 }}
-              className={`group relative overflow-hidden bg-white/5 backdrop-blur-lg rounded-2xl border transition-all duration-300 min-w-0 ${
+              className={`group relative overflow-hidden rounded-[10px] border bg-ed-canvas transition-colors min-w-0 ${
                 isFresh(b._id)
-                  ? "border-emerald-400/70 shadow-[0_0_35px_rgba(34,197,94,0.45)] animate-pulse"
-                  : "border-white/10 hover:border-emerald-400/40 hover:shadow-[0_8px_40px_-12px_rgba(34,197,94,0.35)]"
+                  ? "border-ed-wine/50 bg-ed-parchment/50"
+                  : "border-ed-rule hover:border-ed-wine/40"
               }`}
             >
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
-              {/* rank number watermark */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute -right-1 -top-2 text-[44px] sm:text-[52px] font-bold text-white/[0.04] leading-none select-none"
-              >
-                {String(i + 1).padStart(2, "0")}
-              </span>
-
-              <div className="relative grid sm:grid-cols-[1fr_176px] min-w-0">
+              <div className="relative flex min-w-0 flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:gap-5 sm:px-3.5 sm:py-3">
                 {/* ── Route side ── */}
-                <div className="p-3 sm:p-3.5 min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5 mb-2 min-w-0">
-                    {mode !== "mine" && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 rounded-full text-[10px] font-semibold">
-                        <span className="relative flex w-1.5 h-1.5">
-                          <span className="absolute inline-flex w-full h-full rounded-full bg-emerald-400 opacity-60 animate-ping" />
-                          <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                        </span>
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                    {mode !== "mine" && isFresh(b._id) && (
+                      <span className="inline-flex items-center gap-1 rounded-[3px] border border-ed-wine/25 bg-ed-wine/[0.06] px-1.5 py-0.5 text-[10px] font-semibold text-ed-wine">
                         New
                       </span>
                     )}
@@ -717,41 +730,41 @@ const DriverBookingFeed = ({
                     {showStatus && (
                       <BookingStatusBadge status={b.bookingStatus} size="sm" />
                     )}
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] text-gray-500">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-ed-ink-soft/50">
                       <Clock size={11} /> {formatDateTime(b.pickupDateTime)}
                     </span>
                     <span
-                      className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 text-[11px] text-gray-500"
+                      className="inline-flex items-center gap-1 text-[11px] text-ed-ink-soft/50"
                       title={`Booked ${formatBookedOn(b.createdAt)}`}
                     >
                       <Calendar size={11} /> {formatBookedOn(b.createdAt)}
                     </span>
                   </div>
 
-                  <div className="relative pl-4 space-y-2 min-w-0">
+                  <div className="relative space-y-1 pl-3.5 min-w-0">
                     <span
                       aria-hidden
-                      className="absolute left-[4px] top-1.5 bottom-1.5 w-px bg-gradient-to-b from-green-400/70 via-white/15 to-red-400/70"
+                      className="absolute left-[3px] top-[6px] bottom-[6px] w-px bg-ed-rule"
                     />
-                    <div className="min-w-0 flex items-baseline  gap-2">
+                    <div className="relative min-w-0 flex items-baseline gap-2">
                       <span
                         aria-hidden
-                        className="absolute left-0 mt-[3px] w-[9px] h-[9px] rounded-full bg-green-400 ring-4 ring-green-400/20"
+                        className="absolute -left-3.5 mt-[4px] h-[7px] w-[7px] rounded-full bg-emerald-600"
                       />
                       <p
-                        className="text-sm font-medium text-white truncate"
+                        className="truncate text-[13px] font-medium text-ed-ink"
                         title={b.pickup?.address}
                       >
                         {b.pickup?.address || "N/A"}
                       </p>
                     </div>
-                    <div className="min-w-0 flex items-baseline gap-2">
+                    <div className="relative min-w-0 flex items-baseline gap-2">
                       <span
                         aria-hidden
-                        className="absolute left-0 mt-[3px] w-[9px] h-[9px] rounded-full bg-red-400 ring-4 ring-red-400/20"
+                        className="absolute -left-3.5 mt-[4px] h-[7px] w-[7px] rounded-full border border-ed-wine bg-ed-canvas"
                       />
                       <p
-                        className="text-sm font-medium text-white truncate"
+                        className="truncate text-[13px] text-ed-ink-soft/80"
                         title={b.drop?.address}
                       >
                         {b.drop?.address || "N/A"}
@@ -759,48 +772,56 @@ const DriverBookingFeed = ({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5 lg:mt-12 md:mt-10 mt-4 ">
-                    <span className="inline-flex items-center gap-1 px-2 py-1 bg-black/25 border border-white/10 rounded-full text-[11px] text-gray-300">
-                      <Navigation size={11} className="text-sky-400 shrink-0" />
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ed-ink-soft/70">
+                    <span className="inline-flex items-center gap-1">
+                      <Navigation size={11} className="shrink-0 text-ed-ink-soft/40" />
                       {b.distance != null
                         ? `${Number(b.distance).toFixed(1)} km`
                         : "—"}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-1 bg-black/25 border border-white/10 rounded-full text-[11px] text-gray-300">
-                      <Wallet size={11} className="text-amber-400 shrink-0" />
+                    <span className="inline-flex items-center gap-1">
+                      <Wallet size={11} className="shrink-0 text-ed-ink-soft/40" />
                       {b.paymentMethod || "Cash"}
                     </span>
+                    {(b.customer?.name || b.guestName) && (
+                      <span className="inline-flex max-w-full items-center gap-1">
+                        <User size={11} className="shrink-0 text-ed-ink-soft/40" />
+                        <span className="truncate">{b.customer?.name || b.guestName}</span>
+                      </span>
+                    )}
                     {b.vehicleType?.name && (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-black/25 border border-white/10 rounded-full text-[11px] text-gray-300 max-w-full">
-                        <Car size={11} className="text-violet-400 shrink-0" />
+                      <span className="inline-flex max-w-full items-center gap-1">
+                        <Car size={11} className="shrink-0 text-ed-ink-soft/40" />
                         <span className="truncate">{b.vehicleType.name}</span>
                       </span>
                     )}
-                    <span className="inline-flex items-center gap-1 px-2 py-1 text-[11px] text-gray-500">
+                    <span className="font-mono text-[10px] text-ed-ink-soft/40">
                       #{b._id?.slice(-6).toUpperCase()}
                     </span>
                   </div>
                 </div>
 
-                {/* ── Fare rail: stacks below on mobile, side panel on sm+ ── */}
-                <div className="relative flex sm:flex-col items-center sm:items-stretch justify-between gap-2 px-3.5 py-3 sm:p-3.5 bg-gradient-to-br from-emerald-500/15 via-emerald-500/5 to-transparent border-t sm:border-t-0 sm:border-l border-white/10 min-w-0">
-                  <div className="min-w-0 sm:text-right">
-                    <p className="text-[10px] uppercase tracking-[0.12em] text-gray-400 font-semibold">
+                {/* ── Fare + actions. Mobile gets a fare line and a full-width
+                     three-up action bar (finger-sized targets); sm+ keeps the
+                     compact side rail. ── */}
+                <div className="flex w-full shrink-0 flex-col gap-2 border-t border-ed-rule pt-2.5 sm:w-[300px] sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                  <div className="flex w-full min-w-0 items-baseline justify-between gap-2 sm:w-auto sm:flex-col sm:items-end sm:justify-start sm:gap-0 sm:text-right">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ed-ink-soft/50">
                       Est. fare
-                    </p>
-                    <p className="text-xl sm:text-xl font-bold bg-gradient-to-r from-emerald-300 to-green-400 bg-clip-text text-transparent leading-tight tabular-nums">
+                    </span>
+                    <p className="font-editorial text-lg font-semibold leading-tight tabular-nums text-ed-ink">
                       ₹{Number(b.estimatedFare ?? 0).toLocaleString("en-IN")}
                     </p>
                   </div>
-                  <div className="flex sm:flex-col gap-1 shrink-0">
+                  <div className="flex w-full shrink-0 flex-wrap gap-1.5 sm:w-auto">
                     <button
                       onClick={() => openBooking(b._id)}
                       title="View details"
                       aria-label={`View booking ${b._id?.slice(-6)}`}
-                      className="inline-flex items-center justify-center gap-1 p-1 min-w-[40px] min-h-[30px] sm:w-full bg-white/5 border border-white/10 text-gray-200 rounded-xl text-xs font-semibold hover:bg-white/10 active:scale-[0.98] transition-all"
+                      className="inline-flex min-h-[34px] flex-1 items-center justify-center gap-1 rounded-[5px] border border-ed-rule bg-ed-canvas px-2 py-1 text-[11px] font-semibold text-ed-ink-soft transition-colors hover:bg-ed-parchment hover:text-ed-ink sm:flex-none"
                     >
-                      <Eye size={14} />
-                      <span className="hidden sm:inline">{actionLabel}</span>
+                      <Eye size={12} />
+                      <span className="min-w-0 truncate">{actionLabel}</span>
                     </button>
                     {canAct(b) && (
                       <button
@@ -810,14 +831,14 @@ const DriverBookingFeed = ({
                         }
                         title="Accept request"
                         aria-label={`Accept booking ${b._id?.slice(-6)}`}
-                        className="inline-flex items-center justify-center gap-1 p-1 min-w-[40px] min-h-[30px] sm:w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl text-xs font-semibold hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-50"
+                        className="inline-flex min-h-[34px] flex-1 items-center justify-center gap-1 rounded-[5px] bg-ed-wine px-2 py-1 text-[11px] font-semibold text-ed-canvas transition-colors hover:bg-ed-ink disabled:opacity-50 sm:flex-none"
                       >
                         {acceptingId === b._id ? (
-                          <Loader2 size={14} className="animate-spin" />
+                          <Loader2 size={12} className="animate-spin" />
                         ) : (
-                          <Check size={14} />
+                          <Check size={12} />
                         )}
-                        <span className="hidden sm:inline">Accept</span>
+                        <span>Accept</span>
                       </button>
                     )}
                     {canAct(b) && (
@@ -828,10 +849,10 @@ const DriverBookingFeed = ({
                         }
                         title="Reject request — it stays open for other drivers"
                         aria-label={`Reject request ${b._id?.slice(-6)}`}
-                        className="inline-flex items-center justify-center gap-1 p-1 min-w-[40px] min-h-[30px] sm:w-full bg-red-500/15 border border-red-500/25 text-red-300 rounded-xl text-xs font-semibold hover:bg-red-500/25 active:scale-[0.98] transition-all disabled:opacity-50"
+                        className="inline-flex min-h-[34px] flex-1 items-center justify-center gap-1 rounded-[5px] border border-red-300 bg-ed-canvas px-2 py-1 text-[11px] font-semibold text-red-700 transition-colors hover:bg-red-50 disabled:opacity-50 sm:flex-none"
                       >
-                        <Ban size={14} />
-                        <span className="hidden sm:inline">Reject</span>
+                        <Ban size={12} />
+                        <span>Reject</span>
                       </button>
                     )}
                   </div>
@@ -843,11 +864,27 @@ const DriverBookingFeed = ({
       ) : (
         <GlassTable
           columns={bookingColumns}
-          rows={bookings}
+          rows={pageRows}
           rowKey={(b) => b._id}
           density="compact"
           rowClassName={freshRow}
         />
+      )}
+
+      {/* Paging — the queue can hold dozens of rides, and rendering all of
+          them made the page several thousand pixels tall. */}
+      {!isLoading && bookings.length > PAGE_SIZE && (
+        <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-between">
+          <p className="text-[11px] text-ed-ink-soft/60 tabular-nums">
+            Showing {(safePage - 1) * PAGE_SIZE + 1}–
+            {Math.min(safePage * PAGE_SIZE, bookings.length)} of {bookings.length}
+          </p>
+          <Pagination
+            page={safePage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
+        </div>
       )}
     </Motion.div>
   );

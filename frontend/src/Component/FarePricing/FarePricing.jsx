@@ -1,5 +1,6 @@
-import { FaCarSide, FaShuttleVan, FaCheckCircle } from "react-icons/fa";
 import { motion as Motion } from "framer-motion";
+import { Car, CarFront, CheckCircle2 } from "lucide-react";
+import { Reveal, SectionHeading } from "../Landing/Reveal";
 
 const rows = [
   { label: "One Way Drop", sedan: "₹15 /Per Km", suv: "₹20 /Per Km" },
@@ -7,114 +8,102 @@ const rows = [
   { label: "Driver Bata", sedan: "₹400", suv: "₹400" },
 ];
 
+const fadeIn = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0 },
+};
+
 const FarePricing = () => {
-  const fadeIn = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0 },
-  };
-
   return (
-    <div className="relative bg-black py-16 sm:py-20 px-4 sm:px-6 flex flex-col items-center overflow-hidden">
-      {/* Ambient glow */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-24 left-1/4 w-96 h-96 bg-green-500/10 blur-[130px] rounded-full" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-blue-500/10 blur-[130px] rounded-full" />
-      </div>
+    <section className="relative overflow-hidden bg-ed-parchment py-[clamp(4rem,8vw,8rem)]">
+      <div className="relative mx-auto w-full max-w-[1280px] px-6">
+        <SectionHeading
+          eyebrow="Transparent Pricing"
+          title="Fares that read plainly"
+          sub="Short drop or long round trip, the rate card is the same one our booking engine uses. No surge, no fine print."
+        />
 
-      <Motion.div
-        className="relative text-center mb-10 sm:mb-12 px-2"
-        variants={fadeIn}
-        initial="hidden"
-        whileInView="visible"
-        transition={{ duration: 0.6 }}
-        viewport={{ once: true, amount: 0.2, margin: "-100px" }}
-      >
-        <span className="inline-block px-4 py-1.5 rounded-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-semibold uppercase tracking-[0.2em] mb-4">
-          Transparent Pricing
-        </span>
-        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">
-          Fare Plans That Fit Your Ride
-        </h2>
-        <p className="text-gray-400 text-base sm:text-lg max-w-2xl mx-auto mt-3">
-          Transparent. Reliable. Affordable. Whether it’s a short drop or a long
-          round trip, we’ve got you covered.
-        </p>
-      </Motion.div>
+        {/* Desktop / tablet table */}
+        <div className="relative hidden w-full overflow-hidden rounded-[8px] border border-ed-rule bg-white md:block">
+          <div className="grid grid-cols-3 border-b border-ed-rule bg-ed-wine ">
+            <div className="px-5 py-4 font-editorial-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+              Vehicle Type
+            </div>
+            <div className="flex items-center justify-center gap-2 border-l border-ed-rule px-5 py-4 font-editorial-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+              <Car size={15} className="text-red-300" />
+              Sedan
+            </div>
+            <div className="flex items-center justify-center gap-2 border-l border-ed-rule px-5 py-4 font-editorial-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+              <CarFront size={15} className="text-red-300" />
+              SUV
+            </div>
+          </div>
 
-      {/* Desktop / tablet table */}
-      <div className="relative hidden md:block w-full max-w-6xl rounded-[30px] backdrop-blur-xl bg-white/5 shadow-2xl overflow-hidden border border-white/10">
-        <div className="grid grid-cols-3 bg-gradient-to-r from-green-500/20 to-emerald-600/20 border-b border-white/10 text-white text-lg font-semibold text-center">
-          <div className="py-4">Vehicle Type</div>
-          <div className="py-4 flex justify-center items-center gap-2">
-            <FaCarSide className="text-green-400 text-xl" />
-            Sedan
-          </div>
-          <div className="py-4 flex justify-center items-center gap-2">
-            <FaShuttleVan className="text-green-400 text-xl" />
-            SUV
-          </div>
+          {rows.map((row, idx) => (
+            <Motion.div
+              key={row.label}
+              className="grid grid-cols-3 border-b border-ed-rule last:border-0"
+              variants={fadeIn}
+              initial="hidden"
+              whileInView="visible"
+              transition={{ delay: 0.08 + idx * 0.06, duration: 0.42 }}
+              viewport={{ once: true, amount: 0.2 }}
+            >
+              <div className="px-5 py-5 font-editorial-body text-sm font-bold text-ed-ink">
+                {row.label}
+              </div>
+              <div className="flex items-center justify-center gap-2 border-l border-ed-rule px-5 py-5 font-editorial-mono text-sm tabular-nums text-ed-ink-soft">
+                <CheckCircle2 size={14} className="shrink-0 text-ed-navy" />
+                {row.sedan}
+              </div>
+              <div className="flex items-center justify-center gap-2 border-l border-ed-rule px-5 py-5 font-editorial-mono text-sm tabular-nums text-ed-ink-soft">
+                <CheckCircle2 size={14} className="shrink-0 text-ed-navy" />
+                {row.suv}
+              </div>
+            </Motion.div>
+          ))}
         </div>
 
-        {rows.map((row, idx) => (
-          <Motion.div
-            key={row.label}
-            className="grid grid-cols-3 text-center text-gray-200 text-md font-medium hover:bg-white/5 transition border-b border-white/5 last:border-0"
-            variants={fadeIn}
-            initial="hidden"
-            whileInView="visible"
-            transition={{ delay: 0.15 + idx * 0.1, duration: 0.5 }}
-            viewport={{ once: true, amount: 0.2 }}
-          >
-            <div className="py-5 text-white font-semibold">{row.label}</div>
-            <div className="py-5 flex justify-center items-center gap-2">
-              <FaCheckCircle className="text-green-400 shrink-0" />
-              {row.sedan}
-            </div>
-            <div className="py-5 flex justify-center items-center gap-2">
-              <FaCheckCircle className="text-green-400 shrink-0" />
-              {row.suv}
-            </div>
-          </Motion.div>
-        ))}
-      </div>
-
-      {/* Mobile cards */}
-      <div className="relative md:hidden w-full max-w-md space-y-4">
-        {rows.map((row, idx) => (
-          <Motion.div
-            key={row.label}
-            className="rounded-[24px] backdrop-blur-xl bg-white/5 border border-white/10 p-5 shadow-xl"
-            variants={fadeIn}
-            initial="hidden"
-            whileInView="visible"
-            transition={{ delay: 0.1 + idx * 0.1, duration: 0.5 }}
-            viewport={{ once: true, amount: 0.2 }}
-          >
-            <p className="text-white font-semibold text-base mb-3">{row.label}</p>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-black/40 border border-white/10 px-3 py-3 text-center">
-                <p className="flex items-center justify-center gap-1.5 text-green-400 text-xs font-semibold uppercase tracking-wider mb-1">
-                  <FaCarSide /> Sedan
-                </p>
-                <p className="flex items-center justify-center gap-1.5 text-gray-200 font-semibold">
-                  <FaCheckCircle className="text-green-400 shrink-0" />
-                  {row.sedan}
-                </p>
+        {/* Mobile cards */}
+        <div className="relative space-y-4 md:hidden">
+          {rows.map((row, idx) => (
+            <Motion.div
+              key={row.label}
+              className="rounded-[8px] border border-ed-rule bg-white p-5"
+              variants={fadeIn}
+              initial="hidden"
+              whileInView="visible"
+              transition={{ delay: 0.06 + idx * 0.06, duration: 0.42 }}
+              viewport={{ once: true, amount: 0.2 }}
+            >
+              <p className="font-editorial text-base font-bold text-ed-ink">
+                {row.label}
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div className="rounded-[6px] border border-ed-rule bg-ed-parchment px-3 py-3 text-center">
+                  <p className="mb-1 flex items-center justify-center gap-1.5 font-editorial-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ed-ink-soft">
+                    <Car size={12} className="text-ed-navy" /> Sedan
+                  </p>
+                  <p className="flex items-center justify-center gap-1.5 font-editorial-mono text-sm tabular-nums text-ed-ink">
+                    <CheckCircle2 className="shrink-0 text-ed-navy" size={13} />
+                    {row.sedan}
+                  </p>
+                </div>
+                <div className="rounded-[6px] border border-ed-rule bg-ed-parchment px-3 py-3 text-center">
+                  <p className="mb-1 flex items-center justify-center gap-1.5 font-editorial-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ed-ink-soft">
+                    <CarFront size={12} className="text-ed-navy" /> SUV
+                  </p>
+                  <p className="flex items-center justify-center gap-1.5 font-editorial-mono text-sm tabular-nums text-ed-ink">
+                    <CheckCircle2 className="shrink-0 text-ed-navy" size={13} />
+                    {row.suv}
+                  </p>
+                </div>
               </div>
-              <div className="rounded-2xl bg-black/40 border border-white/10 px-3 py-3 text-center">
-                <p className="flex items-center justify-center gap-1.5 text-green-400 text-xs font-semibold uppercase tracking-wider mb-1">
-                  <FaShuttleVan /> SUV
-                </p>
-                <p className="flex items-center justify-center gap-1.5 text-gray-200 font-semibold">
-                  <FaCheckCircle className="text-green-400 shrink-0" />
-                  {row.suv}
-                </p>
-              </div>
-            </div>
-          </Motion.div>
-        ))}
+            </Motion.div>
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

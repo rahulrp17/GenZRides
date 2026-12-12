@@ -16,3 +16,24 @@ playwright-report/
 test-results/
 .playwright-mcp/
 
+# Local QA screenshots dropped at repo root
+/*.png
+
+# Local credentials / scratch files (never commit live tokens)
+token.txt
+refresh.txt
+null
+
+# Local tool config and package tarballs
+opencode.json
+*.tgz
+
+# Generated customer invoice PDFs under assets
+frontend/src/assets/images/invoice-*.pdf
+
+# Graphify generated output — local knowledge graph only, not part of the app
+graphify-out/
+frontend/graphify-out/
+backend/graphify-out/
+Backend/graphify-out/
+

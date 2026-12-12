@@ -105,6 +105,17 @@ const RULES = [
   },
 ];
 
+const RULE_SPANS = [
+  "lg:col-span-5",
+  "lg:col-span-4",
+  "lg:col-span-3",
+  "lg:col-span-3",
+  "lg:col-span-4",
+  "lg:col-span-5",
+  "lg:col-span-4",
+  "lg:col-span-8",
+];
+
 const BookingTariff = () => {
   const [active, setActive] = useState("oneway");
   const ref = useRef(null);
@@ -114,54 +125,73 @@ const BookingTariff = () => {
   return (
     <section
       ref={ref}
-      className="relative w-full py-14 sm:py-20 px-4 sm:px-6 bg-black overflow-hidden"
+      className="relative w-full overflow-hidden bg-white py-[clamp(4rem,8vw,8rem)]"
     >
-      {/* Glow */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-24 right-1/4 w-[28rem] h-[28rem] bg-green-500/10 blur-[120px] rounded-full" />
-        <div className="absolute bottom-0 left-1/4 w-[22rem] h-[22rem] bg-blue-500/10 blur-[120px] rounded-full" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-      </div>
-
-      <div className="relative max-w-6xl mx-auto">
+      <div className="relative mx-auto w-full max-w-[1280px] px-6">
         {/* Heading */}
-        <div className="text-center">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-green-400 text-[11px] font-semibold uppercase tracking-[0.2em]">
+        <div className="max-w-3xl">
+          <span className="inline-flex items-center gap-3 font-editorial-mono text-[11px] font-medium uppercase tracking-[0.28em] text-ed-wine">
+            <span aria-hidden className="h-px w-8 bg-ed-wine" />
             <Sparkles size={12} /> Transparent pricing
           </span>
-          <h2 className="font-display mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">
+          <h2 className="mt-4 font-editorial text-[2.25rem] font-bold leading-[1.15] tracking-[-0.02em] text-ed-ink sm:text-[2.5rem]">
             Booking tariff &amp; charges
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-gray-400 leading-relaxed">
-            Same engine as your live fare. One-way and round-trip share one formula — round-trip just skips extras.{" "}
+          <p className="mt-4 max-w-[68ch] font-editorial-body text-[16px] leading-[1.7] text-ed-ink-soft">
+            Same engine as your live fare. One-way and round-trip share one
+            formula — round-trip just skips extras.{" "}
             <span className="hidden sm:inline">Need an estimate? </span>
-            <a href="tel:9342830199" className="inline-flex items-center gap-1.5 text-green-400 font-semibold hover:text-green-300">
+            <a
+              href="tel:9342830199"
+              className="inline-flex items-center gap-1.5 font-bold text-ed-wine transition-colors duration-200 hover:text-ed-ink"
+            >
               <Phone size={14} /> 9342830199
             </a>
           </p>
+          <div aria-hidden className="mt-6 h-px w-full bg-ed-rule" />
         </div>
 
-        {/* Tabs — no scroll: stacked mobile, 3-col desktop */}
-        <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 p-1.5 rounded-[28px] sm:rounded-full bg-white/5 border border-white/10 backdrop-blur-xl">
+        {/* Tabs — stacked mobile, 3-tier desktop with highlighted centre */}
+        <div className="mt-8 grid grid-cols-1 gap-2 sm:mt-10 sm:grid-cols-3 sm:gap-3">
           {TABS.map((t) => {
             const isActive = t.id === active;
+            const isPopular = t.id === "roundtrip";
             return (
               <button
                 key={t.id}
                 onClick={() => setActive(t.id)}
-                className={`flex items-center justify-between sm:justify-center gap-2 px-5 py-3 sm:py-2.5 rounded-[20px] sm:rounded-full text-sm font-semibold transition-all text-left sm:text-center ${
+                className={`relative flex items-center justify-between gap-2 rounded-[8px] border px-5 py-3.5 text-left font-editorial-body text-sm font-bold transition-colors duration-200 sm:justify-center sm:text-center ${
                   isActive
-                    ? "bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-[0_0_25px_rgba(34,197,94,0.4)]"
-                    : "bg-white/[0.03] sm:bg-transparent text-gray-300 hover:text-white hover:bg-white/10 border border-white/5 sm:border-0"
+                    ? "border-ed-wine bg-ed-parchment text-ed-ink"
+                    : isPopular
+                      ? "border-ed-wine/30 bg-ed-parchment/60 text-ed-ink-soft hover:border-ed-wine/60"
+                      : "border-ed-rule bg-white text-ed-ink-soft hover:border-ed-ink-soft/50"
                 }`}
               >
+                {isPopular && (
+                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-ed-gold px-2.5 py-0.5 font-editorial-mono text-[9px] font-medium uppercase tracking-[0.14em] text-ed-ink">
+                    Most Booked
+                  </span>
+                )}
                 <span className="flex items-center gap-2.5">
-                  <span className={`w-8 h-8 sm:w-7 sm:h-7 rounded-xl sm:rounded-full flex items-center justify-center shrink-0 ${isActive ? "bg-white/20" : "bg-green-500/10 border border-green-500/20"}`}>
-                    <t.icon size={16} className={isActive ? "text-white" : "text-green-400"} />
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border ${
+                      isActive
+                        ? "border-ed-wine/30 bg-white"
+                        : "border-ed-rule bg-ed-parchment"
+                    }`}
+                  >
+                    <t.icon size={16} className="text-ed-navy" />
                   </span>
                   {t.label}
                 </span>
-                <span className={`text-[10px] px-2.5 py-1 rounded-full font-medium shrink-0 ${isActive ? "bg-white/20 text-white" : "bg-white/5 border border-white/10 text-gray-400"}`}>
+                <span
+                  className={`shrink-0 rounded-[4px] border px-2 py-1 font-editorial-mono text-[9px] font-medium uppercase tracking-[0.1em] ${
+                    isActive
+                      ? "border-ed-wine/30 bg-white text-ed-wine"
+                      : "border-ed-rule bg-white text-ed-ink-soft/60"
+                  }`}
+                >
                   {t.badge}
                 </span>
               </button>
@@ -174,66 +204,92 @@ const BookingTariff = () => {
           key={active}
           initial={{ opacity: 0, y: 16 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-          className="mt-6 sm:mt-8 grid lg:grid-cols-2 gap-4 sm:gap-6"
+          transition={{ duration: 0.42, ease: "easeOut" }}
+          className="mt-6 grid gap-4 lg:grid-cols-2 sm:mt-8"
         >
-          <div className="relative bg-white/[0.04] backdrop-blur-xl rounded-[24px] sm:rounded-[30px] border border-white/[0.08] p-6 sm:p-7 overflow-hidden">
-            <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 bg-green-500/10 blur-[80px] rounded-full" />
-            <div className="flex items-center gap-2.5 mb-3">
-              <span className="w-9 h-9 rounded-xl bg-green-500/15 border border-green-500/30 flex items-center justify-center">
-                <tab.icon size={18} className="text-green-400" />
+          <div className="relative overflow-hidden rounded-[8px] border border-ed-rule bg-white p-6 sm:p-7">
+            <div className="mb-3 flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-ed-rule bg-ed-parchment">
+                <tab.icon size={18} className="text-ed-navy" />
               </span>
-              <h3 className="font-display text-base sm:text-lg font-bold text-white">What’s included</h3>
+              <h3 className="font-editorial text-lg font-bold text-ed-ink">
+                What&apos;s included
+              </h3>
             </div>
-            <p className="text-sm text-gray-300 leading-relaxed">{tab.included}</p>
+            <p className="font-editorial-body text-sm leading-[1.7] text-ed-ink-soft">
+              {tab.included}
+            </p>
             <ul className="mt-4 space-y-2">
               {tab.bullets.map((b) => (
-                <li key={b} className="flex items-start gap-2 text-xs sm:text-sm text-gray-400">
-                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-green-400 shrink-0" />
+                <li
+                  key={b}
+                  className="flex items-start gap-2 font-editorial-body text-sm text-ed-ink-soft/80"
+                >
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ed-wine" />
                   <span>{b}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="relative bg-gradient-to-br from-green-500/10 via-white/[0.04] to-blue-500/10 backdrop-blur-xl rounded-[24px] sm:rounded-[30px] border border-white/[0.08] p-6 sm:p-7 overflow-hidden">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-green-400/20 to-transparent" />
-            <h3 className="font-display text-base sm:text-lg font-bold text-white">How we calculate</h3>
-            <div className="mt-3 inline-flex items-start rounded-2xl bg-black/30 border border-white/10 px-4 py-3">
-              <code className="text-[11px] sm:text-xs text-emerald-300 leading-relaxed break-words">{tab.formula}</code>
+          <div className="relative overflow-hidden rounded-[8px] border border-ed-rule bg-ed-parchment p-6 sm:p-7">
+            <h3 className="font-editorial text-lg font-bold text-ed-ink">
+              How we calculate
+            </h3>
+            <div className="mt-3 inline-flex items-start rounded-[6px] border border-ed-rule bg-white px-4 py-3">
+              <code className="break-words font-editorial-mono text-[11px] leading-[1.7] text-ed-ink sm:text-xs">
+                {tab.formula}
+              </code>
             </div>
-            <p className="mt-3 text-xs text-gray-500">
-              Base = <span className="text-gray-300">{tab.id === "roundtrip" ? "roundTripBaseFare" : "oneWayBaseFare"}</span> · Per-km ={" "}
-              <span className="text-gray-300">{tab.id === "roundtrip" ? "roundTripPerKm" : "oneWayPerKm"}</span> · legs ={" "}
-              <span className="text-gray-300">{tab.id === "roundtrip" ? "2" : "1"}</span>
+            <p className="mt-3 font-editorial-mono text-[10px] uppercase tracking-[0.08em] text-ed-ink-soft/60">
+              Base ={" "}
+              <span className="text-ed-ink">
+                {tab.id === "roundtrip" ? "roundTripBaseFare" : "oneWayBaseFare"}
+              </span>{" "}
+              · Per-km ={" "}
+              <span className="text-ed-ink">
+                {tab.id === "roundtrip" ? "roundTripPerKm" : "oneWayPerKm"}
+              </span>{" "}
+              · legs ={" "}
+              <span className="text-ed-ink">
+                {tab.id === "roundtrip" ? "2" : "1"}
+              </span>
             </p>
           </div>
         </Motion.div>
 
-        {/* Rules grid — responsive */}
-        <div className="mt-8 sm:mt-10">
-          <h3 className="font-display text-lg sm:text-xl font-bold text-white">Note — fare rules</h3>
-          <p className=" hidden text-xs sm:text-sm text-gray-500 mt-1">These match <span className="text-gray-300">fare.service.js FARE_CONFIG</span> — single source of truth.</p>
-          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        {/* Rules grid — asymmetric */}
+        <div className="mt-10">
+          <h3 className="font-editorial text-xl font-bold text-ed-ink">
+            Note — fare rules
+          </h3>
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
             {RULES.map((r, i) => (
               <Motion.div
                 key={r.title}
                 initial={{ opacity: 0, y: 16 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.4, delay: i * 0.05 }}
-                className="group relative bg-white/[0.04] backdrop-blur-xl rounded-[24px] border border-white/[0.08] p-5 hover:border-green-500/30 hover:bg-white/[0.06] transition-all"
+                transition={{ duration: 0.42, delay: i * 0.04 }}
+                className={`group rounded-[8px] border border-ed-rule bg-white p-5 transition-colors duration-200 hover:border-ed-ink-soft/50 ${RULE_SPANS[i]}`}
               >
-                <div className="w-10 h-10 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center group-hover:bg-green-500/15 transition">
-                  <r.icon size={18} className="text-green-400" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-[6px] border border-ed-rule bg-ed-parchment">
+                  <r.icon size={18} className="text-ed-navy" />
                 </div>
-                <h4 className="mt-3 font-semibold text-white text-sm">{r.title}</h4>
-                <p className="mt-1.5 text-xs sm:text-[13px] text-gray-400 leading-relaxed">{r.desc}</p>
+                <h4 className="mt-3 font-editorial text-sm font-bold text-ed-ink">
+                  {r.title}
+                </h4>
+                <p className="mt-1.5 font-editorial-body text-[13px] leading-[1.7] text-ed-ink-soft/80">
+                  {r.desc}
+                </p>
               </Motion.div>
             ))}
           </div>
         </div>
 
-        <p className="mt-6 text-center text-[11px] text-gray-500">Night window 22:00–06:00 · Airport surcharge 10% · Vehicle `isActive` only · Prices from live tariff engine</p>
+        <p className="mt-6 text-center font-editorial-mono text-[10px] uppercase tracking-[0.1em] text-ed-ink-soft/50">
+          Night window 22:00–06:00 · Airport surcharge 10% · Vehicle isActive
+          only · Prices from live tariff engine
+        </p>
       </div>
     </section>
   );

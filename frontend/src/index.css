@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Editorial Contemporâneo design tokens (landing page)
+   White canvas, parchment bands, charcoal ink, restrained editorial accents.
+--------------------------------------------------------------------------- */
+@theme {
+  --font-editorial: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-editorial-body: "Lato", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-editorial-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+
+  --color-ed-canvas: #ffffff;
+  --color-ed-parchment: #f5f5dc;
+  --color-ed-ink: #1a1a1a;
+  --color-ed-ink-soft: #333333;
+  --color-ed-rule: #e0e0e0;
+  --color-ed-wine: #800000;
+  --color-ed-gold: #ffd700;
+  --color-ed-navy: #000080;
+  --color-ed-live: #2ecc40;
+}
+
 :root {
   --font-display: 'Plus Jakarta Sans', 'Poppins', -apple-system, BlinkMacSystemFont,
     'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
@@ -59,10 +81,326 @@ h1, h2, h3, .font-display {
   animation-play-state: paused;
 }
 
+/* Editorial route ticker */
+@keyframes ed-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ed-marquee {
+  animation: ed-marquee 42s linear infinite;
+}
+.ed-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Editorial Swiper pagination — wine active bullet */
+.ed-swiper .swiper-pagination-bullet {
+  background: #c9c9bd;
+  opacity: 1;
+  transition: all 0.2s ease-out;
+}
+.ed-swiper .swiper-pagination-bullet-active {
+  background: #800000;
+  width: 26px;
+  border-radius: 999px;
+}
+
+/* Editorial focus + selection */
+.ed-selectable::selection {
+  background: #800000;
+  color: #ffffff;
+}
+
+/* Respect reduced-motion across the landing experience */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 #root {
   min-width: 0;
   max-width: 100vw;
   overflow-x: clip;
+}
+
+/* ---------------------------------------------------------------------------
+   Editorial "paper" scope for auth + dashboards.
+
+   Dashboards were authored against a dark glass palette (bg-white/5 cards,
+   border-white/10 hairlines, text-white headings, text-gray-400 body). Rather
+   than hand-edit ~2,300 utility occurrences across 45 files, we remap the
+   Tailwind colour variables inside `.ed-scope`. Every utility that resolves
+   through a variable (verified in the built CSS) then flips in one place:
+
+     text-white      -> charcoal ink            (primary text)
+     bg-white/5      -> 5% ink wash             (card surface)
+     border-white/10 -> 10% ink hairline        (rule)
+     text-gray-400   -> warm muted ink          (secondary text)
+     bg-gray-900     -> white                   (menus / popovers)
+     green-*         -> wine                    (brand accent)
+
+   `--color-black` is deliberately NOT remapped: overlays/scrims must stay
+   dark. Emerald/amber/rose stay as-is so success/warning/danger keeps its
+   meaning on paper.
+--------------------------------------------------------------------------- */
+.ed-scope {
+  /* Primary "white" becomes ink: text-white -> ink, bg-white/5 -> wash,
+     border-white/10 -> hairline. */
+  --color-white: #1a1a1a;
+
+  /* Warm neutral ramp for text-gray-* / bg-gray-* */
+  --color-gray-50: #faf9f5;
+  --color-gray-100: #f5f5dc;
+  --color-gray-200: #e8e6da;
+  --color-gray-300: #4a4a44;
+  --color-gray-400: #6b6b5f;
+  --color-gray-500: #8a8a7a;
+  --color-gray-600: #a3a394;
+  --color-gray-700: #5a5a50;
+  --color-gray-800: #f7f6f1;
+  --color-gray-900: #ffffff;
+
+  /* Slate was the dashboard's secondary text/gradient family */
+  --color-slate-50: #faf9f5;
+  --color-slate-100: #f5f5dc;
+  --color-slate-200: #333333;
+  --color-slate-300: #4a4a44;
+  --color-slate-400: #6b6b5f;
+  --color-slate-500: #8a8a7a;
+  --color-slate-600: #a3a394;
+  --color-slate-700: #5a5a50;
+  --color-slate-800: #f7f6f1;
+  --color-slate-900: #f5f5dc;
+  --color-slate-950: #faf9f5;
+
+  /* Zinc / neutral / stone occasionally used for panel chrome */
+  --color-zinc-800: #f7f6f1;
+  --color-zinc-900: #ffffff;
+  --color-zinc-950: #faf9f5;
+  --color-neutral-800: #f7f6f1;
+  --color-neutral-900: #ffffff;
+  --color-neutral-950: #faf9f5;
+  --color-stone-800: #f7f6f1;
+  --color-stone-900: #ffffff;
+  --color-stone-950: #faf9f5;
+
+  /* Brand accent: the neon green ramp becomes editorial wine */
+  --color-green-300: #a03030;
+  --color-green-400: #800000;
+  --color-green-500: #800000;
+  --color-green-600: #6b0000;
+  --color-green-700: #5a0000;
+
+  /* Emerald is the other half of every brand gradient
+     (from-green-500 to-emerald-600). Without this the buttons render
+     wine -> green. It also carries "success/approved" meaning, so the
+     shade is nudged to a deep green rather than pure wine. */
+  --color-emerald-300: #157a4a;
+  --color-emerald-400: #157a4a;
+  --color-emerald-500: #0f6b41;
+  --color-emerald-600: #0b5a37;
+
+  /* ---- Neon -> legible accent ramp -------------------------------------
+     The dark UI used *-300/400 text on near-black surfaces. On paper those
+     shades are washed out, so each accent family is shifted several steps
+     darker. Backgrounds use the /5../20 alpha forms, which stay as subtle
+     tints on the same darker hue. */
+  --color-amber-300: #a16207;
+  --color-amber-400: #b45309;
+  --color-amber-500: #a16207;
+  --color-red-300: #b91c1c;
+  --color-red-400: #b91c1c;
+  --color-orange-300: #c2410c;
+  --color-orange-400: #c2410c;
+  --color-yellow-300: #a16207;
+  --color-yellow-400: #a16207;
+  --color-lime-300: #4d7c0f;
+  --color-lime-400: #4d7c0f;
+  --color-teal-300: #0f766e;
+  --color-teal-400: #0f766e;
+  --color-cyan-300: #0e7490;
+  --color-cyan-400: #0e7490;
+  --color-sky-300: #0369a1;
+  --color-sky-400: #0369a1;
+  --color-blue-300: #1d4ed8;
+  --color-blue-400: #1d4ed8;
+  --color-indigo-300: #4338ca;
+  --color-indigo-400: #4338ca;
+  --color-violet-300: #6d28d9;
+  --color-violet-400: #6d28d9;
+  --color-purple-300: #7e22ce;
+  --color-purple-400: #7e22ce;
+  --color-fuchsia-300: #a21caf;
+  --color-fuchsia-400: #a21caf;
+  --color-pink-300: #be185d;
+  --color-pink-400: #be185d;
+  --color-rose-300: #be123c;
+  --color-rose-400: #be123c;
+
+  background-color: #faf9f5;
+  color: #1a1a1a;
+  font-family: "Lato", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+}
+
+/* Dialogs portal to `document.body`, so they sit outside the dashboard's
+   `.ed-scope` wrapper and lose the colour remap (that is why `text-white`
+   used to render white-on-white). They now carry `.ed-scope` themselves;
+   this keeps the dialog surface white while the scope paints a parchment
+   page background. */
+.ed-scope.ed-dialog {
+  background-color: #ffffff;
+}
+
+/* Serif headings inside the paper scope, matching the public site */
+.ed-scope h1,
+.ed-scope h2,
+.ed-scope h3,
+.ed-scope .font-display {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  letter-spacing: -0.01em;
+}
+
+/* ---- Safety net: surface usages of "white" must stay white ---------------
+   The `--color-white` remap above is what turns text-white into ink. But it
+   also applies to background utilities, so `bg-white` would paint ink. These
+   unlayered rules win over Tailwind's layered utilities and restore the
+   intended meaning for opaque white surfaces. Low-alpha variants
+   (bg-white/5, /10, /20 …) are deliberately left as ink wash — on paper they
+   read as subtle card fills, which is exactly what the dashboards meant. */
+.ed-scope .bg-white,
+.ed-scope .bg-white\/80,
+.ed-scope .bg-white\/90,
+.ed-scope .bg-white\/95 {
+  background-color: #ffffff;
+}
+
+/* Light gray text utilities were the dark theme's secondary copy. On paper
+   their remapped values are near-white, so pin them to muted ink. Only the
+   text utilities are touched — `bg-gray-50` must stay a pale paper tint. */
+.ed-scope .text-gray-50,
+.ed-scope .text-gray-100,
+.ed-scope .text-gray-200,
+.ed-scope .text-slate-50,
+.ed-scope .text-slate-100,
+.ed-scope .text-slate-200 {
+  color: #333333;
+}
+
+/* Text on an accent surface must stay white — the `--color-white` remap above
+   would otherwise paint it ink and make wine/green buttons unreadable.
+
+   Only SOLID accent fills are listed. A prefix match (`[class*="bg-emerald-"]`)
+   would also catch alpha tints such as `bg-emerald-500/10 text-white`, where
+   white-on-10%-tint is invisible on paper — those must keep ink text. */
+.ed-scope .ed-on-accent,
+.ed-scope [class*="bg-ed-wine"].text-white,
+.ed-scope .bg-green-400.text-white,
+.ed-scope .bg-green-500.text-white,
+.ed-scope .bg-green-600.text-white,
+.ed-scope .bg-emerald-400.text-white,
+.ed-scope .bg-emerald-500.text-white,
+.ed-scope .bg-emerald-600.text-white,
+.ed-scope .bg-emerald-700.text-white,
+.ed-scope .bg-emerald-800.text-white,
+.ed-scope .bg-red-400.text-white,
+.ed-scope .bg-red-500.text-white,
+.ed-scope .bg-red-600.text-white,
+.ed-scope .bg-red-700.text-white,
+.ed-scope .bg-red-800.text-white,
+.ed-scope .bg-rose-500.text-white,
+.ed-scope .bg-amber-500.text-white,
+.ed-scope .bg-amber-600.text-white,
+.ed-scope .bg-amber-700.text-white,
+.ed-scope .bg-indigo-500.text-white,
+.ed-scope .bg-indigo-600.text-white,
+.ed-scope .bg-indigo-700.text-white,
+.ed-scope .bg-indigo-800.text-white,
+.ed-scope .bg-blue-500.text-white,
+.ed-scope .bg-blue-600.text-white,
+.ed-scope .bg-blue-700.text-white,
+.ed-scope .bg-violet-500.text-white,
+.ed-scope .bg-violet-600.text-white,
+.ed-scope .bg-purple-500.text-white,
+.ed-scope .bg-purple-600.text-white,
+.ed-scope .bg-purple-700.text-white,
+.ed-scope .bg-gray-500.text-white,
+.ed-scope .bg-slate-900.text-white,
+.ed-scope .bg-slate-950.text-white,
+.ed-scope .bg-black.text-white,
+.ed-scope .from-green-400.text-white,
+.ed-scope .from-green-500.text-white,
+.ed-scope .from-green-600.text-white,
+.ed-scope .from-emerald-500.text-white,
+.ed-scope .from-emerald-600.text-white,
+.ed-scope .from-red-500.text-white,
+.ed-scope .from-rose-500.text-white,
+.ed-scope .from-amber-500.text-white,
+.ed-scope .from-indigo-500.text-white,
+.ed-scope .from-blue-500.text-white,
+.ed-scope .from-violet-500.text-white {
+  color: #ffffff;
+}
+
+/* ---- Brand gradient flattening ------------------------------------------
+   Buttons were authored as `bg-gradient-to-r from-green-500 to-emerald-600`.
+   With green -> wine and emerald -> deep green that reads as a two-tone
+   wine/green chip. Solid class selectors (not [class*=]) so decorative
+   alpha washes like `from-emerald-500/15` are left untouched. */
+.ed-scope .from-green-500.to-emerald-600,
+.ed-scope .from-green-400.to-emerald-600,
+.ed-scope .from-green-600.to-emerald-700,
+.ed-scope .from-emerald-500.to-green-600,
+.ed-scope .from-green-500.to-green-600,
+.ed-scope .from-green-400.to-green-600 {
+  background-image: linear-gradient(135deg, #800000 0%, #5a0000 100%);
+}
+.ed-scope .from-emerald-500.to-emerald-600 {
+  background-image: linear-gradient(135deg, #0f6b41 0%, #0b5a37 100%);
+}
+
+/* ---- Escape hatch: dark surfaces that must stay dark ---------------------
+   Photos and dark scrims (auth hero slider, media overlays) still need literal
+   white text and a light gray ramp. Adding `ed-dark` to such a subtree
+   restores the stock values locally without leaving the paper scope. */
+.ed-scope .ed-dark {
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  color: #ffffff;
+}
+
+/* Black alpha washes at /20–/30 were "chips on glass" in the dark UI. On
+   paper they must read as a light ink tint, not a grey blob. Overlay scrims
+   (/60 and above) keep literal black so modals stay legible. */
+.ed-scope .bg-black\/15,
+.ed-scope .bg-black\/20,
+.ed-scope .bg-black\/25,
+.ed-scope .bg-black\/30,
+.ed-scope .bg-black\/35,
+.ed-scope .bg-black\/40 {
+  background-color: rgba(26, 26, 26, 0.04);
+}
+
+/* Paper scrollbars inside the scope (the global rule is tuned for dark) */
+.ed-scope *::-webkit-scrollbar-thumb {
+  background: rgba(26, 26, 26, 0.18);
+}
+.ed-scope *::-webkit-scrollbar-thumb:hover {
+  background: rgba(26, 26, 26, 0.3);
 }
 
 img, video, canvas, svg {
@@ -80,21 +418,6 @@ img, video, canvas, svg {
 }
 *::-webkit-scrollbar-track {
   background: transparent;
-}
-
-/* Swiper carousels (home routes + testimonials): emerald pagination */
-.routes-swiper .swiper-pagination-bullet,
-.testimonials-swiper .swiper-pagination-bullet {
-  background: rgba(255, 255, 255, 0.25);
-  opacity: 1;
-  transition: all 0.3s;
-}
-.routes-swiper .swiper-pagination-bullet-active,
-.testimonials-swiper .swiper-pagination-bullet-active {
-  background: #10b981;
-  width: 26px;
-  border-radius: 999px;
-  box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
 }
 
 /* Premium ride-timeline effects */

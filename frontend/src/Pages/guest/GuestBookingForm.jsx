@@ -47,7 +47,7 @@ const CHENNAI_AIRPORT = {
 
 const pad = (n) => String(n).padStart(2, "0");
 
-const mantineInputStyles = {
+const mantineInputStylesDark = {
   input: {
     backgroundColor: "rgba(255,255,255,0.05)",
     borderColor: "rgba(255,255,255,0.12)",
@@ -57,6 +57,54 @@ const mantineInputStyles = {
     fontSize: 15,
   },
   section: { color: "#4ade80" },
+};
+
+// Editorial variant: crisp white field, charcoal hairline, navy focus ring.
+const mantineInputStylesLight = {
+  input: {
+    backgroundColor: "#ffffff",
+    borderColor: "#333333",
+    borderWidth: 1,
+    color: "#1a1a1a",
+    height: 46,
+    borderRadius: 8,
+    fontSize: 15,
+    fontFamily:
+      '"Lato", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
+    "&::placeholder": { color: "#8a8a7a" },
+    "&:focus": {
+      borderColor: "#000080",
+      boxShadow: "0 0 0 2px #ffffff, 0 0 0 4px #000080",
+    },
+  },
+  section: { color: "#000080" },
+};
+
+// The calendar popover is portalled to <body>, outside the editorial subtree,
+// so it inherits the app-wide dark Mantine color scheme. Force the paper
+// palette (plus the CSS variables Mantine's calendar reads) on the dropdown.
+const mantinePopoverStylesLight = {
+  dropdown: {
+    backgroundColor: "#ffffff",
+    border: "1px solid #e0e0e0",
+    borderRadius: 8,
+    boxShadow: "0 16px 40px rgba(26,26,26,0.14)",
+    padding: 8,
+    color: "#1a1a1a",
+    fontFamily:
+      '"Lato", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
+    "--mantine-color-text": "#1a1a1a",
+    "--mantine-color-dimmed": "#6b6b5f",
+    "--mantine-color-body": "#ffffff",
+    "--mantine-color-default-border": "#e0e0e0",
+    "--mantine-color-default-hover": "#f5f5dc",
+    "--mantine-color-anchor": "#800000",
+    "--mantine-primary-color-filled": "#800000",
+    "--mantine-primary-color-filled-hover": "#6b0000",
+    "--mantine-primary-color-light": "rgba(128,0,0,0.08)",
+    "--mantine-primary-color-light-hover": "rgba(128,0,0,0.14)",
+    "--mantine-primary-color-light-color": "#800000",
+  },
 };
 
 const resolvePlaceName = async (coords) => {
@@ -90,27 +138,44 @@ const resolvePlaceName = async (coords) => {
   return null;
 };
 
-function ActionButton({ icon, iconBg, title, hint, onClick, loading }) {
+function ActionButton({ icon, iconBg, title, hint, onClick, loading, ed }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={loading}
-      className="flex items-center gap-3 w-full px-4 py-3 hover:bg-white/5 transition text-left disabled:opacity-60"
+      className={`flex items-center gap-3 w-full px-4 py-3 transition text-left disabled:opacity-60 ${
+        ed ? "hover:bg-ed-parchment" : "hover:bg-white/5"
+      }`}
     >
       <span
         className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${iconBg}`}
       >
         {loading ? (
-          <Loader2 size={16} className="animate-spin text-white/60" />
+          <Loader2
+            size={16}
+            className={`animate-spin ${ed ? "text-ed-navy" : "text-white/60"}`}
+          />
         ) : (
           icon
         )}
       </span>
       <span className="min-w-0">
-        <span className="block text-sm text-white truncate">{title}</span>
+        <span
+          className={`block text-sm truncate ${
+            ed ? "text-ed-ink" : "text-white"
+          }`}
+        >
+          {title}
+        </span>
         {hint && (
-          <span className="block text-xs text-gray-400 truncate">{hint}</span>
+          <span
+            className={`block text-xs truncate ${
+              ed ? "text-ed-ink-soft/60" : "text-gray-400"
+            }`}
+          >
+            {hint}
+          </span>
         )}
       </span>
     </button>
@@ -128,6 +193,7 @@ function PlaceField({
   onCurrentLocation,
   onSetOnMap,
   locationBusy,
+  ed,
 }) {
   const [text, setText] = useState(value?.address || "");
   const [open, setOpen] = useState(false);
@@ -247,7 +313,15 @@ function PlaceField({
 
   return (
     <div ref={boxRef} className="relative min-w-0">
-      <label className="text-sm font-medium text-gray-300">{label}</label>
+      <label
+        className={`text-sm ${
+          ed
+            ? "font-editorial-body font-bold text-ed-ink"
+            : "font-medium text-gray-300"
+        }`}
+      >
+        {label}
+      </label>
       <div className="relative mt-1.5">
         <span className={`absolute top-1/2 left-3 -translate-y-1/2 ${accent}`}>
           {icon}
@@ -259,12 +333,18 @@ function PlaceField({
           onFocus={() => setOpen(true)}
           placeholder={placeholder}
           autoComplete="off"
-          className="w-full bg-white/5 border border-white/10 pl-10 pr-10 py-3 rounded-xl text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition text-[15px] [color-scheme:dark]"
+          className={
+            ed
+              ? "w-full bg-white border border-ed-ink-soft pl-10 pr-10 py-3 rounded-[8px] text-ed-ink placeholder:text-ed-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-ed-navy focus:ring-offset-2 focus:ring-offset-white transition text-[15px]"
+              : "w-full bg-white/5 border border-white/10 pl-10 pr-10 py-3 rounded-xl text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition text-[15px] [color-scheme:light]"
+          }
         />
         {busy && (
           <Loader2
             size={16}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-green-400 animate-spin"
+            className={`absolute right-3 top-1/2 -translate-y-1/2 animate-spin ${
+              ed ? "text-ed-navy" : "text-green-400"
+            }`}
           />
         )}
       </div>
@@ -276,15 +356,27 @@ function PlaceField({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-0 right-0 top-full mt-2 z-50 bg-[#0a0f0d]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-[240px] overflow-y-auto"
+            className={
+              ed
+                ? "absolute left-0 right-0 top-full mt-2 z-50 bg-white border border-ed-rule rounded-[8px] shadow-[0_12px_32px_rgba(26,26,26,0.12)] overflow-hidden max-h-[240px] overflow-y-auto"
+                : "absolute left-0 right-0 top-full mt-2 z-50 bg-[#0a0f0d]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-[240px] overflow-y-auto"
+            }
           >
             {hasText ? (
               searching ? (
-                <p className="px-4 py-4 text-sm text-gray-400 text-center">
+                <p
+                  className={`px-4 py-4 text-sm text-center ${
+                    ed ? "text-ed-ink-soft/60" : "text-gray-400"
+                  }`}
+                >
                   Searching places…
                 </p>
               ) : predictions.length === 0 ? (
-                <p className="px-4 py-4 text-sm text-gray-400 text-center">
+                <p
+                  className={`px-4 py-4 text-sm text-center ${
+                    ed ? "text-ed-ink-soft/60" : "text-gray-400"
+                  }`}
+                >
                   No matches. Keep typing.
                 </p>
               ) : (
@@ -294,12 +386,27 @@ function PlaceField({
                     type="button"
                     title={p.text}
                     onClick={() => pick(p)}
-                    className="flex items-center gap-3 w-full px-4 py-3 hover:bg-white/5 transition text-left"
+                    className={`flex items-center gap-3 w-full px-4 py-3 transition text-left ${
+                      ed ? "hover:bg-ed-parchment" : "hover:bg-white/5"
+                    }`}
                   >
-                    <span className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center shrink-0">
-                      <MapPin size={14} className="text-green-400" />
+                    <span
+                      className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                        ed
+                          ? "bg-ed-parchment border border-ed-rule"
+                          : "bg-white/10"
+                      }`}
+                    >
+                      <MapPin
+                        size={14}
+                        className={ed ? "text-ed-navy" : "text-green-400"}
+                      />
                     </span>
-                    <span className="text-sm text-white truncate">
+                    <span
+                      className={`text-sm truncate ${
+                        ed ? "text-ed-ink" : "text-white"
+                      }`}
+                    >
                       {p.text}
                     </span>
                   </button>
@@ -314,6 +421,7 @@ function PlaceField({
                     title="Chennai International Airport"
                     hint="MAA - Meenambakkam"
                     onClick={handleAirportTap}
+                    ed={ed}
                   />
                 )}
                 {id === "pickup" && (
@@ -324,6 +432,7 @@ function PlaceField({
                     hint="Auto-fill from your GPS position"
                     onClick={handleCurrentLocationTap}
                     loading={locationBusy === "pickup"}
+                    ed={ed}
                   />
                 )}
                 <ActionButton
@@ -334,6 +443,7 @@ function PlaceField({
                   }
                   hint="Tap the map to pin the exact spot"
                   onClick={handleSetOnMapTap}
+                  ed={ed}
                 />
               </div>
             )}
@@ -344,7 +454,16 @@ function PlaceField({
   );
 }
 
-function DateTimeField({ id, label, value, minDate, minTime, onChange }) {
+function DateTimeField({
+  id,
+  label,
+  value,
+  minDate,
+  minTime,
+  onChange,
+  ed,
+  inputStyles,
+}) {
   const [dateVal, setDateVal] = useState(null);
   const [timeVal, setTimeVal] = useState("");
   // Starts unset (not a copy of `value`) so the first run always hydrates
@@ -400,9 +519,17 @@ function DateTimeField({ id, label, value, minDate, minTime, onChange }) {
     <div>
       <label
         htmlFor={id}
-        className="text-sm font-medium text-gray-300 flex items-center gap-1.5"
+        className={`text-sm flex items-center gap-1.5 ${
+          ed
+            ? "font-editorial-body font-bold text-ed-ink"
+            : "font-medium text-gray-300"
+        }`}
       >
-        <CalendarDays size={14} className="text-green-400" /> {label}
+        <CalendarDays
+          size={14}
+          className={ed ? "text-ed-navy" : "text-green-400"}
+        />{" "}
+        {label}
       </label>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1.5">
         <DateInput
@@ -413,8 +540,8 @@ function DateTimeField({ id, label, value, minDate, minTime, onChange }) {
           placeholder="Pick a date"
           valueFormat="DD MMM YYYY"
           clearable
-          styles={mantineInputStyles}
-          popoverProps={{ withinPortal: true }}
+          styles={inputStyles}
+          popoverProps={{ withinPortal: true, styles: ed ? mantinePopoverStylesLight : undefined }}
         />
         <TimeInput
           value={timeVal}
@@ -423,17 +550,23 @@ function DateTimeField({ id, label, value, minDate, minTime, onChange }) {
           format="24"
           minTime={minTime}
           placeholder="Pick a time"
-          styles={mantineInputStyles}
+          styles={inputStyles}
         />
       </div>
-      <p className="text-xs text-gray-500 mt-1.5">
+      <p
+        className={`text-xs mt-1.5 ${
+          ed ? "text-ed-ink-soft/60" : "text-gray-500"
+        }`}
+      >
         Pickup must be at least 30 minutes from now.
       </p>
     </div>
   );
 }
 
-const GuestBookingForm = () => {
+const GuestBookingForm = ({ variant = "dark" }) => {
+  const ed = variant === "editorial";
+  const inputStyles = ed ? mantineInputStylesLight : mantineInputStylesDark;
   const navigate = useNavigate();
   const MODES = ["One Way", "Round Trip", "Track Ride"];
   const [tripType, setTripType] = useState("One Way");
@@ -628,16 +761,35 @@ const GuestBookingForm = () => {
   };
 
   const tabBtnCls = (active) =>
-    `relative flex-1 flex items-center justify-center gap-2  py-3 text-sm font-semibold transition-colors duration-200 cursor-pointer z-10 ${
-      active ? "text-white" : "text-gray-300 hover:text-white"
+    `relative flex-1 flex items-center justify-center gap-2 py-3 text-sm font-semibold transition-colors duration-200 cursor-pointer z-10 ${
+      active
+        ? ed
+          ? "text-ed-wine"
+          : "text-white"
+        : ed
+          ? "text-ed-ink-soft/70 hover:text-ed-ink"
+          : "text-gray-300 hover:text-white"
     }`;
 
   return (
     <>
-      <form onSubmit={handleSubmit} className="min-w-0">
-        <div className="relative flex border border-green-500/30 rounded-2xl overflow-hidden bg-white/5">
+      <form
+        onSubmit={handleSubmit}
+        className={ed ? "min-w-0 font-editorial-body" : "min-w-0"}
+      >
+        <div
+          className={
+            ed
+              ? "relative flex overflow-hidden rounded-[8px] border border-ed-rule bg-ed-parchment"
+              : "relative flex border border-green-500/30 rounded-2xl overflow-hidden bg-white/5"
+          }
+        >
           <Motion.span
-            className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl shadow-[0_0_20px_rgba(34,197,94,0.35)]"
+            className={
+              ed
+                ? "pointer-events-none absolute inset-y-1 w-[calc(33.333%-0.34rem)] rounded-[6px] border border-ed-rule bg-white shadow-[0_1px_2px_rgba(26,26,26,0.06)]"
+                : "pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl shadow-[0_0_20px_rgba(34,197,94,0.35)]"
+            }
             animate={{ left: `${(MODES.indexOf(tripType) * 100) / MODES.length}%` }}
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
           />
@@ -655,6 +807,12 @@ const GuestBookingForm = () => {
               ) : (
                 mode
               )}
+              {ed && tripType === mode && (
+                <span
+                  aria-hidden
+                  className="absolute bottom-1 left-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-ed-wine"
+                />
+              )}
             </button>
           ))}
         </div>
@@ -670,32 +828,34 @@ const GuestBookingForm = () => {
             className="grid gap-4 items-end min-w-0 mt-4"
           >
             {tripType === "Track Ride" ? (
-              <TrackRidePanel />
+              <TrackRidePanel variant={ed ? "editorial" : "dark"} />
             ) : (
               <>
             <PlaceField
               id="pickup"
               label="Pickup Location"
               icon={<MapPin size={16} />}
-              accent="text-green-400"
+              accent={ed ? "text-ed-navy" : "text-green-400"}
               placeholder="Pickup place or set on map"
               value={pickup}
               onPick={setPickup}
               onCurrentLocation={handleCurrentLocation}
               onSetOnMap={handleSetOnMap}
               locationBusy={locationBusy}
+              ed={ed}
             />
             <PlaceField
               id="drop"
               label="Drop Location"
               icon={<Navigation size={16} />}
-              accent="text-red-400"
+              accent={ed ? "text-ed-wine" : "text-red-400"}
               placeholder="Destination or set on map"
               value={drop}
               onPick={setDrop}
               onCurrentLocation={handleCurrentLocation}
               onSetOnMap={handleSetOnMap}
               locationBusy={locationBusy}
+              ed={ed}
             />
 
             {tripType === "Round Trip" ? (
@@ -707,13 +867,23 @@ const GuestBookingForm = () => {
                   minDate={minDate}
                   minTime={minTime}
                   onChange={setPickupAt}
+                  ed={ed}
+                  inputStyles={inputStyles}
                 />
                 <div>
                   <label
                     htmlFor="guest-trip-days"
-                    className="text-sm font-medium text-gray-300 flex items-center gap-1.5"
+                    className={`text-sm flex items-center gap-1.5 ${
+                      ed
+                        ? "font-editorial-body font-bold text-ed-ink"
+                        : "font-medium text-gray-300"
+                    }`}
                   >
-                    <Hash size={14} className="text-green-400" /> Number of Days
+                    <Hash
+                      size={14}
+                      className={ed ? "text-ed-navy" : "text-green-400"}
+                    />{" "}
+                    Number of Days
                   </label>
                   <NumberInput
                     id="guest-trip-days"
@@ -728,9 +898,13 @@ const GuestBookingForm = () => {
                         typeof v === "number" ? v : parseInt(v, 10) || 1,
                       )
                     }
-                    styles={mantineInputStyles}
+                    styles={inputStyles}
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p
+                    className={`text-xs mt-1 ${
+                      ed ? "text-ed-ink-soft/60" : "text-gray-500"
+                    }`}
+                  >
                     How many days will this round trip take?
                   </p>
                 </div>
@@ -743,6 +917,8 @@ const GuestBookingForm = () => {
                 minDate={minDate}
                 minTime={minTime}
                 onChange={setPickupAt}
+                ed={ed}
+                inputStyles={inputStyles}
               />
             )}
 
@@ -752,17 +928,33 @@ const GuestBookingForm = () => {
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  className="flex items-start gap-2 rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-2.5"
+                  className={`flex items-start gap-2 px-3 py-2.5 ${
+                    ed
+                      ? "rounded-[8px] border border-ed-wine/30 bg-ed-wine/5"
+                      : "rounded-xl bg-red-500/10 border border-red-500/30"
+                  }`}
                 >
                   <AlertTriangle
                     size={14}
-                    className="text-red-400 mt-0.5 shrink-0"
+                    className={`mt-0.5 shrink-0 ${
+                      ed ? "text-ed-wine" : "text-red-400"
+                    }`}
                   />
-                  <p className="text-xs text-red-300 flex-1">{locationError}</p>
+                  <p
+                    className={`text-xs flex-1 ${
+                      ed ? "text-ed-wine" : "text-red-300"
+                    }`}
+                  >
+                    {locationError}
+                  </p>
                   <button
                     type="button"
                     onClick={() => setLocationError(null)}
-                    className="p-0.5 rounded-full hover:bg-white/10 text-red-300 transition shrink-0"
+                    className={`p-0.5 rounded-full transition shrink-0 ${
+                      ed
+                        ? "text-ed-wine hover:bg-ed-wine/10"
+                        : "hover:bg-white/10 text-red-300"
+                    }`}
                     aria-label="Dismiss"
                   >
                     <X size={14} />
@@ -772,11 +964,15 @@ const GuestBookingForm = () => {
             </AnimatePresence>
 
             <Motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={ed ? { y: -2 } : { scale: 1.02 }}
+              whileTap={ed ? { y: 1 } : { scale: 0.97 }}
               type="submit"
               disabled={resolvingPlace}
-              className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold px-6 py-3.5 rounded-2xl hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              className={
+                ed
+                  ? "w-full flex items-center justify-center gap-2 bg-ed-ink text-white font-editorial-body font-semibold px-6 py-3.5 rounded-[8px] transition-colors duration-200 hover:bg-ed-wine disabled:opacity-60 disabled:cursor-not-allowed"
+                  : "w-full flex items-center justify-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold px-6 py-3.5 rounded-2xl hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              }
             >
               {resolvingPlace ? (
                 <>
@@ -800,7 +996,9 @@ const GuestBookingForm = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[140] bg-black/75 backdrop-blur-sm flex items-center justify-center p-0 sm:p-0"
+            className={`fixed inset-0 z-[140] flex items-center justify-center p-0 backdrop-blur-sm sm:p-0 ${
+              ed ? "bg-ed-ink/70" : "bg-black/75"
+            }`}
             onClick={handleCancelMapSelect}
           >
             <Motion.div
@@ -809,31 +1007,55 @@ const GuestBookingForm = () => {
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl h-[73dvh] flex flex-col bg-[#0a0f0d]/95 border border-white/10 rounded-3xl shadow-[0_30px_100px_rgba(0,0,0,0.8)] overflow-hidden"
+              className={`w-full max-w-2xl h-[73dvh] flex flex-col overflow-hidden ${
+                ed
+                  ? "rounded-[8px] border border-ed-rule bg-white shadow-[0_30px_100px_rgba(26,26,26,0.35)]"
+                  : "rounded-3xl border border-white/10 bg-[#0a0f0d]/95 shadow-[0_30px_100px_rgba(0,0,0,0.8)]"
+              }`}
             >
-              <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+              <div
+                className={`flex items-center justify-between px-5 py-4 border-b ${
+                  ed ? "border-ed-rule" : "border-white/10"
+                }`}
+              >
                 <div>
-                  <h3 className="text-white font-semibold mt-4 flex items-center gap-2">
+                  <h3
+                    className={`font-semibold mt-4 flex items-center gap-2 ${
+                      ed ? "text-ed-ink" : "text-white"
+                    }`}
+                  >
                     <MapPinned
                       size={18}
                       className={
                         selectingPin === "pickup"
-                          ? "text-green-400"
-                          : "text-red-400"
+                          ? ed
+                            ? "text-ed-navy"
+                            : "text-green-400"
+                          : ed
+                            ? "text-ed-wine"
+                            : "text-red-400"
                       }
                     />
                     {selectingPin === "pickup"
                       ? "Set pickup on map"
                       : "Set drop-off on map"}
                   </h3>
-                  <p className="text-xs text-green-400 mt-0.5">
+                  <p
+                    className={`text-xs mt-0.5 ${
+                      ed ? "text-ed-ink-soft/60" : "text-green-400"
+                    }`}
+                  >
                     Drag the pin or tap the map, then confirm.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleCancelMapSelect}
-                  className="p-2 rounded-xl hover:bg-white/10 text-gray-300 transition"
+                  className={`p-2 rounded-xl transition ${
+                    ed
+                      ? "text-ed-ink-soft hover:bg-ed-parchment"
+                      : "hover:bg-white/10 text-gray-300"
+                  }`}
                   aria-label="Close map"
                 >
                   <X size={18} />

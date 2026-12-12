@@ -16,67 +16,88 @@ const TESTIMONIALS = [
       "The 4 AM airport pickup was flawless — the driver arrived early, the car was spotless, and the fare was exactly as shown. My default cab service now.",
     name: "Priya Sharma",
     meta: "Frequent flyer · Chennai",
+    route: "Airport Transfer · 42 km",
+    initials: "PS",
   },
   {
     quote:
       "Booked an Innova for a Madurai–Rameshwaram family trip. Courteous driver, knew every temple stop, and the kids still talk about the ride.",
     name: "Karthik Raja",
     meta: "Family traveller · Trichy",
+    route: "Outstation · 173 km",
+    initials: "KR",
   },
   {
     quote:
       "Transparent pricing is real here. No surge games at midnight, live tracking for my team, and invoices that make expense reports painless.",
     name: "Ananya Iyer",
     meta: "Business traveller · Bangalore",
+    route: "City Transfer · 28 km",
+    initials: "AI",
   },
 ];
 
 const Stars = () => (
-  <div className="flex gap-1 mb-4">
+  <div className="mb-4 flex gap-1" aria-label="5 out of 5 stars">
     {Array.from({ length: 5 }).map((_, i) => (
-      <Star key={i} size={16} className="text-green-400" fill="currentColor" />
+      <Star key={i} size={14} className="text-ed-gold" fill="currentColor" />
     ))}
   </div>
 );
 
 export const Testimonials = () => (
-  <section className="relative bg-black py-20 md:py-28 overflow-hidden">
+  <section className="relative overflow-hidden bg-white py-[clamp(4rem,8vw,8rem)]">
     <GlowBlobs />
-    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+    <div className="relative mx-auto w-full max-w-[1280px] px-6">
       <SectionHeading
-        eyebrow="Rider Stories"
-        title="Loved on every route"
-        sub="4.9 stars across thousands of trips — here's why riders stay."
+        eyebrow="Rider Dispatches"
+        title="Notes from the backseat"
+        sub="4.9 stars across thousands of trips — these are the rides riders write back about."
       />
-      {/* Premium Swiper carousel: exactly 1 card on mobile, up to 3 on lg */}
       <Reveal>
         <Swiper
           modules={[Autoplay, Pagination]}
           autoplay={{ delay: 4000, disableOnInteraction: false, pauseOnMouseEnter: true }}
           pagination={{ clickable: true }}
           loop
-          spaceBetween={20}
+          spaceBetween={16}
           slidesPerView={1}
           breakpoints={{
             768: { slidesPerView: 2 },
             1024: { slidesPerView: 3 },
           }}
-          className="testimonials-swiper !pb-10"
+          className="ed-swiper testimonials-swiper !pb-10 !pt-2"
         >
           {TESTIMONIALS.map((t) => (
             <SwiperSlide key={t.name} className="h-auto">
               <Motion.figure
                 {...cardHover}
-                className="h-full bg-white/5 backdrop-blur-lg rounded-[30px] border border-white/10 p-7 hover:border-green-500/40 hover:shadow-[0_0_35px_rgba(34,197,94,0.25)] transition-colors flex flex-col"
+                className="flex h-full flex-col rounded-[8px] border border-ed-rule bg-white p-7 transition-colors duration-200 hover:border-ed-ink-soft/50"
               >
-                <Quote size={28} className="text-green-500/50 mb-4" fill="currentColor" />
-                <Stars />
-                <blockquote className="text-gray-300 text-[15px] leading-relaxed flex-1">
-                  “{t.quote}”
-                </blockquote>
-                <figcaption className="mt-6 pt-5 border-t border-white/10">
-                  <p className="font-display font-bold text-white">{t.name}</p>
-                  <p className="text-gray-500 text-sm mt-0.5">{t.meta}</p>
+                <div className="flex items-start justify-between">
+                  <Quote size={26} className="text-ed-wine" fill="currentColor" />
+                  <span className="rounded-[4px] border border-ed-rule bg-ed-parchment px-2 py-1 font-editorial-mono text-[9px] uppercase tracking-[0.12em] text-ed-ink-soft">
+                    {t.route}
+                  </span>
+                </div>
+                <div className="mt-5">
+                  <Stars />
+                  <blockquote className="font-editorial text-[19px] leading-[1.55] text-ed-ink">
+                    “{t.quote}”
+                  </blockquote>
+                </div>
+                <figcaption className="mt-6 flex items-center gap-3 border-t border-ed-rule pt-5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] border border-ed-rule bg-ed-parchment font-editorial-mono text-[11px] font-medium text-ed-ink">
+                    {t.initials}
+                  </span>
+                  <div>
+                    <p className="font-editorial text-sm font-bold text-ed-ink">
+                      {t.name}
+                    </p>
+                    <p className="mt-0.5 font-editorial-mono text-[10px] uppercase tracking-[0.1em] text-ed-ink-soft/60">
+                      {t.meta}
+                    </p>
+                  </div>
                 </figcaption>
               </Motion.figure>
             </SwiperSlide>
@@ -88,104 +109,125 @@ export const Testimonials = () => (
 );
 
 export const DriverCTA = () => (
-  <section className="relative py-20 md:py-28 overflow-hidden">
-    <img
-      src={hero8}
-      alt="Open highway at dusk"
-      loading="lazy"
-      className="absolute inset-0 w-full h-full object-cover"
-    />
-    <div className="absolute inset-0 bg-black/75" />
-    <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/60" />
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="landing-drift absolute top-10 left-1/4 w-96 h-96 bg-green-500/20 blur-[130px] rounded-full" />
-    </div>
-
-    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid lg:grid-cols-2 gap-10 items-center">
-      <Reveal>
-        <span className="inline-block px-4 py-1.5 rounded-full bg-white/5 backdrop-blur-lg border border-green-500/30 text-green-400 text-xs font-semibold uppercase tracking-[0.2em] mb-5">
-          Drive with us
-        </span>
-        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight">
-          Turn your car into a paycheck
-        </h2>
-        <p className="mt-4 text-gray-300 text-base sm:text-lg leading-relaxed max-w-lg">
-          Join hundreds of verified chauffeurs earning more with fair commissions,
-          weekly payouts and trips that respect your time.
-        </p>
-        <div className="flex flex-wrap gap-4 mt-8">
-          <Link to="/driver/continue">
-            <Motion.button
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
-              className="px-8 py-4 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold inline-flex items-center gap-2 hover:shadow-[0_0_35px_rgba(34,197,94,0.55)] transition-all"
-            >
-              <CarFront size={20} /> Become a Driver
-            </Motion.button>
-          </Link>
-        </div>
-      </Reveal>
-
-      <Reveal delay={0.15}>
-        <div className="grid grid-cols-2 gap-4">
-          {[
-            { v: "Zero joining fee", s: "Start earning today" },
-            { v: "Weekly payouts", s: "Direct to your bank" },
-            { v: "Fair commission", s: "You keep more per trip" },
-            { v: "24/7 support", s: "Humans, not bots" },
-          ].map((f) => (
-            <div
-              key={f.v}
-              className="bg-black/50 backdrop-blur-xl border border-white/10 rounded-2xl p-5"
-            >
-              <p className="font-display text-lg font-bold text-white leading-snug">{f.v}</p>
-              <p className="text-gray-400 text-sm mt-1">{f.s}</p>
-            </div>
-          ))}
-        </div>
-      </Reveal>
-    </div>
-  </section>
-);
-
-export const FinalCTA = () => (
-  <section className="relative bg-black py-20 md:py-28 overflow-hidden">
-    <div className="relative max-w-5xl mx-auto px-4 sm:px-6">
-      <Reveal>
-        <div className="relative overflow-hidden rounded-[30px] border border-green-500/30 bg-gradient-to-br from-green-500/15 via-white/5 to-blue-500/10 backdrop-blur-lg p-10 sm:p-14 text-center shadow-[0_0_60px_rgba(34,197,94,0.2)]">
-          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="landing-drift absolute -top-20 left-1/4 w-80 h-80 bg-green-500/20 blur-[110px] rounded-full" />
-            <div className="landing-drift-slow absolute -bottom-20 right-1/4 w-80 h-80 bg-blue-500/20 blur-[110px] rounded-full" />
+  <section className="relative overflow-hidden bg-ed-parchment py-[clamp(4rem,8vw,8rem)]">
+    <div className="relative mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-6 lg:grid-cols-12 lg:items-center lg:gap-12">
+      <Reveal className="lg:col-span-5">
+        <div className="relative">
+          <div
+            aria-hidden
+            className="absolute -left-2 -top-2 h-full w-full rounded-[8px] border border-ed-rule"
+          />
+          <div className="relative overflow-hidden rounded-[8px] border-[1.5px] border-ed-ink-soft">
+            <img
+              src={hero8}
+              alt="Open highway at dusk"
+              loading="lazy"
+              className="h-[300px] w-full object-cover md:h-[420px]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-ed-ink/60 via-transparent to-transparent" />
+            <p className="absolute bottom-4 left-4 font-editorial-mono text-[10px] uppercase tracking-[0.2em] text-white/90">
+              Drive with GenZRides
+            </p>
           </div>
-          <h2 className="relative font-editorial text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight">
-            Ready to Ride?
+        </div>
+      </Reveal>
+
+      <div className="lg:col-span-7">
+        <Reveal delay={0.08}>
+          <span className="inline-flex items-center gap-3 font-editorial-mono text-[11px] font-medium uppercase tracking-[0.28em] text-ed-wine">
+            <span aria-hidden className="h-px w-8 bg-ed-wine" />
+            Drive with us
+          </span>
+          <h2 className="mt-4 font-editorial text-[2.25rem] font-bold leading-[1.15] tracking-[-0.02em] text-ed-ink">
+            Turn your car into a paycheck
           </h2>
-          <p className="relative mt-4 text-gray-300 text-base sm:text-lg max-w-xl mx-auto">
-            Your chauffeur is minutes away. Book in under a minute — pay online
-            or in cash, your call.
+          <p className="mt-4 max-w-[60ch] font-editorial-body text-[16px] leading-[1.7] text-ed-ink-soft">
+            Join hundreds of verified chauffeurs earning more with fair
+            commissions, weekly payouts and trips that respect your time.
           </p>
-          <div className="relative flex flex-wrap justify-center gap-4 mt-8">
-            <Link to="/booking">
-              <Motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-9 py-4 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold inline-flex items-center gap-2 hover:shadow-[0_0_35px_rgba(34,197,94,0.55)] transition-all"
+
+          <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {[
+              { v: "Zero joining fee", s: "Start earning today" },
+              { v: "Weekly payouts", s: "Direct to your bank" },
+              { v: "Fair commission", s: "You keep more per trip" },
+              { v: "24/7 support", s: "Humans, not bots" },
+            ].map((f) => (
+              <div
+                key={f.v}
+                className="rounded-[6px] border border-ed-rule bg-white p-4"
               >
-                Book Your Ride <ArrowRight size={19} />
-              </Motion.button>
-            </Link>
-            <a href="tel:+91934830199">
-              <Motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-9 py-4 rounded-full bg-white/5 backdrop-blur-lg border border-white/15 text-white font-semibold inline-flex items-center gap-2 hover:border-green-500/50 hover:text-green-300 transition-all"
-              >
-                <Phone size={18} /> +91 93483 0199
-              </Motion.button>
-            </a>
+                <p className="font-editorial text-base font-bold leading-snug text-ed-ink">
+                  {f.v}
+                </p>
+                <p className="mt-1 font-editorial-body text-sm text-ed-ink-soft/70">
+                  {f.s}
+                </p>
+              </div>
+            ))}
           </div>
-        </div>
-      </Reveal>
+
+          <Link
+            to="/driver/continue"
+            className="mt-7 inline-flex items-center gap-2 rounded-[8px] bg-ed-ink px-6 py-3.5 font-editorial-body text-sm font-bold text-white transition-colors duration-200 hover:bg-ed-wine"
+          >
+            <CarFront size={18} /> Become a Driver
+          </Link>
+        </Reveal>
+      </div>
     </div>
   </section>
 );
+
+export const FinalCTA = () => {
+  const scrollToBooking = () => {
+    document
+      .getElementById("book-ride")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <section className="relative overflow-hidden bg-ed-ink py-[clamp(4rem,8vw,8rem)]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-ed-wine/20 blur-[120px]" />
+        <div className="absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-ed-navy/20 blur-[120px]" />
+      </div>
+      <div className="relative mx-auto w-full max-w-[1280px] px-6">
+        <Reveal>
+          <div className="grid grid-cols-1 gap-8 border-t border-white/15 pt-10 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-8">
+              <div className="flex items-center gap-3">
+                <span aria-hidden className="h-px w-10 bg-ed-gold" />
+                <span className="font-editorial-mono text-[11px] font-medium uppercase tracking-[0.28em] text-ed-gold">
+                  Dispatch desk
+                </span>
+              </div>
+              <h2 className="mt-5 font-editorial text-[clamp(2.25rem,5vw,3.75rem)] font-bold leading-[1.1] tracking-[-0.02em] text-ed-parchment">
+                Ready when you are.
+              </h2>
+              <p className="mt-4 max-w-[56ch] font-editorial-body text-[16px] leading-[1.7] text-white/70">
+                Your chauffeur is minutes away. Book in under a minute — pay
+                online or in cash, your call.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+              <button
+                type="button"
+                onClick={scrollToBooking}
+                className="inline-flex items-center gap-2 rounded-[8px] bg-ed-parchment px-6 py-3.5 font-editorial-body text-sm font-bold text-ed-ink transition-colors duration-200 hover:bg-ed-gold"
+              >
+                Book your ride <ArrowRight size={17} />
+              </button>
+              <a
+                href="tel:+91934830199"
+                className="inline-flex items-center gap-2 rounded-[8px] border border-white/30 px-6 py-3.5 font-editorial-body text-sm font-bold text-ed-parchment transition-colors duration-200 hover:border-ed-gold hover:text-ed-gold"
+              >
+                <Phone size={16} /> +91 93483 0199
+              </a>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+};

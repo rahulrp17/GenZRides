@@ -104,31 +104,31 @@ const Payments = () => {
 
       <Modal isOpen={!!selectedPayment} onClose={() => setSelectedPayment(null)} title="Payment Details">
         {selectedPayment && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-white/5 rounded-lg p-3">
-                <p className="text-xs text-gray-400">Amount</p>
-                <p className="text-lg font-bold text-white">₹{Number(selectedPayment.amount / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-              </div>
-              <div className="bg-white/5 rounded-lg p-3">
-                <p className="text-xs text-gray-400">Status</p>
-                <p className="font-medium">{selectedPayment.status}</p>
-              </div>
-              <div className="bg-white/5 rounded-lg p-3">
-                <p className="text-xs text-gray-400">Method</p>
-                <p className="font-medium">{selectedPayment.method || 'N/A'}</p>
-              </div>
-              <div className="bg-white/5 rounded-lg p-3">
-                <p className="text-xs text-gray-400">Gateway</p>
-                <p className="font-medium">{selectedPayment.gateway}</p>
-              </div>
-              {selectedPayment.razorpayOrderId && (
-                <div className="bg-white/5 rounded-lg p-3 col-span-2">
-                  <p className="text-xs text-gray-400">Order ID</p>
-                  <p className="font-medium text-xs break-all">{selectedPayment.razorpayOrderId}</p>
-                </div>
-              )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-ed-rule border border-ed-rule rounded-[6px] overflow-hidden">
+            <div className="bg-ed-canvas p-3.5 min-w-0">
+              <p className="text-[10px] uppercase tracking-[0.12em] text-ed-ink-soft/60 font-semibold">Amount</p>
+              <p className="font-editorial text-lg font-semibold text-ed-ink tabular-nums">
+                ₹{Number(selectedPayment.amount / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </p>
             </div>
+            <div className="bg-ed-canvas p-3.5 min-w-0">
+              <p className="text-[10px] uppercase tracking-[0.12em] text-ed-ink-soft/60 font-semibold">Status</p>
+              <p className="text-[13px] font-medium text-ed-ink">{selectedPayment.status}</p>
+            </div>
+            <div className="bg-ed-canvas p-3.5 min-w-0">
+              <p className="text-[10px] uppercase tracking-[0.12em] text-ed-ink-soft/60 font-semibold">Method</p>
+              <p className="text-[13px] font-medium text-ed-ink">{selectedPayment.method || 'N/A'}</p>
+            </div>
+            <div className="bg-ed-canvas p-3.5 min-w-0">
+              <p className="text-[10px] uppercase tracking-[0.12em] text-ed-ink-soft/60 font-semibold">Gateway</p>
+              <p className="text-[13px] font-medium text-ed-ink">{selectedPayment.gateway}</p>
+            </div>
+            {selectedPayment.razorpayOrderId && (
+              <div className="bg-ed-canvas p-3.5 min-w-0 sm:col-span-2">
+                <p className="text-[10px] uppercase tracking-[0.12em] text-ed-ink-soft/60 font-semibold">Order ID</p>
+                <p className="text-[12px] font-medium text-ed-ink break-all">{selectedPayment.razorpayOrderId}</p>
+              </div>
+            )}
           </div>
         )}
       </Modal>

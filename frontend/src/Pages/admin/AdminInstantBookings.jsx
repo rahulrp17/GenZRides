@@ -32,6 +32,8 @@ import { BookingStatusBadge } from "../../utils/bookingStatus";
 import { fareTotal } from "../../utils/bookingStatusMeta";
 import {
   QueueToolbar,
+  QueueHeader,
+  QueueTabs,
   QueueCard,
   BookingRouteSide,
   BookingFareRail,
@@ -269,17 +271,17 @@ const AdminInstantBookings = () => {
 
   const rowActions = (b, rail = false) => {
     const btn = rail
-      ? "inline-flex items-center justify-center gap-1.5 px-0 py-2.5 min-h-[36px] sm:min-h-[36px] min-w-[36px] rounded-xl text-xs font-semibold transition-all disabled:opacity-50"
-      : "p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-xl text-xs transition disabled:opacity-50";
+      ? "inline-flex items-center justify-center gap-1.5 px-0 py-2.5 min-h-[36px] sm:min-h-[36px] min-w-[36px] rounded-[6px] text-xs font-semibold transition-colors disabled:opacity-50"
+      : "p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-[6px] text-xs transition-colors disabled:opacity-50";
     return (
       <>
         {rail && <RailDetailsBtn onClick={() => setSelectedBooking(b)} />}
         {!rail && (
           <>
-            <button onClick={() => setSelectedBooking(b)} title="Details" aria-label="View details" className={`${btn} bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10`}>
+            <button onClick={() => setSelectedBooking(b)} title="Details" aria-label="View details" className={`${btn} bg-ed-canvas border border-ed-rule text-ed-ink-soft/70 hover:border-ed-ink/30 hover:text-ed-ink`}>
               <Eye size={14} />
             </button>
-            <button onClick={() => openBooking(b._id)} title="Track" aria-label="Track booking" className={`${btn} bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 hover:bg-emerald-500/25`}>
+            <button onClick={() => openBooking(b._id)} title="Track" aria-label="Track booking" className={`${btn} bg-ed-canvas border border-ed-rule text-ed-wine hover:border-ed-wine/40 hover:bg-ed-wine/5`}>
               <Navigation size={14} />
             </button>
           </>
@@ -335,7 +337,7 @@ const AdminInstantBookings = () => {
             disabled={busy}
             title="Complete"
             aria-label="Complete booking"
-            className={`${btn} bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 hover:bg-emerald-500/25`}
+            className={`${btn} bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100`}
           >
             <Check size={14} />
           </button>
@@ -349,54 +351,60 @@ const AdminInstantBookings = () => {
       header: "Booking",
       cell: (b) => (
         <div className="min-w-[90px]">
-          <p className="font-bold text-xs text-green-400">#{b._id?.slice(-6).toUpperCase()}</p>
-          <p className="text-[11px] text-gray-500 mt-0.5 whitespace-nowrap">{formatDateTime(b.createdAt)}</p>
+          <p className="font-editorial-mono font-bold text-[11px] text-ed-wine">#{b._id?.slice(-6).toUpperCase()}</p>
+          <p className="text-[11px] text-ed-ink-soft/60 mt-0.5 whitespace-nowrap tabular-nums">{formatDateTime(b.createdAt)}</p>
+          <p className="xl:hidden text-[11px] font-semibold text-ed-ink tabular-nums whitespace-nowrap mt-0.5">₹{fareTotal(b).toLocaleString("en-IN")}</p>
         </div>
       ),
     },
     {
       header: "Customer",
       cell: (b) => (
-        <div className="min-w-[120px] max-w-[200px]">
-          <p className="text-sm font-semibold text-white truncate">{customerName(b)}</p>
-          <p className="text-[11px] text-gray-500 truncate">{customerPhone(b)}</p>
+        <div className="min-w-[140px] max-w-[190px]">
+          <p className="text-[13px] font-semibold text-ed-ink truncate">{customerName(b)}</p>
+          <p className="text-[11px] text-ed-ink-soft/60 truncate">{customerPhone(b)}</p>
+          <p className="xl:hidden text-[11px] text-ed-ink-soft/70 truncate mt-0.5">
+            {b.driver?.user?.name ? `Driver: ${b.driver.user.name}` : "Driver not assigned"}
+          </p>
         </div>
       ),
     },
-    { header: "Driver", cell: (b) => <DriverCell b={b} /> },
+    {
+      header: "Driver",
+      thClassName: "hidden xl:table-cell",
+      tdClassName: "hidden xl:table-cell",
+      cell: (b) => <DriverCell b={b} />,
+    },
     {
       header: "Route",
       cell: (b) => (
         <div className="min-w-[150px] max-w-[160px]">
-          <p className="text-xs text-gray-300 truncate" title={b.pickup?.address}>
-            <span className="text-green-400 font-bold">↑ </span>{b.pickup?.address || "N/A"}
+          <p className="text-[12px] text-ed-ink-soft truncate" title={b.pickup?.address}>
+            <span className="text-ed-wine font-bold">↑ </span>{b.pickup?.address || "N/A"}
           </p>
-          <p className="text-xs text-gray-300 truncate mt-1" title={b.drop?.address}>
-            <span className="text-red-400 font-bold">↓ </span>{b.drop?.address || "N/A"}
+          <p className="text-[12px] text-ed-ink-soft truncate mt-1" title={b.drop?.address}>
+            <span className="text-ed-ink/40 font-bold">↓ </span>{b.drop?.address || "N/A"}
           </p>
         </div>
       ),
     },
     {
-      header: "Type",
-      cell: (b) => <TripTypeBadge type={b.tripType} />,
-    },
-    {
-      header: "Approval",
-      cell: (b) => <ApprovalBadge value={b.approvalStatus} />,
-    },
-    {
       header: "Status",
-      cell: (b) => <BookingStatusBadge status={b.bookingStatus} size="sm" />,
+      cell: (b) => (
+        <div className="space-y-1">
+          <BookingStatusBadge status={b.bookingStatus} size="sm" />
+          <TripTypeBadge type={b.tripType} />
+        </div>
+      ),
     },
     {
       header: "Fare",
-      tdClassName: "text-right",
-      thClassName: "text-right",
+      tdClassName: "text-right hidden xl:table-cell",
+      thClassName: "text-right hidden xl:table-cell",
       cell: (b) => (
         <span className="block tabular-nums whitespace-nowrap">
-          <span className="block text-[11px] text-gray-500">Approx ₹{(b.estimatedFare ?? 0).toLocaleString("en-IN")}</span>
-          <span className="block font-bold text-white">₹{fareTotal(b).toLocaleString("en-IN")}</span>
+          <span className="block text-[11px] text-ed-ink-soft/60">Approx ₹{(b.estimatedFare ?? 0).toLocaleString("en-IN")}</span>
+          <span className="block font-semibold text-ed-ink">₹{fareTotal(b).toLocaleString("en-IN")}</span>
         </span>
       ),
     },
@@ -418,75 +426,21 @@ const AdminInstantBookings = () => {
       animate={{ opacity: 1, y: 0 }}
       className="space-y-4 sm:space-y-6 min-w-0"
     >
-      {/* ── Hero panel (compact) — same style as Customer Bookings ── */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-emerald-500/15 via-white/5 to-transparent p-4 sm:p-5">
-        <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 bg-emerald-500/20 blur-[100px]" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
-        <div className="relative min-w-0 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
-            <Zap size={12} /> Instant Ops
-          </p>
-          <h1 className="font-display text-lg sm:text-xl font-bold text-white tracking-tight">
-            Instant Customer Bookings
-          </h1>
-          <p className="text-[11px] sm:text-xs text-gray-400 w-full">
-            Verify pending holds, assign approved rides, complete or cancel — updates live. Accepted revenue counts assigned rides only.
-          </p>
-        </div>
-        <div className="relative mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-          {[
-            {
-              label: "Total instant",
-              value: dash.instantBookersCount ?? data?.total ?? "–",
-              icon: Zap,
-              tint: "text-emerald-300",
-            },
-            {
-              label: "Pending",
-              value: dash.instantPending ?? "–",
-              icon: Clock,
-              tint: "text-amber-300",
-            },
-            {
-              label: "Accepted",
-              value: dash.instantAccepted ?? "–",
-              icon: CheckCircle,
-              tint: "text-teal-300",
-            },
-            {
-              label: "Completed",
-              value: dash.instantCompleted ?? "–",
-              icon: CheckCircle,
-              tint: "text-emerald-300",
-            },
-            {
-              label: "Accepted Revenue",
-              value: inr(dash.instantAcceptedRevenue),
-              icon: IndianRupee,
-              tint: "text-green-300",
-            },
-            {
-              label: "Total Revenue",
-              value: inr(dash.totalRevenue),
-              icon: IndianRupee,
-              tint: "text-sky-300",
-            },
-          ].map((s) => (
-            <div
-              key={s.label}
-              className="bg-black/30 border border-white/10 rounded-2xl px-3 py-2 min-w-0"
-            >
-              <p className="flex items-center gap-1.5 text-[10px] text-gray-400 truncate">
-                <s.icon size={12} className={s.tint} />
-                {s.label}
-              </p>
-              <p className="text-base sm:text-lg font-bold text-white leading-tight mt-0.5 truncate">
-                {s.value}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* ── Header panel — same style as Customer Bookings ── */}
+      <QueueHeader
+        icon={Zap}
+        eyebrow="Instant ops"
+        title="Instant Customer Bookings"
+        subtitle="Verify pending holds, assign approved rides, complete or cancel — updates live. Accepted revenue counts assigned rides only."
+        stats={[
+          { label: "Total instant", value: dash.instantBookersCount ?? data?.total ?? "–", icon: Zap },
+          { label: "Pending", value: dash.instantPending ?? "–", icon: Clock },
+          { label: "Accepted", value: dash.instantAccepted ?? "–", icon: CheckCircle },
+          { label: "Completed", value: dash.instantCompleted ?? "–", icon: CheckCircle },
+          { label: "Accepted revenue", value: inr(dash.instantAcceptedRevenue), icon: IndianRupee },
+          { label: "Total revenue", value: inr(dash.totalRevenue), icon: IndianRupee },
+        ]}
+      />
 
       <QueueToolbar
         search={search}
@@ -508,51 +462,35 @@ const AdminInstantBookings = () => {
       />
 
       <div className="flex flex-col gap-2">
-        <div className="flex gap-1.5 bg-white/5 border border-white/10 rounded-2xl p-1.5 overflow-x-auto min-w-0" role="tablist" aria-label="Filter by approval">
-          {["", ...APPROVALS].map((a) => (
-            <button
-              key={a || "all"}
-              role="tab"
-              aria-selected={approvalFilter === a}
-              onClick={() => {
-                setApprovalFilter(a);
-                setPage(1);
-              }}
-              className={`flex-1 whitespace-nowrap px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold transition-all ${
-                approvalFilter === a
-                  ? "bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-[0_0_18px_rgba(34,197,94,0.35)]"
-                  : "text-gray-400 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              {a || "All approvals"}
-            </button>
-          ))}
-        </div>
-        <div className="flex gap-1.5 bg-white/5 border border-white/10 rounded-2xl p-1.5 overflow-x-auto min-w-0" role="tablist" aria-label="Filter by status">
-          {["", ...STATUSES].map((s) => (
-            <button
-              key={s || "all"}
-              role="tab"
-              aria-selected={statusFilter === s}
-              onClick={() => {
-                setStatusFilter(s);
-                setPage(1);
-              }}
-              className={`flex-1 whitespace-nowrap px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold transition-all ${
-                statusFilter === s
-                  ? "bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-[0_0_18px_rgba(34,197,94,0.35)]"
-                  : "text-gray-400 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              {s || "All statuses"}
-            </button>
-          ))}
-        </div>
+        <QueueTabs
+          label="Filter by approval"
+          value={approvalFilter}
+          onChange={(v) => {
+            setApprovalFilter(v);
+            setPage(1);
+          }}
+          options={[
+            { value: "", label: "All approvals" },
+            ...APPROVALS.map((a) => ({ value: a, label: a })),
+          ]}
+        />
+        <QueueTabs
+          label="Filter by status"
+          value={statusFilter}
+          onChange={(v) => {
+            setStatusFilter(v);
+            setPage(1);
+          }}
+          options={[
+            { value: "", label: "All statuses" },
+            ...STATUSES.map((s) => ({ value: s, label: s })),
+          ]}
+        />
       </div>
       {debouncedSearch && !isLoading && (
-        <p className="text-xs text-gray-400 -mt-1" role="status">
-          <span className="text-white font-bold">{data?.total ?? 0}</span> result{(data?.total ?? 0) === 1 ? "" : "s"} for{" "}
-          <span className="text-emerald-300 font-semibold">“{debouncedSearch}”</span>
+        <p className="text-[12px] text-ed-ink-soft/70 -mt-1" role="status">
+          <span className="font-semibold text-ed-ink tabular-nums">{data?.total ?? 0}</span> result{(data?.total ?? 0) === 1 ? "" : "s"} for{" "}
+          <span className="font-semibold text-ed-wine">“{debouncedSearch}”</span>
         </p>
       )}
 
@@ -575,7 +513,7 @@ const AdminInstantBookings = () => {
                   setStatusFilter("");
                   setApprovalFilter("");
                 }}
-                className="px-5 py-2.5 min-h-[44px] rounded-2xl bg-white/5 border border-white/15 text-sm font-semibold text-white hover:bg-white/10 transition"
+                className="px-5 py-2.5 min-h-[44px] rounded-[6px] bg-ed-canvas border border-ed-rule text-sm font-semibold text-ed-ink-soft hover:border-ed-ink/30 hover:text-ed-ink transition-colors"
               >
                 Clear filters
               </button>
@@ -585,16 +523,20 @@ const AdminInstantBookings = () => {
       ) : (
         <>
           {view === "cards" ? (
-            <div className="grid gap-3 sm:gap-4 w-full max-w-full">
+            <div className="grid gap-2 w-full max-w-full">
               {bookings.map((b, i) => (
                 <QueueCard key={b._id} index={i}>
-                  <BookingRouteSide b={b} showApproval />
+                  <BookingRouteSide
+                    b={b}
+                    showApproval
+                    leading={<BookingStatusBadge status={b.bookingStatus} size="sm" />}
+                  />
                   <BookingFareRail b={b}>{rowActions(b, true)}</BookingFareRail>
                 </QueueCard>
               ))}
             </div>
           ) : (
-            <GlassTable columns={bookingColumns} rows={bookings} rowKey={(b) => b._id} density="compact" />
+            <GlassTable columns={bookingColumns} rows={bookings} rowKey={(b) => b._id} density="compact" minWidth="1000px" />
           )}
           <Pagination
             page={data?.page || 1}
@@ -618,7 +560,7 @@ const AdminInstantBookings = () => {
                     verifyMutation.mutate(id);
                   }}
                   disabled={busy}
-                  className="flex-1 py-2.5 min-h-[44px] bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-semibold rounded-2xl flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(34,197,94,0.5)] transition-all disabled:opacity-50"
+                  className="flex-1 py-2.5 min-h-[44px] bg-ed-wine text-ed-canvas text-sm font-semibold rounded-[6px] flex items-center justify-center gap-2 hover:bg-ed-wine/90 transition-colors disabled:opacity-50"
                 >
                   <Check size={16} /> Verify
                 </button>
@@ -630,7 +572,7 @@ const AdminInstantBookings = () => {
                       setSelectedBooking(null);
                     }}
                     disabled={busy}
-                    className="flex-1 py-2.5 min-h-[44px] bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-semibold rounded-2xl flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(34,197,94,0.5)] transition-all disabled:opacity-50"
+                    className="flex-1 py-2.5 min-h-[44px] bg-ed-wine text-ed-canvas text-sm font-semibold rounded-[6px] flex items-center justify-center gap-2 hover:bg-ed-wine/90 transition-colors disabled:opacity-50"
                   >
                     <UserPlus size={16} /> Assign
                   </button>
@@ -643,7 +585,7 @@ const AdminInstantBookings = () => {
                     setSelectedBooking(null);
                   }}
                   disabled={busy}
-                  className="flex-1 py-2.5 min-h-[44px] bg-amber-500/15 border border-amber-500/30 text-amber-300 text-sm font-semibold rounded-2xl flex items-center justify-center gap-2 hover:bg-amber-500/25 transition-all disabled:opacity-50"
+                  className="flex-1 py-2.5 min-h-[44px] bg-amber-50 border border-amber-200 text-amber-800 text-sm font-semibold rounded-[6px] flex items-center justify-center gap-2 hover:bg-amber-100 transition-colors disabled:opacity-50"
                 >
                   <Ban size={16} /> Reject
                 </button>
@@ -655,7 +597,7 @@ const AdminInstantBookings = () => {
                       setSelectedBooking(null);
                     }}
                     disabled={busy}
-                    className="flex-1 py-2.5 min-h-[44px] bg-red-500/20 text-red-300 border border-red-500/30 text-sm font-medium rounded-2xl flex items-center justify-center gap-2 hover:bg-red-500/30 transition-all disabled:opacity-50"
+                    className="flex-1 py-2.5 min-h-[44px] bg-red-50 text-red-700 border border-red-200 text-sm font-medium rounded-[6px] flex items-center justify-center gap-2 hover:bg-red-100 transition-colors disabled:opacity-50"
                   >
                     <XCircle size={16} /> Cancel
                   </button>
@@ -663,7 +605,7 @@ const AdminInstantBookings = () => {
               )}
               <button
                 onClick={() => openBooking(selectedBooking._id)}
-                className="flex-1 py-2.5 min-h-[44px] bg-white/5 border border-white/10 text-white text-sm font-medium rounded-2xl flex items-center justify-center gap-2 hover:bg-white/10 transition-all"
+                className="flex-1 py-2.5 min-h-[44px] bg-ed-canvas border border-ed-rule text-ed-ink-soft text-sm font-medium rounded-[6px] flex items-center justify-center gap-2 hover:border-ed-ink/30 hover:text-ed-ink transition-colors"
               >
                 <Navigation size={16} /> Track
               </button>

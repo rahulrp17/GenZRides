@@ -108,17 +108,18 @@ const ROUTES = [
 ];
 
 export const PopularRoutes = () => (
-  <section className="relative bg-gradient-to-b from-black via-slate-950 to-black py-20 md:py-28 overflow-hidden">
+  <section
+    id="routes"
+    className="relative overflow-hidden bg-ed-parchment py-[clamp(4rem,8vw,8rem)]"
+  >
     <GlowBlobs />
-    <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 w-[720px] h-[320px] bg-emerald-500/[0.07] blur-[130px] rounded-full" />
-    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+    <div className="relative mx-auto w-full max-w-[1280px] px-6">
       <SectionHeading
-        eyebrow="Popular Routes"
-        title="Journeys our riders love"
-        sub="Handpicked corridors served daily by verified GenZRides chauffeurs."
+        eyebrow="Popular Corridors"
+        title="Routes our riders return to"
+        sub="Handpicked corridors served daily by verified GenZRides chauffeurs — with fares quoted before you confirm."
       />
 
-      {/* Premium auto-slide Swiper carousel: compact cards, 1 on mobile up to 4 on xl */}
       <Reveal>
         <Swiper
           modules={[Autoplay, Pagination]}
@@ -136,63 +137,57 @@ export const PopularRoutes = () => (
             1024: { slidesPerView: 3 },
             1280: { slidesPerView: 4 },
           }}
-          className="routes-swiper !pb-10 !pt-6"
+          className="ed-swiper routes-swiper !pb-10 !pt-2"
         >
           {ROUTES.map((r) => (
             <SwiperSlide key={`${r.from}-${r.to}`} className="h-auto">
               <Motion.div
                 {...cardHover}
-                className="group relative flex flex-col h-full rounded-[22px] overflow-hidden bg-white/[0.04] backdrop-blur-xl border border-white/10 hover:border-emerald-400/40 hover:shadow-[0_10px_40px_-12px_rgba(16,185,129,0.4)] transition-all duration-300"
+                className="group relative flex h-full flex-col overflow-hidden rounded-[8px] border border-ed-rule bg-white transition-colors duration-200 hover:border-ed-ink-soft/50"
               >
-                <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
-                <div className="relative h-43 sm:h-33 overflow-hidden">
+                <div className="relative h-40 overflow-hidden">
                   <img
                     src={r.img}
                     alt={`${r.from} to ${r.to}`}
                     loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a0f0d] via-transparent to-transparent" />
-                  <span className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/60 backdrop-blur-md border border-white/15 flex items-center justify-center">
-                    <RouteIcon size={12} className="text-emerald-300" />
-                  </span>
-                  <span className="absolute top-2.5 left-2.2 px-2 py-[3px] rounded-full bg-black/60 backdrop-blur-md border border-emerald-500/40 text-emerald-300 text-[9.5px] font-semibold uppercase tracking-wider">
-                    {r.tag}
+                  <div className="absolute inset-0 bg-gradient-to-t from-ed-ink/55 via-transparent to-transparent" />
+                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-ed-ink/55 px-2.5 py-1 font-editorial-mono text-[9px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-sm">
+                    <RouteIcon size={10} /> {r.tag}
                   </span>
                 </div>
-                <div className="relative flex flex-1 flex-col p-4 pt-3">
-                  <p className="flex items-center gap-1 text-emerald-400 text-[10px] font-semibold uppercase tracking-[0.16em]">
+                <div className="relative flex flex-1 flex-col p-5">
+                  <p className="flex items-center gap-1 font-editorial-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ed-wine">
                     <MapPin size={11} />
                     {r.from}
-                    <ArrowRight size={11} className="text-gray-500" />
-                    <MapPin size={11} />
+                    <ArrowRight size={11} className="text-ed-ink-soft/40" />
                     {r.to}
                   </p>
-                  <h3 className="font-display text-[19px] font-bold text-white leading-tight mt-0.5">
+                  <h3 className="mt-1.5 font-editorial text-[19px] font-bold leading-tight text-ed-ink">
                     {r.from} → {r.to}
                   </h3>
-                  <p className="text-gray-400 text-[12px] leading-snug mt-1 line-clamp-2 flex-1">
+                  <p className="mt-1.5 flex-1 font-editorial-body text-[13px] leading-[1.6] text-ed-ink-soft/80 line-clamp-2">
                     {r.note}
                   </p>
-                  <div className="flex items-center gap-2 mt-2.5">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-full px-2.5 py-1">
-                      <Wallet size={11} /> {r.fare}
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-[4px] border border-ed-rule bg-ed-parchment px-2 py-1 font-editorial-mono text-[10px] font-medium text-ed-ink">
+                      <Wallet size={10} /> {r.fare}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-300 bg-white/[0.06] border border-white/10 rounded-full px-2.5 py-1">
-                      <RouteIcon size={11} className="text-gray-400" />{" "}
-                      {r.distance}
+                    <span className="inline-flex items-center gap-1 rounded-[4px] border border-ed-rule px-2 py-1 font-editorial-mono text-[10px] text-ed-ink-soft/70">
+                      <RouteIcon size={10} /> {r.distance}
                     </span>
                   </div>
-                  <div className="flex gap-2 mt-3 pt-3 border-t border-white/10">
+                  <div className="mt-4 flex gap-2 border-t border-ed-rule pt-4">
                     <Link
                       to={`/routes/${slugOf(r.from, r.to)}`}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/[0.07] border border-white/15 text-[12px] font-semibold text-white hover:border-emerald-400/50 hover:text-emerald-300 hover:shadow-[0_0_16px_rgba(16,185,129,0.25)] active:scale-[0.98] transition-all"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[6px] border border-ed-ink-soft px-3 py-2 font-editorial-body text-[12px] font-bold text-ed-ink transition-colors duration-200 hover:bg-ed-parchment"
                     >
                       <Eye size={12} /> Details
                     </Link>
                     <Link
                       to="/booking"
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-gradient-to-r from-green-500 to-emerald-600 text-white text-[12px] font-semibold hover:shadow-[0_0_20px_rgba(16,185,129,0.45)] active:scale-[0.98] transition-all"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[6px] bg-ed-ink px-3 py-2 font-editorial-body text-[12px] font-bold text-white transition-colors duration-200 hover:bg-ed-wine"
                     >
                       Book
                       <ArrowRight size={12} />
@@ -205,8 +200,8 @@ export const PopularRoutes = () => (
         </Swiper>
       </Reveal>
 
-      <Reveal delay={0.15} className="mt-6 md:mt-8">
-        <FareNotes />
+      <Reveal delay={0.15} className="mt-8">
+        <FareNotes variant="editorial" />
       </Reveal>
     </div>
   </section>
@@ -235,32 +230,50 @@ const SERVICES = [
   },
 ];
 
+const SERVICE_SPANS = [
+  "lg:col-span-7",
+  "lg:col-span-5",
+  "lg:col-span-5",
+  "lg:col-span-7",
+];
+
 export const Services = () => (
-  <section className="relative bg-gradient-to-b from-black via-slate-950 to-black py-20 md:py-28 overflow-hidden">
-    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+  <section className="relative overflow-hidden bg-ed-parchment py-[clamp(4rem,8vw,8rem)]">
+    <div className="relative mx-auto w-full max-w-[1280px] px-6">
       <SectionHeading
         eyebrow="What we do"
-        title="One app for every kind of trip"
-        sub="From daily commutes to once-in-a-lifetime road trips — pick your ride."
+        title="One booking desk for every kind of trip"
+        sub="From daily commutes to once-in-a-lifetime road trips — pick the service, and we handle the route, the car and the driver."
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
         {SERVICES.map((s, i) => (
-          <Reveal key={s.title} delay={i * 0.1}>
+          <Reveal
+            key={s.title}
+            delay={i * 0.06}
+            className={SERVICE_SPANS[i]}
+          >
             <Motion.div
               {...cardHover}
-              className="h-full bg-white/5 backdrop-blur-lg rounded-[30px] border border-white/10 p-7 hover:border-green-500/40 hover:shadow-[0_0_35px_rgba(34,197,94,0.25)] transition-colors"
+              className="flex h-full flex-col rounded-[8px] border border-ed-rule bg-white p-7 transition-colors duration-200 hover:border-ed-ink-soft/50"
             >
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-green-500/25 to-emerald-600/25 border border-green-500/30 flex items-center justify-center mb-5">
-                <s.icon size={26} className="text-green-400" />
+              <div className="flex items-center justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-[6px] border border-ed-rule bg-ed-parchment">
+                  <s.icon size={22} className="text-ed-navy" />
+                </div>
+                <span className="font-editorial-mono text-[10px] uppercase tracking-[0.2em] text-ed-ink-soft/40">
+                  0{i + 1}
+                </span>
               </div>
-              <h3 className="font-display text-xl font-bold text-white mb-2.5">
+              <h3 className="mt-5 font-editorial text-xl font-bold text-ed-ink">
                 {s.title}
               </h3>
-              <p className="text-gray-400 text-sm leading-relaxed">{s.desc}</p>
+              <p className="mt-2 flex-1 font-editorial-body text-[14px] leading-[1.7] text-ed-ink-soft/80">
+                {s.desc}
+              </p>
               <Link
                 to="/booking"
-                className="inline-flex items-center gap-1.5 mt-5 text-sm font-semibold text-green-400 hover:text-green-300 transition-colors"
+                className="mt-5 inline-flex items-center gap-1.5 font-editorial-body text-sm font-bold text-ed-wine transition-colors duration-200 hover:text-ed-ink"
               >
                 Book now <ArrowRight size={15} />
               </Link>

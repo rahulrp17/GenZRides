@@ -28,8 +28,12 @@ function formatTime(ts) {
 }
 
 /**
- * Premium animated ride timeline (shared by customer + driver).
- * Props preserve existing API: booking { bookingStatus, ...timestamps }, currentStatusIndex.
+ * Animated ride timeline (shared by customer + driver).
+ * Props preserve the existing API: booking { bookingStatus, ...timestamps },
+ * currentStatusIndex.
+ *
+ * Palette: editorial paper. Live/completed milestones use the brand "live"
+ * green (it carries meaning), cancelled uses red; everything else is ink.
  */
 const RideTimeline = ({ booking, currentStatusIndex }) => {
   const isCancelled = booking?.bookingStatus === 'Cancelled';
@@ -48,18 +52,18 @@ const RideTimeline = ({ booking, currentStatusIndex }) => {
       : STAGES[currentStatusIndex]?.label || 'Booking Pending';
 
   return (
-    <div className="relative bg-white/5 backdrop-blur-lg rounded-2xl p-5 shadow-sm border border-white/10 overflow-hidden min-w-0">
-      {/* ambient glow */}
+    <div className="relative min-w-0 overflow-hidden rounded-[8px] border border-ed-rule bg-white p-5 font-editorial-body">
+      {/* ambient wash */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-emerald-500/15 blur-[80px]"
+        className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-ed-parchment blur-[80px]"
       />
-      <div className="relative flex items-center justify-between gap-3 mb-4 min-w-0">
+      <div className="relative mb-4 flex items-center justify-between gap-3 min-w-0">
         <div className="min-w-0">
-          <h3 className="font-display font-semibold text-white tracking-tight truncate">
+          <h3 className="truncate font-editorial font-bold tracking-tight text-ed-ink">
             Live Ride Timeline
           </h3>
-          <p className="text-xs text-slate-200/70 mt-0.5 truncate">
+          <p className="mt-0.5 truncate text-xs text-ed-ink-soft/80">
             {isCancelled
               ? 'This ride was cancelled'
               : isCompleted
@@ -68,33 +72,31 @@ const RideTimeline = ({ booking, currentStatusIndex }) => {
           </p>
         </div>
         <span
-          className={`flex-shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
+          className={`inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
             isCancelled
-              ? 'bg-red-500/15 text-red-300 border-red-500/30'
-              : isCompleted
-                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+              ? 'border-red-200 bg-red-50 text-red-700'
+              : 'border-ed-live/30 bg-ed-live/[0.10] text-[#1d7a2a]'
           }`}
         >
           {!isCancelled && !isCompleted && (
-            <span className="relative flex w-1.5 h-1.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ed-live opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-ed-live" />
             </span>
           )}
           {activeLabel}
         </span>
       </div>
 
-      {/* progress highway */}
+      {/* progress track */}
       <div className="relative mb-5">
-        <div className="flex items-center justify-between text-[11px] font-medium text-slate-200/70 mb-1.5">
+        <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-ed-ink-soft/80">
           <span>Journey progress</span>
-          <span className="font-mono text-emerald-300">{progress}%</span>
+          <span className="font-editorial-mono text-ed-wine">{progress}%</span>
         </div>
-        <div className="relative h-2.5 rounded-full bg-white/10 overflow-hidden">
+        <div className="relative h-2.5 overflow-hidden rounded-full bg-ed-ink/[0.08]">
           <Motion.div
-            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-emerald-500 via-green-400 to-teal-400"
+            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-ed-wine to-ed-live"
             initial={{ width: '0%' }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.9, ease: [0.4, 0, 0.2, 1] }}
@@ -110,7 +112,7 @@ const RideTimeline = ({ booking, currentStatusIndex }) => {
             transition={{ duration: 0.9, ease: [0.4, 0, 0.2, 1] }}
           >
             <Motion.div
-              className="ride-glow w-7 h-7 rounded-full bg-gradient-to-br from-emerald-400 to-green-600 flex items-center justify-center border-2 border-white/80"
+              className="ride-glow flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-ed-ink"
               animate={!isCompleted ? { y: [0, -3, 0] } : {}}
               transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
             >
@@ -121,21 +123,21 @@ const RideTimeline = ({ booking, currentStatusIndex }) => {
       </div>
 
       {isCancelled ? (
-        <div className="flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5">
-          <XCircle size={20} className="text-red-400 flex-shrink-0" />
+        <div className="flex items-center gap-3 rounded-[6px] border border-red-200 bg-red-50 p-3.5">
+          <XCircle size={20} className="flex-shrink-0 text-red-700" />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-white">Ride cancelled</p>
-            <p className="text-xs text-slate-200/70 truncate">
+            <p className="text-sm font-semibold text-ed-ink">Ride cancelled</p>
+            <p className="truncate text-xs text-ed-ink-soft">
               No further milestones will update for this trip.
             </p>
           </div>
         </div>
       ) : (
         <div className="relative pl-1">
-          <div aria-hidden className="absolute left-[23px] top-2 bottom-2 w-0.5 rounded-full bg-white/10" />
+          <div aria-hidden className="absolute bottom-2 left-[23px] top-2 w-0.5 rounded-full bg-ed-rule" />
           <Motion.div
             aria-hidden
-            className="absolute left-[23px] top-2 w-0.5 rounded-full bg-gradient-to-b from-emerald-400 via-green-400 to-teal-400"
+            className="absolute left-[23px] top-2 w-0.5 rounded-full bg-gradient-to-b from-ed-wine to-ed-live"
             initial={{ height: 0 }}
             animate={{ height: `calc(${progress}% * 0.92)` }}
             transition={{ duration: 0.9, ease: [0.4, 0, 0.2, 1] }}
@@ -145,19 +147,18 @@ const RideTimeline = ({ booking, currentStatusIndex }) => {
               const done = i < currentStatusIndex || isCompleted;
               const current = !isCompleted && stage.key === booking?.bookingStatus;
               const time = formatTime(booking?.[stage.tsKey]);
-           
-              
+
               const Icon = done ? CheckCircle : stage.icon;
               return (
-                <div key={stage.key} className="relative flex items-start gap-3.5 py-2 min-w-0">
-                  <div className="relative  flex-shrink-0">
+                <div key={stage.key} className="relative flex min-w-0 items-start gap-3.5 py-2">
+                  <div className="relative flex-shrink-0">
                     <Motion.div
-                      className={`w-11 h-11 rounded-2xl flex items-center justify-center border transition-colors duration-300 ${
+                      className={`flex h-11 w-11 items-center justify-center rounded-[8px] border transition-colors duration-300 ${
                         done
-                          ? 'bg-gradient-to-br from-emerald-500 to-green-600 border-emerald-400/50 text-white shadow-[0_0_18px_rgba(52,211,153,0.35)]'
+                          ? 'border-ed-live/40 bg-ed-live/[0.12] text-[#1d7a2a]'
                           : current
-                            ? 'ride-glow bg-gray-700 border-emerald-400/60 text-emerald-300'
-                            : 'bg-gray-800 border-white/10 text-slate-200/40'
+                            ? 'ride-glow border-ed-wine/40 bg-ed-wine/[0.08] text-ed-wine'
+                            : 'border-ed-rule bg-ed-parchment text-ed-ink-soft/60'
                       }`}
                       initial={false}
                       whileTap={current ? { scale: 0.94 } : {}}
@@ -175,26 +176,26 @@ const RideTimeline = ({ booking, currentStatusIndex }) => {
                       </AnimatePresence>
                     </Motion.div>
                   </div>
-                  <div className="flex-1 min-w-0 pt-0.5">
-                    <div className="flex items-start justify-between gap-2 min-w-0">
+                  <div className="min-w-0 flex-1 pt-0.5">
+                    <div className="flex min-w-0 items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p
-                          className={`text-sm font-semibold truncate ${
-                            done || current ? 'text-white' : 'text-slate-200/50'
+                          className={`truncate text-sm font-semibold ${
+                            done || current ? 'text-ed-ink' : 'text-ed-ink-soft/60'
                           }`}
                         >
                           {stage.label}
                         </p>
-                        <p className="text-xs text-slate-200/60 truncate mt-0.5">
+                        <p className="mt-0.5 truncate text-xs text-ed-ink-soft/70">
                           {stage.sublabel}
                         </p>
                       </div>
                       {time && (
                         <span
-                          className={`flex-shrink-0 text-[11px] font-mono px-2 py-0.5 rounded-full border ${
+                          className={`flex-shrink-0 rounded-full border px-2 py-0.5 font-editorial-mono text-[11px] ${
                             done || current
-                              ? 'text-emerald-200 border-emerald-500/30 bg-emerald-500/10'
-                              : 'text-slate-200/40 border-white/10 bg-white/5'
+                              ? 'border-ed-live/30 bg-ed-live/[0.10] text-[#1d7a2a]'
+                              : 'border-ed-rule bg-ed-parchment text-ed-ink-soft/60'
                           }`}
                         >
                           {time}
@@ -205,19 +206,19 @@ const RideTimeline = ({ booking, currentStatusIndex }) => {
                       <Motion.div
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1"
+                        className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-ed-wine/30 bg-ed-wine/[0.07] px-2.5 py-1"
                       >
-                        <span className="relative flex w-1.5 h-1.5">
-                          <span className="animate-ping  absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                          <span className="relative  inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+                        <span className="relative flex h-1.5 w-1.5">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ed-wine opacity-75" />
+                          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-ed-wine" />
                         </span>
-                        <span className="text-[11px] font-semibold text-emerald-200">
+                        <span className="font-editorial-mono text-[11px] font-semibold text-ed-wine">
                           LIVE NOW
                         </span>
                       </Motion.div>
                     )}
                     {done && !current && (
-                      <p className="mt-1 text-[11px] font-medium text-emerald-300/80">
+                      <p className="mt-1 text-[11px] font-semibold text-[#1d7a2a]">
                         Completed
                       </p>
                     )}

@@ -12,7 +12,7 @@ import {
   Eye,
   HeartHandshake,
   Cpu,
-  Users,
+  MapPin,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageHero from "../../Component/Landing/PageHero";
@@ -22,22 +22,22 @@ import { hero11, hero4, hero8 } from "../../assets/images";
 
 const features = [
   {
-    icon: <CarFront size={22} />,
+    icon: CarFront,
     title: "Fast Pickup",
     desc: "Get instant cab booking with professional drivers.",
   },
   {
-    icon: <BadgeDollarSign size={22} />,
+    icon: BadgeDollarSign,
     title: "Affordable Fare",
     desc: "Transparent pricing without hidden charges.",
   },
   {
-    icon: <ShieldCheck size={22} />,
+    icon: ShieldCheck,
     title: "Safe Journey",
     desc: "Verified drivers and well-maintained vehicles.",
   },
   {
-    icon: <PhoneCall size={22} />,
+    icon: PhoneCall,
     title: "24/7 Support",
     desc: "Customer support anytime, anywhere.",
   },
@@ -82,119 +82,141 @@ const stats = [
 
 const About = () => {
   return (
-    <main className="bg-black text-white overflow-x-clip">
+    <main className="overflow-x-clip bg-white font-editorial-body text-ed-ink">
       <SEO
         title="About Us — Our Story & Mission"
         description="About GenZRides: premium cab service born on Tamil Nadu highways. Verified chauffeurs, honest fares, 24/7 support."
         keywords="about cab company Tamil Nadu, premium taxi service, verified cab drivers"
         path="/about"
         jsonLd={organizationJsonLd}
-        breadcrumbs={breadcrumbJsonLd([{name:"Home",path:"/"},{name:"About",path:"/about"}])}
+        breadcrumbs={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "About", path: "/about" }])}
       />
       <PageHero
         eyebrow="About GenZRides"
-        title="Travel Smarter with GenZRides"
+        title="Travel smarter with GenZRides"
         sub="Born on the highways of Tamil Nadu — premium cabs, verified chauffeurs and honest fares for every kind of journey."
         img={hero11}
       />
 
       {/* Story */}
-      <section className="relative py-16 md:py-24">
+      <section className="relative overflow-hidden bg-white py-[clamp(3.5rem,7vw,6rem)]">
         <GlowBlobs />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          <Reveal>
-            <span className="inline-block px-4 py-1.5 rounded-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-semibold uppercase tracking-[0.2em] mb-5">
+        <div className="relative mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-10 px-6 lg:grid-cols-12 lg:gap-12">
+          <Reveal className="lg:col-span-7">
+            <span className="inline-flex items-center gap-3 font-editorial-mono text-[11px] font-medium uppercase tracking-[0.28em] text-ed-wine">
+              <span aria-hidden className="h-px w-8 bg-ed-wine" />
               Our Story
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight">
+            <h2 className="mt-4 font-editorial text-[2.25rem] font-bold leading-[1.15] tracking-[-0.02em] text-ed-ink">
               A better ride, built from the road up
             </h2>
-            <p className="mt-5 text-gray-400 text-base sm:text-lg leading-relaxed">
+            <p className="mt-5 font-editorial-body text-[16px] leading-[1.75] text-ed-ink-soft">
               Experience reliable, affordable, and comfortable rides with
               professional drivers and modern vehicles. Whether it&apos;s airport
               transfers, city rides, or outstation trips — we make every journey
               smooth and stress-free.
             </p>
-            <p className="mt-4 text-gray-400 text-base sm:text-lg leading-relaxed">
+            <p className="mt-4 font-editorial-body text-[16px] leading-[1.75] text-ed-ink-soft">
               From a single Trichy office to 120+ towns, our promise never
               changed: show up early, drive safe, charge fair.
             </p>
 
-            <div className="grid sm:grid-cols-2 gap-4 mt-8">
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
               {features.map((item) => (
                 <div
                   key={item.title}
-                  className="bg-white/5 border border-white/10 backdrop-blur-lg p-5 rounded-2xl hover:border-green-400/40 transition-all duration-300"
+                  className="rounded-[8px] border border-ed-rule bg-white p-5 transition-colors duration-200 hover:border-ed-ink-soft/50"
                 >
-                  <div className="w-11 h-11 flex items-center justify-center rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 mb-3 text-white">
-                    {item.icon}
+                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-[6px] border border-ed-rule bg-ed-parchment">
+                    <item.icon size={20} className="text-ed-navy" />
                   </div>
-                  <h3 className="text-lg font-semibold text-white">{item.title}</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed mt-1">{item.desc}</p>
+                  <h3 className="font-editorial text-lg font-bold text-ed-ink">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1 font-editorial-body text-[13px] leading-[1.7] text-ed-ink-soft/80">
+                    {item.desc}
+                  </p>
                 </div>
               ))}
             </div>
           </Reveal>
 
-          <Reveal delay={0.15} className="relative">
-            <Motion.div
-              whileHover={{ scale: 1.02 }}
-              transition={{ type: "spring", stiffness: 200, damping: 22 }}
-              className="relative overflow-hidden rounded-[30px] border border-white/10 shadow-2xl"
-            >
-              <img
-                src={hero4}
-                alt="Joyful GenZRides road trip"
-                loading="lazy"
-                className="w-full h-[420px] md:h-[560px] object-cover"
+          <Reveal delay={0.1} className="relative lg:col-span-5">
+            <div className="relative">
+              <div
+                aria-hidden
+                className="absolute -right-2 -top-2 h-full w-full rounded-[8px] border border-ed-rule"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
               <Motion.div
-                animate={{ y: [0, -12, 0] }}
-                transition={{ duration: 3, repeat: Infinity }}
-                className="absolute bottom-6 left-6 right-6 sm:right-auto bg-black/55 backdrop-blur-xl border border-white/10 p-5 rounded-2xl sm:max-w-xs"
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+                className="relative overflow-hidden rounded-[8px] border-[1.5px] border-ed-ink-soft bg-ed-parchment"
               >
-                <h4 className="text-2xl font-bold text-green-400 mb-1">10K+</h4>
-                <p className="text-gray-300 text-sm">
-                  Happy customers trust GenZRides for safe &amp; affordable rides.
-                </p>
+                <img
+                  src={hero4}
+                  alt="Joyful GenZRides road trip"
+                  loading="lazy"
+                  className="h-[380px] w-full object-cover md:h-[520px]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ed-ink/70 via-transparent to-transparent" />
+                <div className="absolute bottom-5 left-5 right-5 flex items-center gap-4 rounded-[6px] border border-white/20 bg-ed-ink/55 p-4 backdrop-blur-md">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border border-ed-gold/40 bg-ed-ink/40">
+                    <MapPin size={20} className="text-ed-gold" />
+                  </div>
+                  <div>
+                    <p className="font-editorial text-lg font-bold leading-tight text-white">
+                      10K+ happy customers
+                    </p>
+                    <p className="font-editorial-body text-sm text-white/75">
+                      Trusted for safe &amp; affordable rides
+                    </p>
+                  </div>
+                </div>
               </Motion.div>
-            </Motion.div>
+            </div>
           </Reveal>
         </div>
       </section>
 
       {/* Mission / Vision / Customer-first / Technology */}
-      <section className="relative py-16 md:py-24 bg-gradient-to-b from-black via-slate-950 to-black overflow-hidden">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <section className="relative overflow-hidden bg-ed-parchment py-[clamp(3.5rem,7vw,6rem)]">
+        <div className="relative mx-auto w-full max-w-[1280px] px-6">
           <SectionHeading
             eyebrow="What drives us"
             title="Mission, vision & values"
             sub="Four pillars behind every pickup, every fare, every mile."
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {pillars.map((p, i) => (
-              <Reveal key={p.title} delay={i * 0.1}>
+              <Reveal key={p.title} delay={i * 0.07}>
                 <Motion.div
                   {...cardHover}
-                  className="h-full bg-white/5 backdrop-blur-lg rounded-[30px] border border-white/10 p-7 hover:border-green-500/40 hover:shadow-[0_0_35px_rgba(34,197,94,0.25)] transition-colors"
+                  className="flex h-full flex-col rounded-[8px] border border-ed-rule bg-white p-7 transition-colors duration-200 hover:border-ed-ink-soft/50"
                 >
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-green-500/25 to-emerald-600/25 border border-green-500/30 flex items-center justify-center mb-5">
-                    <p.icon size={26} className="text-green-400" />
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-[6px] border border-ed-rule bg-ed-parchment">
+                    <p.icon size={22} className="text-ed-navy" />
                   </div>
-                  <h3 className="font-display text-xl font-bold text-white mb-2.5">{p.title}</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">{p.desc}</p>
+                  <h3 className="font-editorial text-xl font-bold text-ed-ink">
+                    {p.title}
+                  </h3>
+                  <p className="mt-2 font-editorial-body text-[14px] leading-[1.7] text-ed-ink-soft/80">
+                    {p.desc}
+                  </p>
                 </Motion.div>
               </Reveal>
             ))}
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {values.map((v, i) => (
-              <Reveal key={v.title} delay={i * 0.08}>
-                <div className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center h-full">
-                  <h3 className="font-display text-lg font-bold text-green-400">{v.title}</h3>
-                  <p className="text-gray-400 text-xs sm:text-sm mt-1.5 leading-relaxed">{v.desc}</p>
+              <Reveal key={v.title} delay={i * 0.06}>
+                <div className="h-full rounded-[8px] border border-ed-rule bg-white/70 p-5 text-center">
+                  <h3 className="font-editorial text-base font-bold text-ed-wine">
+                    {v.title}
+                  </h3>
+                  <p className="mt-1.5 font-editorial-body text-[12.5px] leading-[1.65] text-ed-ink-soft/80">
+                    {v.desc}
+                  </p>
                 </div>
               </Reveal>
             ))}
@@ -203,38 +225,35 @@ const About = () => {
       </section>
 
       {/* Safety banner */}
-      <section className="relative py-10 md:py-14">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <section className="relative overflow-hidden bg-white py-[clamp(3rem,6vw,5rem)]">
+        <div className="relative mx-auto w-full max-w-[1280px] px-6">
           <Reveal>
-            <div className="relative overflow-hidden rounded-[30px] border border-white/10">
+            <div className="relative overflow-hidden rounded-[8px] border-[1.5px] border-ed-ink-soft">
               <img
                 src={hero8}
                 alt="Night highway cab drive Tamil Nadu"
                 loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover"
+                className="absolute inset-0 h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-black/70" />
-              <div className="relative p-8 sm:p-12 grid md:grid-cols-[auto_1fr_auto] gap-6 items-center">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-[0_0_30px_rgba(34,197,94,0.5)]">
-                  <ShieldCheck size={30} className="text-white" />
+              <div className="absolute inset-0 bg-ed-ink/75" />
+              <div className="relative grid items-center gap-6 p-8 sm:p-12 md:grid-cols-[auto_1fr_auto]">
+                <div className="flex h-16 w-16 items-center justify-center rounded-[6px] border border-ed-gold/40 bg-ed-ink/50">
+                  <ShieldCheck size={30} className="text-ed-gold" />
                 </div>
                 <div>
-                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                  <h3 className="font-editorial text-2xl font-bold text-white sm:text-3xl">
                     Safety isn&apos;t a feature. It&apos;s the foundation.
                   </h3>
-                  <p className="text-gray-300 mt-2 max-w-xl">
+                  <p className="mt-2 max-w-xl font-editorial-body text-sm leading-[1.7] text-white/75">
                     Verified chauffeurs, GPS-tracked trips shared live with family,
                     and 24×7 human support on every single ride.
                   </p>
                 </div>
-                <Link to="/booking">
-                  <Motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="px-8 py-4 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold hover:shadow-[0_0_35px_rgba(34,197,94,0.55)] transition-all whitespace-nowrap"
-                  >
-                    Book Your Ride
-                  </Motion.button>
+                <Link
+                  to="/booking"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[6px] bg-ed-parchment px-7 py-3.5 font-editorial-body text-sm font-bold text-ed-ink transition-colors duration-200 hover:bg-ed-gold"
+                >
+                  Book your ride <ArrowRight size={16} />
                 </Link>
               </div>
             </div>
@@ -243,33 +262,42 @@ const About = () => {
       </section>
 
       {/* Statistics */}
-      <section className="relative py-16 md:py-24 bg-gradient-to-b from-black via-slate-950 to-black overflow-hidden">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <section className="relative overflow-hidden bg-ed-parchment py-[clamp(3.5rem,7vw,6rem)]">
+        <div className="relative mx-auto w-full max-w-[1280px] px-6">
           <SectionHeading eyebrow="By the numbers" title="Trusted at scale" />
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+          <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
             {stats.map((s, i) => (
-              <Reveal key={s.label} delay={i * 0.08}>
-                <div className="bg-white/5 backdrop-blur-lg rounded-[30px] border border-white/10 p-7 md:p-9 text-center hover:border-green-500/40 transition-colors">
-                  <p className="font-display text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-500">
+              <Reveal key={s.label} delay={i * 0.07}>
+                <div className="h-full rounded-[8px] border border-ed-rule bg-white p-7 text-center md:p-9">
+                  <p className="font-editorial text-4xl font-bold tabular-nums text-ed-wine md:text-5xl">
                     {s.value}
                   </p>
-                  <p className="text-gray-400 text-sm mt-2">{s.label}</p>
+                  <p className="mt-2 font-editorial-mono text-[10px] uppercase tracking-[0.16em] text-ed-ink-soft/70">
+                    {s.label}
+                  </p>
                 </div>
               </Reveal>
             ))}
           </div>
 
-          <Reveal className="text-center mt-12">
-            <Link to="/booking">
-              <Motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="group inline-flex items-center gap-3 bg-gradient-to-r from-green-500 to-emerald-600 px-9 py-4 rounded-full font-semibold text-lg text-white hover:shadow-[0_0_35px_rgba(34,197,94,0.55)] transition-all"
+          <Reveal className="mt-10">
+            <div className="flex flex-col items-start justify-between gap-5 rounded-[8px] border border-ed-rule bg-white p-7 sm:flex-row sm:items-center sm:p-9">
+              <div>
+                <h3 className="font-editorial text-2xl font-bold leading-tight text-ed-ink">
+                  Ride with us this week
+                </h3>
+                <p className="mt-2 max-w-[52ch] font-editorial-body text-sm leading-[1.7] text-ed-ink-soft/80">
+                  Tell us the route — we&apos;ll quote a fixed fare before you confirm.
+                </p>
+              </div>
+              <Link
+                to="/booking"
+                className="group inline-flex shrink-0 items-center gap-2 rounded-[6px] bg-ed-ink px-6 py-3.5 font-editorial-body text-sm font-bold text-white transition-colors duration-200 hover:bg-ed-wine"
               >
-                Book Your Ride
-                <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-              </Motion.button>
-            </Link>
+                Book your ride
+                <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
+            </div>
           </Reveal>
         </div>
       </section>

@@ -1,44 +1,46 @@
 import React from "react";
 import { motion as Motion } from "framer-motion";
 
-export const Reveal = ({ children, delay = 0, y = 32, className = "" }) => (
+export const Reveal = ({ children, delay = 0, y = 16, className = "" }) => (
   <Motion.div
     initial={{ opacity: 0, y }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, margin: "-80px" }}
-    transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+    transition={{ duration: 0.42, delay, ease: "easeOut" }}
     className={className}
   >
     {children}
   </Motion.div>
 );
 
-export const SectionHeading = ({ eyebrow, title, sub, align = "center" }) => {
-  const alignCls =
-    align === "center" ? "text-center mx-auto" : "text-left";
+export const SectionHeading = ({ eyebrow, title, sub, align = "left" }) => {
+  const alignCls = align === "center" ? "text-center mx-auto" : "text-left";
   return (
-    <Reveal className={`max-w-2xl ${alignCls} mb-12 md:mb-16`}>
+    <Reveal className={`max-w-3xl ${alignCls} mb-10 md:mb-14`}>
       {eyebrow && (
-        <span className="inline-block px-4 py-1.5 rounded-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-semibold uppercase tracking-[0.2em] mb-5">
+        <span className="inline-flex items-center gap-3 font-editorial-mono text-[11px] font-medium uppercase tracking-[0.28em] text-ed-wine">
+          <span aria-hidden className="h-px w-8 bg-ed-wine" />
           {eyebrow}
         </span>
       )}
-      <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight">
+      <h2 className="mt-4 font-editorial text-[2.25rem] font-bold leading-[1.15] tracking-[-0.02em] text-ed-ink sm:text-[2.5rem]">
         {title}
       </h2>
       {sub && (
-        <p className="mt-4 text-gray-400 text-base sm:text-lg leading-relaxed">
+        <p className="mt-4 max-w-[68ch] font-editorial-body text-[16px] leading-[1.7] text-ed-ink-soft">
           {sub}
         </p>
       )}
+      <div aria-hidden className="mt-6 h-px w-full bg-ed-rule" />
     </Reveal>
   );
 };
 
+// Editorial sections sit on flat paper — keep a barely-there warm wash
+// instead of the old neon glow blobs.
 export const GlowBlobs = () => (
   <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-    <div className="landing-drift absolute -top-24 -left-24 w-[28rem] h-[28rem] bg-green-500/15 blur-[130px] rounded-full" />
-    <div className="landing-drift-slow absolute top-1/3 -right-32 w-[30rem] h-[30rem] bg-blue-500/15 blur-[130px] rounded-full" />
-    <div className="landing-drift absolute -bottom-32 left-1/3 w-[26rem] h-[26rem] bg-emerald-500/10 blur-[130px] rounded-full" />
+    <div className="absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-ed-parchment/50 blur-[130px]" />
+    <div className="absolute -bottom-32 -right-32 h-[30rem] w-[30rem] rounded-full bg-ed-parchment/40 blur-[140px]" />
   </div>
 );

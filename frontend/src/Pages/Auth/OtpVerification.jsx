@@ -37,12 +37,12 @@ const OtpBox = ({ index, value, onChange, onBackspace, onPaste, submitting }) =>
       initial={{ scale: 0.8, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ delay: index * 0.05, type: "spring", stiffness: 500, damping: 30 }}
-      className={`w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold font-mono rounded-xl border-2 transition-all duration-300 outline-none
+      className={`w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold font-mono rounded-[6px] border-2 transition-all duration-300 outline-none
         ${submitting
-          ? "bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-[0_0_12px_rgba(34,197,94,0.3)]"
+          ? "bg-emerald-50 border-emerald-600 text-emerald-700"
           : value
-            ? "bg-white/10 border-green-500/50 text-white shadow-[0_0_8px_rgba(34,197,94,0.2)]"
-            : "bg-white/5 border-white/10 text-white focus:border-green-500/50 focus:shadow-[0_0_8px_rgba(34,197,94,0.15)]"
+            ? "bg-white border-ed-wine text-ed-ink shadow-[0_0_0_3px_rgba(128,0,0,0.08)]"
+            : "bg-white border-ed-rule text-ed-ink focus:border-ed-wine focus:shadow-[0_0_0_3px_rgba(128,0,0,0.08)]"
         }
         ${submitting ? "pointer-events-none" : ""}
       `}
@@ -156,16 +156,16 @@ const OtpVerification = () => {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl rounded-[30px] w-full p-6 sm:p-8 text-center"
+          className="w-full border border-ed-rule bg-ed-canvas rounded-[10px] shadow-[0_20px_60px_rgba(26,26,26,0.08)] p-6 sm:p-8 text-center"
         >
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-red-500/10 flex items-center justify-center mb-4">
-            <Mail size={32} className="text-red-400" />
+          <div className="w-16 h-16 mx-auto rounded-[8px] bg-red-50 border border-red-200 flex items-center justify-center mb-4">
+            <Mail size={32} className="text-red-700" />
           </div>
-          <h2 className="font-display text-xl font-bold text-white mb-2">No Email Found</h2>
-          <p className="text-gray-400 text-sm mb-6">Please go back and enter your email first.</p>
+          <h2 className="font-editorial text-xl font-bold text-ed-ink mb-2">No Email Found</h2>
+          <p className="font-editorial-body text-ed-ink-soft text-sm mb-6">Please go back and enter your email first.</p>
           <Link
             to="/forgot-password"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-2xl font-semibold hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-ed-wine text-ed-canvas rounded-[6px] font-editorial-body font-semibold transition-colors hover:bg-ed-ink"
           >
             <ArrowRight size={18} /> Go to Forgot Password
           </Link>
@@ -181,22 +181,22 @@ const OtpVerification = () => {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl rounded-[30px] w-full p-6 sm:p-8"
+        className="w-full border border-ed-rule bg-ed-canvas rounded-[10px] shadow-[0_20px_60px_rgba(26,26,26,0.08)] p-6 sm:p-8"
       >
         {/* Header */}
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-[0_0_20px_rgba(34,197,94,0.4)]">
-            <ShieldCheck size={22} className="text-white" />
+        <div className="flex items-start gap-3 mb-2">
+          <div className="w-11 h-11 shrink-0 rounded-[8px] bg-ed-wine flex items-center justify-center">
+            <ShieldCheck size={22} className="text-ed-canvas" />
           </div>
-          <div>
-            <h2 className="font-display text-2xl font-bold text-white tracking-tight">Verify OTP</h2>
-            <p className="text-green-400 text-xs font-semibold uppercase tracking-[0.18em]">Expires in 10 minutes</p>
+          <div className="min-w-0">
+            <h2 className="font-editorial text-2xl font-bold text-ed-ink tracking-tight">Verify OTP</h2>
+            <p className="font-editorial-mono text-ed-wine text-[10px] uppercase tracking-[0.22em] mt-0.5">Expires in 10 minutes</p>
           </div>
         </div>
-        <p className="text-gray-400 mb-1 text-sm">
+        <p className="font-editorial-body text-ed-ink-soft mb-1 text-sm">
           We sent a 6-digit code to
         </p>
-        <p className="text-white font-medium text-sm mb-6">{email}</p>
+        <p className="text-ed-ink font-semibold text-sm mb-6 break-all">{email}</p>
 
         {/* OTP Boxes */}
         <div className="flex justify-center gap-2 sm:gap-3 mb-4">
@@ -218,10 +218,10 @@ const OtpVerification = () => {
           <Motion.div
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center justify-center gap-2 mb-4 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl"
+            className="flex items-center justify-center gap-2 mb-4 py-2 bg-emerald-50 border border-emerald-200 rounded-[6px]"
           >
-            <CheckCircle size={16} className="text-emerald-400" />
-            <span className="text-sm font-medium text-emerald-400">OTP verified — redirecting...</span>
+            <CheckCircle size={16} className="text-emerald-700" />
+            <span className="font-editorial-body text-sm font-semibold text-emerald-700">OTP verified — redirecting...</span>
           </Motion.div>
         )}
 
@@ -231,10 +231,10 @@ const OtpVerification = () => {
             type="button"
             onClick={handleResendClick}
             disabled={countdown > 0}
-            className="flex items-center gap-1.5 text-sm transition disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 font-editorial-body text-sm transition disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <RotateCcw size={14} className={countdown > 0 ? "text-gray-500" : "text-green-400"} />
-            <span className={countdown > 0 ? "text-gray-500" : "text-green-400 hover:text-green-300"}>
+            <RotateCcw size={14} className={countdown > 0 ? "text-ed-ink-soft/60" : "text-ed-wine"} />
+            <span className={countdown > 0 ? "text-ed-ink-soft/60" : "text-ed-wine hover:underline"}>
               {countdown > 0 ? `Resend in ${countdown}s` : "Resend OTP"}
             </span>
           </button>
@@ -245,11 +245,11 @@ const OtpVerification = () => {
           type="button"
           onClick={handleVerify}
           disabled={verifying || otp.length !== OTP_LENGTH || verified}
-          className="w-full flex justify-center items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] text-white font-semibold py-3 rounded-2xl transition-all disabled:opacity-50"
+          className="w-full flex justify-center items-center gap-2 bg-ed-wine text-ed-canvas font-editorial-body font-semibold py-3 rounded-[6px] transition-colors hover:bg-ed-ink disabled:opacity-50"
         >
           {verifying ? (
             <span className="flex items-center gap-2">
-              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              <span className="w-4 h-4 border-2 border-ed-canvas/40 border-t-ed-canvas rounded-full animate-spin" />
               Verifying...
             </span>
           ) : (
@@ -259,12 +259,12 @@ const OtpVerification = () => {
           )}
         </button>
 
-        <div className="text-center text-sm text-gray-400 mt-4">
-          <Link to="/forgot-password" className="text-green-400 hover:text-green-300 hover:underline font-semibold">
+        <div className="text-center font-editorial-body text-sm text-ed-ink-soft mt-4">
+          <Link to="/forgot-password" className="text-ed-wine hover:underline font-semibold">
             Change email
           </Link>
-          <span className="mx-2 text-gray-600">·</span>
-          <Link to="/login" className="text-green-400 hover:text-green-300 hover:underline font-semibold">
+          <span className="mx-2 text-ed-ink-soft/40">·</span>
+          <Link to="/login" className="text-ed-wine hover:underline font-semibold">
             Back to Login
           </Link>
         </div>

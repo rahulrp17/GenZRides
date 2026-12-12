@@ -40,12 +40,12 @@ const OtpInput = ({ index, value, onChange, onBackspace, onPaste, focusRef, subm
       onKeyDown={handleKeyDown}
       onPaste={onPaste}
       disabled={submitting}
-      className={`w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold font-mono rounded-xl border-2 transition-all duration-300 outline-none
+      className={`w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold font-mono rounded-[6px] border-2 transition-all duration-300 outline-none
         ${submitting
-          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-[0_0_12px_rgba(34,197,94,0.3)]'
+          ? 'bg-emerald-50 border-emerald-600 text-emerald-700'
           : value
-            ? 'bg-white/10 border-green-500/50 text-white shadow-[0_0_8px_rgba(34,197,94,0.2)]'
-            : 'bg-white/5 border-white/10 text-white focus:border-green-500/50 focus:shadow-[0_0_8px_rgba(34,197,94,0.15)]'
+            ? 'bg-white border-ed-wine text-ed-ink shadow-[0_0_0_3px_rgba(128,0,0,0.08)]'
+            : 'bg-white border-ed-rule text-ed-ink focus:border-ed-wine focus:shadow-[0_0_0_3px_rgba(128,0,0,0.08)]'
         }
         ${submitting ? 'pointer-events-none' : ''}
       `}
@@ -175,25 +175,25 @@ const ResetPassword = () => {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl rounded-[30px] w-full p-6 sm:p-8"
+        className="w-full border border-ed-rule bg-ed-canvas rounded-[10px] shadow-[0_20px_60px_rgba(26,26,26,0.08)] p-6 sm:p-8"
       >
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-[0_0_20px_rgba(34,197,94,0.4)]">
-            <KeyRound size={22} className="text-white" />
+        <div className="flex items-start gap-3 mb-2">
+          <div className="w-11 h-11 shrink-0 rounded-[8px] bg-ed-wine flex items-center justify-center">
+            <KeyRound size={22} className="text-ed-canvas" />
           </div>
-          <div>
-            <h2 className="font-display text-2xl font-bold text-white tracking-tight">Reset Password</h2>
-            <p className="text-green-400 text-xs font-semibold uppercase tracking-[0.18em]">OTP valid 10 minutes</p>
+          <div className="min-w-0">
+            <h2 className="font-editorial text-2xl font-bold text-ed-ink tracking-tight">Reset Password</h2>
+            <p className="font-editorial-mono text-ed-wine text-[10px] uppercase tracking-[0.22em] mt-0.5">OTP valid 10 minutes</p>
           </div>
         </div>
-        <p className="text-gray-400 mb-6 text-sm">Enter the 6-digit OTP and your new password.</p>
+        <p className="font-editorial-body text-ed-ink-soft mb-6 text-sm">Enter the 6-digit OTP and your new password.</p>
 
         <form onSubmit={onSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1.5">Email</label>
+            <label className="block font-editorial-body text-sm font-semibold text-ed-ink mb-1.5">Email</label>
             <input
               type="email"
-              className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 transition"
+              className="w-full px-4 py-3 bg-white border border-ed-rule rounded-[6px] font-editorial-body text-ed-ink placeholder-ed-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine transition"
               placeholder="you@example.com"
               required
               value={email}
@@ -202,7 +202,7 @@ const ResetPassword = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-3">OTP Code</label>
+            <label className="block font-editorial-body text-sm font-semibold text-ed-ink mb-3">OTP Code</label>
             <div className="flex justify-center gap-2 sm:gap-3">
               {otpDigits.map((digit, i) => (
                 <OtpInput
@@ -219,16 +219,16 @@ const ResetPassword = () => {
             </div>
 
             {verified && (
-              <Motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-1.5 mt-2 text-green-400 text-xs">
+              <Motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-1.5 mt-2 font-editorial-body font-semibold text-emerald-700 text-xs">
                 <CheckCircle size={14} /> OTP verified
               </Motion.div>
             )}
             <div className="flex items-center justify-between mt-3">
-              <button type="button" onClick={resend} className="text-xs text-green-400 hover:text-green-300 hover:underline">Resend OTP</button>
+              <button type="button" onClick={resend} className="font-editorial-body text-xs font-semibold text-ed-wine hover:underline">Resend OTP</button>
               {!verified && otp.length === OTP_LENGTH && (
-                <button type="button" onClick={handleVerify} disabled={verifying} className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition disabled:opacity-50">
+                <button type="button" onClick={handleVerify} disabled={verifying} className="flex items-center gap-1.5 font-editorial-body text-xs font-semibold text-emerald-700 hover:underline transition disabled:opacity-50">
                   {verifying ? (
-                    <span className="w-3 h-3 border-2 border-emerald-400/30 border-t-emerald-400 rounded-full animate-spin" />
+                    <span className="w-3 h-3 border-2 border-emerald-700/30 border-t-emerald-700 rounded-full animate-spin" />
                   ) : (
                     <ShieldCheck size={14} />
                   )}
@@ -239,27 +239,27 @@ const ResetPassword = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1.5">New Password</label>
+            <label className="block font-editorial-body text-sm font-semibold text-ed-ink mb-1.5">New Password</label>
             <div className="relative">
               <input
                 type={show ? "text" : "password"}
-                className="w-full px-4 py-3 pr-11 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 transition"
+                className="w-full px-4 py-3 pr-11 bg-white border border-ed-rule rounded-[6px] font-editorial-body text-ed-ink placeholder-ed-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine transition"
                 placeholder="Min 8 chars, 1 uppercase, 1 lowercase, 1 number"
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
               />
-              <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-400">
+              <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-ed-ink-soft/70 hover:text-ed-wine transition-colors">
                 {show ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1.5">Confirm Password</label>
+            <label className="block font-editorial-body text-sm font-semibold text-ed-ink mb-1.5">Confirm Password</label>
             <input
               type={show ? "text" : "password"}
-              className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 transition"
+              className="w-full px-4 py-3 bg-white border border-ed-rule rounded-[6px] font-editorial-body text-ed-ink placeholder-ed-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine transition"
               placeholder="Repeat new password"
               required
               value={confirm}
@@ -270,7 +270,7 @@ const ResetPassword = () => {
           <button
             type="submit"
             disabled={loading || otp.length !== OTP_LENGTH}
-            className="w-full flex justify-center items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] text-white font-semibold py-3 rounded-2xl transition-all disabled:opacity-50"
+            className="w-full flex justify-center items-center gap-2 bg-ed-wine text-ed-canvas font-editorial-body font-semibold py-3 rounded-[6px] transition-colors hover:bg-ed-ink disabled:opacity-50"
           >
             {submitting ? (
               <span className="flex items-center gap-2">
@@ -278,7 +278,7 @@ const ResetPassword = () => {
                   {[0, 1, 2, 3, 4, 5].map((i) => (
                     <Motion.span
                       key={i}
-                      className="w-1.5 h-1.5 bg-white rounded-full"
+                      className="w-1.5 h-1.5 bg-ed-canvas rounded-full"
                       animate={{ y: [0, -6, 0] }}
                       transition={{ duration: 0.5, repeat: Infinity, delay: i * 0.08 }}
                     />
@@ -291,8 +291,8 @@ const ResetPassword = () => {
             )}
           </button>
 
-          <div className="text-center text-sm text-gray-400">
-            Remembered? <Link to="/login" className="text-green-400 hover:text-green-300 hover:underline font-semibold">Back to Login</Link>
+          <div className="text-center font-editorial-body text-sm text-ed-ink-soft">
+            Remembered? <Link to="/login" className="text-ed-wine hover:underline font-semibold">Back to Login</Link>
           </div>
         </form>
       </Motion.div>

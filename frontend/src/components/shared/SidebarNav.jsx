@@ -17,7 +17,7 @@ import { ChevronDown } from "lucide-react";
 ========================================================== */
 
 const tipCls =
-  "pointer-events-none absolute left-full top-1/2 z-50 ml-2 hidden -translate-y-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-gray-900 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-2xl transition-opacity group-hover:opacity-100 group-hover:block";
+  "pointer-events-none absolute left-full top-1/2 z-50 ml-2 hidden -translate-y-1/2 whitespace-nowrap rounded-[6px] border border-ed-rule bg-ed-canvas px-2.5 py-1.5 text-xs font-medium text-ed-ink opacity-0 shadow-[0_12px_32px_rgba(26,26,26,0.14)] transition-opacity group-hover:opacity-100 group-hover:block";
 
 export const NavCountBadge = ({ count, collapsed }) => {
   const n = Number(count || 0);
@@ -26,24 +26,24 @@ export const NavCountBadge = ({ count, collapsed }) => {
     return (
       <span
         aria-label={`${n} new`}
-        className="hidden lg:block absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"
+        className="hidden lg:block absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500"
       />
     );
   }
   return (
-    <span className="ml-auto min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-bold tabular-nums shrink-0">
+    <span className="ml-auto min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-[11px] font-bold tabular-nums shrink-0">
       {n > 99 ? "99+" : n}
     </span>
   );
 };
 
 const rowCls = ({ isActive }, compact) =>
-  `group relative flex items-center rounded-xl font-medium transition-all duration-200 gap-2.5 px-3 py-2 text-[13px] ${
+  `group relative flex items-center rounded-[6px] font-medium transition-all duration-200 gap-2.5 px-3 py-2 text-[13px] ${
     compact ? "lg:mx-auto lg:h-10 lg:w-10 lg:justify-center lg:gap-0 lg:px-0 lg:py-0" : ""
   } ${
     isActive
-      ? "border border-green-500/30 bg-green-500/10 text-green-300 shadow-[0_0_20px_rgba(34,197,94,0.18)] before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-green-400 before:shadow-[0_0_10px_rgba(34,197,94,0.8)]"
-      : "border border-transparent text-gray-400 hover:border-white/10 hover:bg-white/5 hover:text-white"
+      ? "border border-ed-wine/25 bg-ed-wine/[0.07] text-ed-wine before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-ed-wine"
+      : "border border-transparent text-ed-ink-soft hover:border-ed-rule hover:bg-ed-parchment hover:text-ed-ink"
   }`;
 
 // Best-match wins globally: an exact path anywhere beats every prefix.
@@ -146,18 +146,18 @@ const NavDropdown = ({ item, compact, badgeCounts, onNavigate, allowPrefix }) =>
             {childTotal > 0 && (
               <span
                 aria-label={`${childTotal} new`}
-                className="hidden lg:block absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"
+                className="hidden lg:block absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500"
               />
             )}
           </button>
         </Motion.div>
         {/* Flyout submenu: hover (mouse) or tap (touch, via open state). */}
         <div
-          className={`absolute left-full top-0 z-50  w-56 rounded-2xl border border-white/10 bg-[#0a0f0d]/95 p-1.5 shadow-2xl backdrop-blur-xl ${
+          className={`absolute left-full top-0 z-50  w-56 rounded-[8px] border border-ed-rule bg-ed-canvas p-1.5 shadow-[0_16px_40px_rgba(26,26,26,0.16)] ${
             open ? "block" : "hidden"
           } group-hover:block`}
         >
-          <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-500">
+          <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ed-ink-soft/60">
             {item.label}
           </p>
           {kids.map((c) => (
@@ -166,10 +166,10 @@ const NavDropdown = ({ item, compact, badgeCounts, onNavigate, allowPrefix }) =>
               to={c.path}
               onClick={close}
               className={() =>
-                `relative flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-medium transition-all ${
+                `relative flex items-center gap-2 rounded-[6px] px-3 py-2 text-[13px] font-medium transition-all ${
                   isActiveChild(c)
-                    ? "bg-green-500/10 text-green-300 border border-green-500/30 before:absolute before:left-0 before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-green-400 before:shadow-[0_0_10px_rgba(34,197,94,0.8)]"
-                    : "border border-transparent text-gray-400 hover:bg-white/5 hover:text-white"
+                    ? "bg-ed-wine/[0.07] text-ed-wine border border-ed-wine/25"
+                    : "border border-transparent text-ed-ink-soft hover:bg-ed-parchment hover:text-ed-ink"
                 }`
               }
             >
@@ -202,22 +202,22 @@ const NavDropdown = ({ item, compact, badgeCounts, onNavigate, allowPrefix }) =>
           )}
           <ChevronDown
             size={15}
-            className={`shrink-0 text-gray-500 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+            className={`shrink-0 text-ed-ink-soft/60 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
           />
         </button>
       </Motion.div>
       {open && (
-        <div className="mt-1 ml-5 space-y-0.5 border-l border-white/10 pl-2">
+        <div className="mt-1 ml-5 space-y-0.5 border-l border-ed-rule pl-2">
           {kids.map((c) => (
             <Motion.div key={c.path} whileHover={{ x: 2 }} whileTap={{ scale: 0.99 }}>
               <NavLink
                 to={c.path}
                 onClick={onNavigate}
                 className={() =>
-                  `relative flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-medium transition-all ${
+                  `relative flex items-center gap-2 rounded-[6px] px-3 py-2 text-[13px] font-medium transition-all ${
                     isActiveChild(c)
-                      ? "bg-green-500/10 text-green-300 border border-green-500/30 before:absolute before:left-0 before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-green-400 before:shadow-[0_0_10px_rgba(34,197,94,0.8)]"
-                      : "border border-transparent text-gray-400 hover:bg-white/5 hover:text-white"
+                      ? "bg-ed-wine/[0.07] text-ed-wine border border-ed-wine/25"
+                      : "border border-transparent text-ed-ink-soft hover:bg-ed-parchment hover:text-ed-ink"
                   }`
                 }
               >

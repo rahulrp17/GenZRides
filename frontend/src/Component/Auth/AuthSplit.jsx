@@ -32,9 +32,9 @@ const AUTH_SLIDES = [
  * Right: the page's own form (logic untouched by this shell).
  */
 const AuthSplit = ({ children, eyebrow = "GenZRides" }) => (
-  <div className="min-h-screen bg-black grid lg:grid-cols-2">
+  <div className="ed-scope min-h-[100dvh] grid lg:grid-cols-[1.05fr_1fr] bg-ed-canvas">
     {/* LEFT — hero slider (desktop only) */}
-    <div className="hidden lg:block relative overflow-hidden min-h-screen">
+    <div className="ed-dark hidden lg:block relative overflow-hidden min-h-[100dvh] bg-ed-ink">
       <Swiper
         modules={[Autoplay, EffectFade]}
         effect="fade"
@@ -53,7 +53,7 @@ const AuthSplit = ({ children, eyebrow = "GenZRides" }) => (
                 alt={s.title}
                 className="absolute inset-0 w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/30" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/30" />
               <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-transparent" />
             </div>
           </SwiperSlide>
@@ -66,50 +66,46 @@ const AuthSplit = ({ children, eyebrow = "GenZRides" }) => (
           <img
             src="/logo5.png"
             alt="logo"
-            className="w-11 h-11 rounded-full object-cover ring-1 ring-green-500/40"
+            className="w-11 h-11 rounded-full object-cover ring-1 ring-white/40"
           />
           <div className="leading-tight">
-            <p className="font-display text-lg font-bold text-white tracking-tight">
+            <p className="font-editorial text-lg font-bold text-white tracking-tight">
               GenZRides
             </p>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-green-400">
+            <p className="font-editorial-mono text-[11px] uppercase tracking-[0.2em] text-white/75">
               Premium Rides
             </p>
           </div>
         </Link>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-green-400 mb-3">
+          <p className="font-editorial-mono text-xs uppercase tracking-[0.25em] text-white/70 mb-3">
             {eyebrow}
           </p>
           <p className="font-editorial text-3xl xl:text-4xl font-bold text-white leading-tight max-w-md">
             Every Journey Deserves a Better Ride.
           </p>
-          <div className="flex items-center gap-6 mt-6 text-sm text-gray-300">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-6 font-editorial-body text-sm text-white/75">
             <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400" /> 50K+ riders
+              <span className="w-1.5 h-1.5 rounded-full bg-white/60" /> 50K+ riders
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400" /> 4.9 rating
+              <span className="w-1.5 h-1.5 rounded-full bg-white/60" /> 4.9 rating
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400" /> 24×7 support
+              <span className="w-1.5 h-1.5 rounded-full bg-white/60" /> 24×7 support
             </span>
           </div>
         </div>
       </div>
-
-      {/* Ambient glow */}
-      <div aria-hidden className="absolute inset-0 z-[5] pointer-events-none overflow-hidden">
-        <div className="landing-drift absolute -bottom-24 -left-24 w-96 h-96 bg-green-500/20 blur-[120px] rounded-full" />
-      </div>
     </div>
 
-    {/* RIGHT — form side */}
-    <div className="relative flex items-center justify-center px-4 sm:px-8 py-10 bg-gradient-to-br from-slate-950 via-black to-slate-950 overflow-hidden">
+    {/* RIGHT — form side (paper) */}
+    <div className="relative flex items-center justify-center px-4 sm:px-8 py-10 overflow-hidden">
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="landing-drift absolute -top-24 right-0 w-80 h-80 bg-green-500/10 blur-[120px] rounded-full" />
-        <div className="landing-drift-slow absolute bottom-0 left-0 w-80 h-80 bg-blue-500/10 blur-[120px] rounded-full" />
+        <div className="absolute left-0 top-0 h-full w-px bg-ed-rule hidden lg:block" />
+        <div className="absolute -top-28 right-0 h-80 w-80 rounded-full bg-ed-parchment blur-[110px]" />
+        <div className="absolute bottom-0 left-0 h-64 w-64 rounded-full bg-ed-wine/[0.05] blur-[110px]" />
       </div>
 
       <Motion.div
@@ -123,20 +119,20 @@ const AuthSplit = ({ children, eyebrow = "GenZRides" }) => (
           <img
             src="/logo5.png"
             alt="GenZRides logo"
-            className="w-11 h-11 rounded-2xl object-cover ring-1 ring-green-500/40 shadow-[0_0_24px_rgba(34,197,94,0.35)]"
+            className="w-11 h-11 rounded-[8px] object-cover ring-1 ring-ed-rule"
           />
           <span className="text-left leading-tight">
-            <span className="block font-display text-lg font-bold text-white tracking-tight">
-              Gen<span className="text-green-400">Z</span>Rides
+            <span className="block font-editorial text-lg font-bold text-ed-ink tracking-tight">
+              Gen<span className="text-ed-wine">Z</span>Rides
             </span>
-            <span className="block text-[10px] uppercase tracking-[0.2em] text-green-400">
+            <span className="block font-editorial-mono text-[10px] uppercase tracking-[0.2em] text-ed-ink-soft/70">
               Premium Rides
             </span>
           </span>
         </Link>
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-green-400 mb-6 transition-colors"
+          className="inline-flex items-center gap-1.5 font-editorial-body text-sm font-semibold text-ed-ink-soft hover:text-ed-wine mb-6 transition-colors"
         >
           <ArrowLeft size={16} /> Back to Home
         </Link>

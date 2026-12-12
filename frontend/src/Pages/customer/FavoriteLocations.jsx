@@ -158,60 +158,60 @@ const FavoriteLocations = () => {
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">Label</label>
+            <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Label</label>
             <select
               {...register('label', { required: 'Required' })}
-              className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-green-500/30 focus:border-green-500 outline-none [color-scheme:dark]"
+              className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink rounded-[6px] text-sm focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine outline-none"
             >
-              <option value="Home" className="bg-gray-900 text-white">Home</option>
-              <option value="Work" className="bg-gray-900 text-white">Work</option>
-              <option value="Other" className="bg-gray-900 text-white">Other</option>
+              <option value="Home">Home</option>
+              <option value="Work">Work</option>
+              <option value="Other">Other</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">Address</label>
+            <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Address</label>
             <input
               {...register('address', { required: 'Address is required' })}
               placeholder="Enter address"
-              className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-green-500/30 focus:border-green-500 outline-none [color-scheme:dark]"
+              className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink text-sm placeholder:text-ed-ink-soft/40 rounded-[6px] focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine outline-none"
             />
-            {errors.address && <p className="text-red-500 text-xs mt-1">{errors.address.message}</p>}
+            {errors.address && <p className="text-red-600 text-xs mt-1">{errors.address.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">Nickname (optional)</label>
+            <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Nickname (optional)</label>
             <input
               {...register('nickname')}
               placeholder="e.g., Mom's house"
-              className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-green-500/30 focus:border-green-500 outline-none [color-scheme:dark]"
+              className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink text-sm placeholder:text-ed-ink-soft/40 rounded-[6px] focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine outline-none"
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">Latitude (optional)</label>
+              <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Latitude (optional)</label>
               <input
                 type="number"
                 step="any"
                 {...register('latitude')}
                 placeholder="e.g. 13.0827"
-                className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-green-500/30 focus:border-green-500 outline-none [color-scheme:dark]"
+                className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink text-sm placeholder:text-ed-ink-soft/40 rounded-[6px] focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine outline-none"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">Longitude (optional)</label>
+              <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Longitude (optional)</label>
               <input
                 type="number"
                 step="any"
                 {...register('longitude')}
                 placeholder="e.g. 80.2707"
-                className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-green-500/30 focus:border-green-500 outline-none [color-scheme:dark]"
+                className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink text-sm placeholder:text-ed-ink-soft/40 rounded-[6px] focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine outline-none"
               />
             </div>
           </div>
-          <p className="text-[11px] text-gray-500">Coordinates power quick booking &amp; fare estimates. Long-press any spot in Google Maps to copy them.</p>
+          <p className="text-[11px] text-ed-ink-soft/60">Coordinates power quick booking &amp; fare estimates. Long-press any spot in Google Maps to copy them.</p>
           <button
             type="submit"
             disabled={createMutation.isPending || updateMutation.isPending}
-            className="w-full py-2.5 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-medium hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all disabled:opacity-50"
+            className="w-full py-2.5 min-h-[44px] bg-ed-wine text-ed-canvas rounded-[6px] font-semibold text-sm hover:bg-ed-wine/90 transition-colors disabled:opacity-50"
           >
             {editing ? 'Update' : 'Save'} Location
           </button>

@@ -7,12 +7,17 @@ import { userAPI, uploadAPI } from '../../services/endpoints';
 import useAuth from '../../hooks/useAuth';
 import { motion as Motion } from 'framer-motion';
 import ProfileCard from '../../components/profile/ProfileCard';
+import ProfileTabs from '../../components/profile/ProfileTabs';
+import { LedgerPanel, LedgerRows } from '../../components/profile/ProfileLedger';
 import EditProfileModal from '../../components/profile/EditProfileModal';
 
 const TABS = [
   { id: 'profile', label: 'Profile', Icon: User },
   { id: 'password', label: 'Password', Icon: Lock },
 ];
+
+const inputClass =
+  'w-full px-3 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder-ed-ink-soft/50 text-sm outline-none transition-colors focus:border-ed-wine focus:ring-1 focus:ring-ed-wine/20';
 
 const Profile = () => {
   const { user, refreshUser } = useAuth();
@@ -56,8 +61,14 @@ const Profile = () => {
     : null;
 
   return (
-    <Motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-2xl mx-auto space-y-6">
-      <h1 className="font-display text-2xl font-bold text-white tracking-tight">Profile Settings</h1>
+    <Motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="max-w-3xl mx-auto">
+      <header className="mb-6">
+        <p className="text-[10px] uppercase tracking-[0.22em] text-ed-wine">Account</p>
+        <h1 className="font-display text-3xl sm:text-4xl text-ed-ink mt-1">Profile Settings</h1>
+        <p className="text-sm text-ed-ink-soft mt-1.5">
+          Your contact details and sign-in credentials.
+        </p>
+      </header>
 
       <ProfileCard
         name={user?.name}
@@ -65,63 +76,56 @@ const Profile = () => {
         phone={user?.phone}
         avatarSrc={user?.profileImage}
         roleLabel="Customer"
-        accent="green"
         stats={memberSince ? [{ label: 'Member since', value: memberSince }] : []}
         onEdit={() => setEditOpen(true)}
         onAvatarChange={(file) => imageMutation.mutate(file)}
         uploading={imageMutation.isPending}
       />
 
-      {/* Tabs */}
-      <div className="flex gap-1 bg-white/10 rounded-xl p-1" role="tablist" aria-label="Profile sections">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 flex-1 justify-center py-2.5 min-h-[44px] rounded-lg text-sm font-medium transition ${
-              activeTab === tab.id ? 'bg-white/10 text-white shadow-sm' : 'text-gray-400 hover:text-gray-300'
-            }`}
-          >
-            <tab.Icon size={16} /> {tab.label}
-          </button>
-        ))}
+      <div className="mt-6">
+        <ProfileTabs tabs={TABS} active={activeTab} onChange={setActiveTab} />
       </div>
 
-      {/* Read-only account details */}
       {activeTab === 'profile' && (
-        <div className="bg-white/5 backdrop-blur-lg rounded-[30px] p-6 shadow-sm border border-white/10 space-y-3">
-          <h3 className="text-sm font-semibold text-white">Account Details</h3>
-          {[
-            { label: 'Full Name', value: user?.name || '—' },
-            { label: 'Email', value: user?.email || '—' },
-            { label: 'Phone', value: user?.phone || '—' },
-          ].map((row) => (
-            <div key={row.label} className="bg-white/5 rounded-xl px-4 py-3">
-              <p className="text-[11px] text-gray-500 uppercase tracking-wider">{row.label}</p>
-              <p className="font-medium text-white mt-0.5 break-words">{row.value}</p>
-            </div>
-          ))}
-          <p className="text-xs text-gray-500">Email and phone are managed by support — only your name can be changed here.</p>
-        </div>
+        <LedgerPanel
+          title="Account Details"
+          footnote="Email and phone are managed by support — only your name can be changed here."
+          className="mt-4"
+        >
+          <LedgerRows
+            rows={[
+              { label: 'Full Name', value: user?.name || '—' },
+              { label: 'Email', value: user?.email || '—' },
+              { label: 'Phone', value: user?.phone || '—', mono: true },
+            ]}
+          />
+        </LedgerPanel>
       )}
 
-      {/* Password Form */}
       {activeTab === 'password' && (
-        <div className="bg-white/5 backdrop-blur-lg rounded-[30px] p-6 shadow-sm border border-white/10">
-          <form onSubmit={handleSubmitPassword((data) => passwordMutation.mutate(data))} className="space-y-4">
+        <LedgerPanel
+          title="Change Password"
+          description="You will remain logged in after changing your password."
+          className="mt-4"
+        >
+          <form onSubmit={handleSubmitPassword((data) => passwordMutation.mutate(data))} className="p-5 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">Current Password</label>
+              <label className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ed-ink-soft/70 mb-1.5">
+                Current Password
+              </label>
               <input
                 type="password"
                 {...registerPassword('currentPassword', { required: 'Required' })}
-                className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-green-500/30 focus:border-green-500 outline-none"
+                className={inputClass}
               />
-              {passwordErrors.currentPassword && <p className="text-red-500 text-xs mt-1">{passwordErrors.currentPassword.message}</p>}
+              {passwordErrors.currentPassword && (
+                <p className="text-red-600 text-xs mt-1">{passwordErrors.currentPassword.message}</p>
+              )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">New Password</label>
+              <label className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ed-ink-soft/70 mb-1.5">
+                New Password
+              </label>
               <input
                 type="password"
                 {...registerPassword('newPassword', {
@@ -129,26 +133,27 @@ const Profile = () => {
                   minLength: { value: 8, message: 'Min 8 characters' },
                   pattern: { value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, message: 'Must include uppercase, lowercase, and number' },
                 })}
-                className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-green-500/30 focus:border-green-500 outline-none"
+                className={inputClass}
               />
-              {passwordErrors.newPassword && <p className="text-red-500 text-xs mt-1">{passwordErrors.newPassword.message}</p>}
+              {passwordErrors.newPassword && (
+                <p className="text-red-600 text-xs mt-1">{passwordErrors.newPassword.message}</p>
+              )}
             </div>
             <button
               type="submit"
               disabled={passwordMutation.isPending}
-              className="flex items-center gap-2 px-6 py-2.5 min-h-[44px] bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-medium hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-ed-wine text-ed-canvas text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-ed-ink transition-colors disabled:opacity-50"
             >
-              <Lock size={16} /> {passwordMutation.isPending ? 'Changing...' : 'Change Password'}
+              <Lock size={14} /> {passwordMutation.isPending ? 'Changing...' : 'Change Password'}
             </button>
           </form>
-        </div>
+        </LedgerPanel>
       )}
 
       <EditProfileModal
         open={editOpen}
         onClose={() => setEditOpen(false)}
         title="Update Profile"
-        accent="green"
         defaultValues={{ name: user?.name || '' }}
         fields={[
           {

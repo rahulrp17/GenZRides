@@ -14,10 +14,10 @@ const StarInput = ({ value, onChange, size = 34, label, hint }) => {
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-white">{label}</p>
+        <p className="text-sm font-semibold text-ed-ink">{label}</p>
         <span
           className={`text-xs font-semibold tabular-nums transition-colors ${
-            shown ? "text-amber-300" : "text-gray-500"
+            shown ? "text-amber-700" : "text-ed-ink-soft/60"
           }`}
         >
           {shown ? `${shown}/5 · ${RATING_LABELS[shown]}` : hint || "Tap to rate"}
@@ -31,21 +31,21 @@ const StarInput = ({ value, onChange, size = 34, label, hint }) => {
             role="radio"
             aria-checked={value === s}
             aria-label={`${s} star${s > 1 ? "s" : ""}`}
-            whileHover={{ scale: 1.15, rotate: s % 2 ? 6 : -6 }}
-            whileTap={{ scale: 0.9 }}
+            whileHover={{ scale: 1.12 }}
+            whileTap={{ scale: 0.92 }}
             onMouseEnter={() => setHover(s)}
             onMouseLeave={() => setHover(0)}
             onFocus={() => setHover(s)}
             onBlur={() => setHover(0)}
             onClick={() => onChange(s)}
-            className="min-w-[44px] min-h-[44px] -m-1 p-1 flex items-center justify-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+            className="min-w-[44px] min-h-[44px] -m-1 p-1 flex items-center justify-center rounded-[6px] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40"
           >
             <Star
               style={{ width: size, height: size }}
-              className={`transition-all duration-150 ${
+              className={`transition-colors duration-150 ${
                 s <= shown
-                  ? "text-amber-400 fill-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.55)]"
-                  : "text-gray-600 fill-white/5"
+                  ? "text-amber-500 fill-amber-500"
+                  : "text-ed-rule fill-ed-parchment"
               }`}
             />
           </Motion.button>
@@ -127,27 +127,23 @@ const ReviewModal = ({ booking, isOpen, onClose, onSubmitted }) => {
     >
       <div className="space-y-5">
         {/* Trip summary */}
-        <div className="relative overflow-hidden rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/15 via-white/5 to-emerald-500/10 p-4">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 bg-amber-500/20 blur-[60px] rounded-full"
-          />
-          <div className="relative flex items-center gap-3 min-w-0">
-            <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(251,191,36,0.4)]">
-              <CheckCircle2 size={20} className="text-black/80" />
+        <div className="relative overflow-hidden rounded-[6px] border border-ed-rule bg-ed-parchment p-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
+              <CheckCircle2 size={19} className="text-emerald-700" />
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-bold text-white truncate">
-                Trip completed 🎉
+              <p className="text-sm font-bold text-ed-ink truncate">
+                Trip completed
               </p>
-              <p className="text-xs text-gray-400 truncate flex items-center gap-1">
-                <MapPin size={11} className="shrink-0 text-emerald-400" />
+              <p className="text-xs text-ed-ink-soft/70 truncate flex items-center gap-1">
+                <MapPin size={11} className="shrink-0 text-emerald-700" />
                 {booking?.pickup?.address || "Pickup"} → {booking?.drop?.address || "Drop"}
               </p>
             </div>
           </div>
-          <div className="relative flex items-center gap-2.5 mt-3 bg-black/30 border border-white/10 rounded-xl px-3 py-2">
-            <span className="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center shrink-0 overflow-hidden">
+          <div className="flex items-center gap-2.5 mt-3 bg-ed-canvas border border-ed-rule rounded-[6px] px-3 py-2">
+            <span className="w-8 h-8 rounded-full bg-ed-parchment border border-ed-rule flex items-center justify-center shrink-0 overflow-hidden">
               {booking?.driver?.user?.profileImage ? (
                 <img
                   src={booking.driver.user.profileImage}
@@ -155,25 +151,25 @@ const ReviewModal = ({ booking, isOpen, onClose, onSubmitted }) => {
                   className="w-8 h-8 rounded-full object-cover"
                 />
               ) : (
-                <User size={15} className="text-indigo-300" />
+                <User size={15} className="text-ed-ink-soft/60" />
               )}
             </span>
-            <p className="text-[13px] text-gray-300 truncate">
-              Driven by <span className="text-white font-semibold">{driverName}</span>
+            <p className="text-[13px] text-ed-ink-soft/80 truncate">
+              Driven by <span className="text-ed-ink font-semibold">{driverName}</span>
               {booking?.driver?.vehicleNumber && (
-                <span className="text-gray-500"> · {booking.driver.vehicleNumber}</span>
+                <span className="text-ed-ink-soft/50"> · {booking.driver.vehicleNumber}</span>
               )}
             </p>
           </div>
         </div>
 
         {/* Overall trip rating */}
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+        <div className="rounded-[6px] border border-ed-rule bg-ed-canvas p-4">
           <StarInput value={overall} onChange={setOverall} label="Overall trip rating" />
         </div>
 
         {/* Driver rating */}
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+        <div className="rounded-[6px] border border-ed-rule bg-ed-canvas p-4">
           <StarInput
             value={driver}
             onChange={setDriver}
@@ -184,10 +180,10 @@ const ReviewModal = ({ booking, isOpen, onClose, onSubmitted }) => {
         {/* Written feedback */}
         <div>
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <label htmlFor="ride-review-text" className="text-sm font-semibold text-white">
-              Your review <span className="text-gray-500 font-normal">(optional)</span>
+            <label htmlFor="ride-review-text" className="text-sm font-semibold text-ed-ink">
+              Your review <span className="text-ed-ink-soft/50 font-normal">(optional)</span>
             </label>
-            <span className="text-[11px] text-gray-500 tabular-nums">{text.length}/500</span>
+            <span className="text-[11px] text-ed-ink-soft/50 tabular-nums">{text.length}/500</span>
           </div>
           <textarea
             id="ride-review-text"
@@ -195,17 +191,17 @@ const ReviewModal = ({ booking, isOpen, onClose, onSubmitted }) => {
             onChange={(e) => setText(e.target.value.slice(0, 500))}
             rows={3}
             placeholder="Clean car? Polite driver? On time? Tell us…"
-            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-2xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500/50 transition resize-none min-h-[88px]"
+            className="w-full px-3.5 py-3 bg-ed-canvas border border-ed-rule rounded-[6px] text-ed-ink text-sm placeholder:text-ed-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500/50 transition resize-none min-h-[88px]"
           />
         </div>
 
         {/* Actions */}
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() => onClose?.()}
             disabled={pending}
-            className="py-3 min-h-[48px] border border-white/10 text-gray-200 rounded-2xl text-sm font-semibold hover:bg-white/10 transition disabled:opacity-50"
+            className="py-3 min-h-[48px] border border-ed-rule bg-ed-canvas text-ed-ink rounded-[6px] text-sm font-semibold hover:bg-ed-parchment transition-colors disabled:opacity-50"
           >
             Later
           </button>
@@ -214,7 +210,7 @@ const ReviewModal = ({ booking, isOpen, onClose, onSubmitted }) => {
             whileTap={{ scale: 0.97 }}
             onClick={handleSubmit}
             disabled={pending || !overall || !driver}
-            className="py-3 min-h-[48px] bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-2xl text-sm font-bold hover:shadow-[0_0_28px_rgba(245,158,11,0.5)] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            className="py-3 min-h-[48px] bg-ed-wine text-ed-canvas rounded-[6px] text-sm font-bold hover:bg-ed-wine/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {pending ? (
               <>
@@ -222,7 +218,7 @@ const ReviewModal = ({ booking, isOpen, onClose, onSubmitted }) => {
               </>
             ) : (
               <>
-                <Star size={16} className="fill-white/30" /> Submit review
+                <Star size={16} /> Submit review
               </>
             )}
           </Motion.button>

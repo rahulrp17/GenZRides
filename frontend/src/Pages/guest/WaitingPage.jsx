@@ -31,18 +31,19 @@ import { guestAPI } from "../../services/endpoints";
 
 const LIVE_POLL_MS = 10_000;
 
+// Editorial tones: a hairline border plus a tinted icon well, no glow.
 const BANNER_TONES = {
-  amber: "border-amber-500/25 shadow-[0_0_50px_rgba(245,158,11,0.12)]",
-  red: "border-rose-500/30 shadow-[0_0_50px_rgba(244,63,94,0.12)]",
-  green: "border-emerald-500/25 shadow-[0_0_50px_rgba(16,185,129,0.12)]",
-  blue: "border-sky-500/30 shadow-[0_0_50px_rgba(56,189,248,0.12)]",
+  amber: "border-ed-gold/60",
+  red: "border-red-300",
+  green: "border-emerald-300",
+  blue: "border-ed-navy/25",
 };
 
 const BANNER_DOT = {
-  amber: "bg-amber-500/15 border-amber-500/40 text-amber-400",
-  red: "bg-rose-500/15 border-rose-500/40 text-rose-400",
-  green: "bg-emerald-500/15 border-emerald-500/40 text-emerald-400",
-  blue: "bg-sky-500/15 border-sky-500/40 text-sky-400",
+  amber: "bg-ed-gold/10 border-ed-gold/40 text-ed-gold",
+  red: "bg-red-50 border-red-300 text-red-600",
+  green: "bg-emerald-50 border-emerald-300 text-emerald-700",
+  blue: "bg-ed-parchment border-ed-navy/25 text-ed-navy",
 };
 
 const readJSON = (raw) => {
@@ -191,22 +192,16 @@ const WaitingPage = () => {
   const infoChips = [
     {
       icon: CalendarDays,
-      color: "text-blue-400",
-      bg: "bg-blue-500/15 border-blue-500/30",
       label: "Date & Time",
       value: booking?.pickupDateTime ? fmtWhen(booking.pickupDateTime) : "",
     },
     {
       icon: CarFront,
-      color: "text-green-400",
-      bg: "bg-green-500/15 border-green-500/30",
       label: "Vehicle",
       value: booking?.vehicleName || "",
     },
     {
       icon: booking?.tripType === "Round Trip" ? Repeat : ArrowRight,
-      color: "text-emerald-400",
-      bg: "bg-emerald-500/15 border-emerald-500/30",
       label: "Trip",
       value: booking?.tripType
         ? `${booking.tripType}${booking.tripType === "Round Trip" && booking.days > 1 ? ` · ${booking.days} day${booking.days > 1 ? "s" : ""}` : ""}`
@@ -214,8 +209,6 @@ const WaitingPage = () => {
     },
     {
       icon: Timer,
-      color: "text-sky-400",
-      bg: "bg-sky-500/15 border-sky-500/30",
       label: "Distance",
       value: booking?.distance
         ? `${Number(booking.distance).toFixed(1)} km${booking.duration != null ? ` · ${formatTripDuration(booking.duration)}` : ""}`
@@ -224,44 +217,44 @@ const WaitingPage = () => {
   ];
 
   return (
-    <main className="bg-black text-white overflow-x-clip">
+    <main className="overflow-x-clip bg-white font-editorial-body text-ed-ink">
       <SEO noindex title="Booking Received" description="Thanks for booking with GenZRides — your ride request is with our dispatch team." path="/booking/waiting" />
-      <Navbar />
+      <Navbar variant="editorial" />
       <PageHero
         eyebrow="Booking Received"
-        title="Waiting for Booking Confirmation"
+        title="Waiting for booking confirmation"
         sub={name ? `Thanks ${name.split(" ")[0]} — your ride request is with our dispatch team.` : "Your ride request is with our dispatch team."}
         img={hero2}
       />
 
-      <section className="relative py-14 md:py-20">
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6">
-          <Reveal className="bg-white/5 backdrop-blur-lg rounded-[30px] border border-amber-500/25 p-6 sm:p-8 md:p-10 text-center shadow-[0_0_50px_rgba(245,158,11,0.12)]">
+      <section className="relative bg-white py-[clamp(3.5rem,7vw,6rem)]">
+        <div className="relative mx-auto w-full max-w-3xl px-6">
+          <Reveal className="rounded-[8px] border border-ed-rule bg-white p-6 text-center sm:p-8 md:p-10">
             <Motion.div
-              animate={{ scale: [1, 1.08, 1] }}
+              animate={{ scale: [1, 1.06, 1] }}
               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center mx-auto mb-5"
+              className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-ed-gold/40 bg-ed-gold/10 sm:h-20 sm:w-20"
             >
-              <Clock3 size={32} className="text-amber-400 sm:w-9 sm:h-9" />
+              <Clock3 size={30} className="text-ed-gold sm:h-8 sm:w-8" />
             </Motion.div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              Waiting for Booking Confirmation
+            <h2 className="font-editorial text-2xl font-bold tracking-[-0.01em] text-ed-ink sm:text-3xl">
+              Waiting for booking confirmation
             </h2>
-            <p className="text-gray-400 mt-3 leading-relaxed text-sm sm:text-base">
+            <p className="mt-3 font-editorial-body text-sm leading-[1.75] text-ed-ink-soft sm:text-base">
               A driver will accept your ride shortly. You will receive a call on
               your registered phone number once confirmed.
             </p>
           </Reveal>
 
-          {/* Booking details — premium trip card */}
-           {statusBanner && (
+          {/* Live status */}
+          {statusBanner && (
             <Reveal
               delay={0.04}
-              className={`mt-5 hidden md:mt-6 bg-white/5 backdrop-blur-lg rounded-[30px] border p-5 sm:p-6 text-left ${BANNER_TONES[statusBanner.tone]}`}
+              className={`mt-5 rounded-[8px] border bg-white p-5 text-left sm:p-6 md:mt-6 ${BANNER_TONES[statusBanner.tone]}`}
             >
               <div className="flex items-start gap-3">
                 <span
-                  className={`w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 ${BANNER_DOT[statusBanner.tone]}`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] border ${BANNER_DOT[statusBanner.tone]}`}
                 >
                   {statusBanner.tone === "green" ? (
                     <CheckCircle2 size={18} />
@@ -270,13 +263,13 @@ const WaitingPage = () => {
                   )}
                 </span>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-display text-base sm:text-lg font-bold text-white">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-editorial text-base font-bold text-ed-ink sm:text-lg">
                       {statusBanner.title}
                     </p>
-                    <BookingStatusBadge status={live.bookingStatus} size="sm" />
+                    <BookingStatusBadge status={live.bookingStatus} size="sm" variant="editorial" />
                   </div>
-                  <p className="text-sm text-gray-400 mt-0.5 break-words">
+                  <p className="mt-0.5 break-words font-editorial-body text-sm text-ed-ink-soft">
                     {statusBanner.sub}
                   </p>
                 </div>
@@ -284,54 +277,55 @@ const WaitingPage = () => {
             </Reveal>
           )}
 
-           {booking && (
-            <Reveal delay={0.08} className="mt-5 md:mt-6 bg-gradient-to-br from-emerald-500/10 via-white/5 to-transparent backdrop-blur-lg rounded-[30px] border border-emerald-500/20 p-6 sm:p-8 overflow-hidden">
-              <div className="flex items-end justify-between gap-3 flex-wrap">
+          {/* Booking details */}
+          {booking && (
+            <Reveal delay={0.08} className="mt-5 overflow-hidden rounded-[8px] border border-ed-rule bg-white p-6 sm:p-8 md:mt-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-lg sm:text-xl font-bold text-white">Your booking details</h3>
-                  <p className="text-sm text-gray-400 mt-1">Everything you need while the driver is assigned.</p>
+                  <h3 className="font-editorial text-lg font-bold text-ed-ink sm:text-xl">Your booking details</h3>
+                  <p className="mt-1 font-editorial-body text-sm text-ed-ink-soft/80">Everything you need while the driver is assigned.</p>
                 </div>
                 {ref && (
-                  <span className="inline-flex items-center gap-1.5 bg-black/25 border border-white/10 rounded-full px-3.5 py-1.5 text-xs sm:text-sm">
-                    <CheckCircle2 size={14} className="text-green-400 shrink-0" />
-                    <span className="text-gray-300">
-                      Ref: <span className="font-mono font-semibold text-white">#{ref}</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-ed-rule bg-ed-parchment px-3 py-1.5 text-xs sm:text-sm">
+                    <CheckCircle2 size={14} className="shrink-0 text-emerald-700" />
+                    <span className="text-ed-ink-soft">
+                      Ref: <span className="font-editorial-mono font-semibold text-ed-ink">#{ref}</span>
                     </span>
                   </span>
                 )}
               </div>
 
               {/* Route timeline */}
-              <div className="relative pl-6 sm:pl-7 mt-6 space-y-5">
-                <span aria-hidden className="absolute left-[10px] sm:left-[14px] top-2 bottom-2 w-px bg-gradient-to-b from-green-400/70 via-white/15 to-red-400/70" />
+              <div className="relative mt-6 space-y-5 pl-6 sm:pl-7">
+                <span aria-hidden className="absolute bottom-2 left-[10px] top-2 w-px bg-ed-rule sm:left-[14px]" />
                 <div className="relative">
-                  <span aria-hidden className="absolute left-[-18px] sm:left-[-18px] top-1.5 w-[9px] h-[9px] rounded-full bg-green-400 ring-4 ring-green-400/20" />
-                  <p className="text-[10px] uppercase tracking-widest text-gray-500 font-semibold flex items-center gap-1.5">
-                    <MapPin size={12} className="text-green-400" /> Pickup
+                  <span aria-hidden className="absolute left-[-18px] top-1.5 h-[9px] w-[9px] rounded-full bg-emerald-600 ring-4 ring-emerald-600/15 sm:left-[-18px]" />
+                  <p className="flex items-center gap-1.5 font-editorial-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ed-ink-soft/60">
+                    <MapPin size={12} className="text-emerald-700" /> Pickup
                   </p>
-                  <p className="text-sm sm:text-base font-medium text-white break-words">{booking.pickupAddress}</p>
+                  <p className="break-words font-editorial-body text-sm font-medium text-ed-ink sm:text-base">{booking.pickupAddress}</p>
                 </div>
                 <div className="relative">
-                  <span aria-hidden className="absolute left-[-18px] sm:left-[-18px] top-1.5 w-[9px] h-[9px] rounded-full bg-red-400 ring-4 ring-red-400/20" />
-                  <p className="text-[10px] uppercase tracking-widest text-gray-500 font-semibold flex items-center gap-1.5">
-                    <Navigation size={12} className="text-red-400" /> Drop
+                  <span aria-hidden className="absolute left-[-18px] top-1.5 h-[9px] w-[9px] rounded-full bg-red-500 ring-4 ring-red-500/15 sm:left-[-18px]" />
+                  <p className="flex items-center gap-1.5 font-editorial-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ed-ink-soft/60">
+                    <Navigation size={12} className="text-red-500" /> Drop
                   </p>
-                  <p className="text-sm sm:text-base font-medium text-white break-words">{booking.dropAddress}</p>
+                  <p className="break-words font-editorial-body text-sm font-medium text-ed-ink sm:text-base">{booking.dropAddress}</p>
                 </div>
               </div>
 
               {/* Info chips */}
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+              <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
                 {infoChips.map(
                   (c) =>
                     c.value && (
-                      <div key={c.label} className={`flex items-center gap-2 rounded-xl border px-1 py-2.5 min-w-0 ${c.bg}`}>
-                        <span className={`w-6 h-6 rounded-lg ${c.bg} flex items-center justify-center shrink-0`}>
-                          <c.icon size={14} className={c.color} />
+                      <div key={c.label} className="flex min-w-0 items-center gap-2.5 rounded-[6px] border border-ed-rule bg-ed-parchment/50 px-2.5 py-2.5">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-ed-rule bg-white">
+                          <c.icon size={13} className="text-ed-navy" />
                         </span>
                         <div className="min-w-0">
-                          <p className="text-[9px] uppercase tracking-widest text-gray-500 font-semibold">{c.label}</p>
-                          <p className="text-[9px] text-white font-bold  truncate">{c.value}</p>
+                          <p className="font-editorial-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-ed-ink-soft/60">{c.label}</p>
+                          <p className="truncate font-editorial-body text-[11px] font-bold text-ed-ink">{c.value}</p>
                         </div>
                       </div>
                     )
@@ -340,21 +334,21 @@ const WaitingPage = () => {
 
               {(booking.guestName || booking.guestPhone || booking.guestEmail) && (
                 <div className="mt-6">
-                  <p className="text-[10px] uppercase tracking-widest text-gray-500 font-semibold mb-2.5">Customer Details</p>
+                  <p className="mb-2.5 font-editorial-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ed-ink-soft/60">Customer details</p>
                   <div className="flex flex-wrap gap-2.5">
                     {booking.guestName && (
-                      <span className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 text-[13px] text-gray-200">
-                        <User size={13} className="text-green-400 shrink-0" /> {booking.guestName}
+                      <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-ed-rule bg-white px-3 py-1.5 text-[13px] text-ed-ink-soft">
+                        <User size={13} className="shrink-0 text-ed-navy" /> {booking.guestName}
                       </span>
                     )}
                     {booking.guestPhone && (
-                      <a href={`tel:${booking.guestPhone}`} className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 text-[13px] text-gray-200 hover:border-green-500/50 hover:text-green-300 transition">
-                        <Phone size={13} className="text-green-400 shrink-0" /> {booking.guestPhone}
+                      <a href={`tel:${booking.guestPhone}`} className="inline-flex items-center gap-1.5 rounded-[4px] border border-ed-rule bg-white px-3 py-1.5 text-[13px] text-ed-ink-soft transition-colors hover:border-ed-wine hover:text-ed-wine">
+                        <Phone size={13} className="shrink-0 text-ed-navy" /> {booking.guestPhone}
                       </a>
                     )}
                     {booking.guestEmail && (
-                      <span className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 text-[13px] text-gray-200 min-w-0">
-                        <Mail size={13} className="text-blue-400 shrink-0" /> <span className="truncate">{booking.guestEmail}</span>
+                      <span className="inline-flex min-w-0 items-center gap-1.5 rounded-[4px] border border-ed-rule bg-white px-3 py-1.5 text-[13px] text-ed-ink-soft">
+                        <Mail size={13} className="shrink-0 text-ed-navy" /> <span className="truncate">{booking.guestEmail}</span>
                       </span>
                     )}
                   </div>
@@ -362,69 +356,61 @@ const WaitingPage = () => {
               )}
 
               {/* Fare */}
-              <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-white/10 pt-5">
-                <div className="flex items-center gap-2 text-gray-300 min-w-0">
-                  <Wallet size={16} className="text-emerald-400 shrink-0" />
-                  <span className="text-sm">
+              <div className="mt-6 flex flex-col justify-between gap-3 border-t border-ed-rule pt-5 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 items-center gap-2 text-ed-ink-soft">
+                  <Wallet size={16} className="shrink-0 text-ed-navy" />
+                  <span className="font-editorial-body text-sm">
                     Fare estimate · pay cash to the driver
-                    <span className="hidden sm:inline text-gray-500"> — tolls &amp; permits at actuals</span>
+                    <span className="hidden text-ed-ink-soft/60 sm:inline"> — tolls &amp; permits at actuals</span>
                   </span>
                 </div>
-                <span className="font-display text-2xl sm:text-3xl font-bold text-emerald-300">₹{Number(booking.estimatedFare ?? 0).toLocaleString("en-IN")}</span>
+                <span className="font-editorial text-2xl font-bold tabular-nums text-ed-wine sm:text-3xl">₹{Number(booking.estimatedFare ?? 0).toLocaleString("en-IN")}</span>
               </div>
 
               {note && (
-                <div className="mt-5 bg-black/25 border border-amber-500/25 rounded-2xl px-4 py-3 text-left">
-                  <p className="text-[10px] uppercase tracking-widest text-gray-500 font-semibold flex items-center gap-1.5">
-                    <Route size={12} className="text-amber-400" /> Note for the driver
+                <div className="mt-5 rounded-[6px] border border-ed-gold/40 bg-ed-gold/[0.06] px-4 py-3 text-left">
+                  <p className="flex items-center gap-1.5 font-editorial-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ed-ink-soft/60">
+                    <Route size={12} className="text-ed-gold" /> Note for the driver
                   </p>
-                  <p className="text-sm text-gray-200 mt-1 break-words">{note}</p>
+                  <p className="mt-1 break-words font-editorial-body text-sm text-ed-ink">{note}</p>
                 </div>
               )}
             </Reveal>
           )}
 
           {/* Actions */}
-          <Reveal delay={0.14} className="mt-5 md:mt-6 bg-white/5 backdrop-blur-lg rounded-[30px] border border-white/10 p-6 sm:p-8 text-center">
-            <div className="flex flex-col sm:flex-row justify-center gap-3">
+          <Reveal delay={0.14} className="mt-5 rounded-[8px] border border-ed-rule bg-white p-6 text-center sm:p-8 md:mt-6">
+            <div className="flex flex-col justify-center gap-3 sm:flex-row">
               {ref && (
-                <Link to="/booking/my-booking" state={{ ref, phone: storedPhone }}>
-                  <Motion.button
-                    whileHover={{ scale: 1.04 }}
-                    whileTap={{ scale: 0.96 }}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white/5 border border-emerald-500/40 text-emerald-300 font-semibold hover:border-emerald-400 hover:text-emerald-200 transition-all"
-                  >
-                    <Clock3 size={18} /> Track My Booking
-                  </Motion.button>
+                <Link
+                  to="/booking/my-booking"
+                  state={{ ref, phone: storedPhone }}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-[6px] border border-ed-ink-soft px-7 py-3.5 font-editorial-body text-sm font-bold text-ed-ink transition-colors duration-200 hover:bg-ed-parchment sm:w-auto"
+                >
+                  <Clock3 size={17} /> Track my booking
                 </Link>
               )}
-              <Link to="/booking">
-                <Motion.button
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.96 }}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold hover:shadow-[0_0_30px_rgba(34,197,94,0.55)] transition-all"
-                >
-                  Book Another Ride <ArrowRight size={18} />
-                </Motion.button>
+              <Link
+                to="/booking"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-[6px] bg-ed-ink px-7 py-3.5 font-editorial-body text-sm font-bold text-white transition-colors duration-200 hover:bg-ed-wine sm:w-auto"
+              >
+                Book another ride <ArrowRight size={17} />
               </Link>
-              <Link to="/">
-                <Motion.button
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.96 }}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white/5 border border-white/15 text-white font-semibold hover:border-green-500/50 hover:text-green-300 transition-all"
-                >
-                  <Home size={18} /> Home
-                </Motion.button>
+              <Link
+                to="/"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-[6px] border border-ed-rule px-7 py-3.5 font-editorial-body text-sm font-bold text-ed-ink-soft transition-colors duration-200 hover:border-ed-ink-soft hover:text-ed-ink sm:w-auto"
+              >
+                <Home size={17} /> Home
               </Link>
             </div>
 
-            <a href="tel:+91934830199" className="inline-flex items-center gap-1.5 mt-6 text-sm text-gray-400 hover:text-green-400 transition-colors">
+            <a href="tel:+91934830199" className="mt-6 inline-flex items-center gap-1.5 font-editorial-body text-sm text-ed-ink-soft/70 transition-colors hover:text-ed-wine">
               <Phone size={15} /> Need help? +91 93483 0199
             </a>
           </Reveal>
         </div>
       </section>
-      <Footer />
+      <Footer variant="editorial" />
     </main>
   );
 };

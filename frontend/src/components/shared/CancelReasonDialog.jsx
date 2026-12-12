@@ -38,18 +38,18 @@ const CancelReasonDialog = ({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md">
-      <p className="text-sm text-slate-200/70 mb-4">{message}</p>
+      <p className="mb-4 font-editorial-body text-sm leading-[1.7] text-ed-ink-soft">{message}</p>
 
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className="mb-4 flex flex-wrap gap-2">
         {reasons.map((r) => (
           <button
             key={r}
             type="button"
             onClick={() => setReason(r)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+            className={`rounded-full border px-3 py-1.5 font-editorial-body text-xs font-semibold transition-colors ${
               reason === r
-                ? 'bg-red-500/15 text-red-300 border-red-500/40'
-                : 'bg-white/5 text-slate-200/80 border-white/10 hover:bg-white/10'
+                ? 'border-red-300 bg-red-50 text-red-700'
+                : 'border-ed-rule bg-white text-ed-ink-soft hover:bg-ed-parchment'
             }`}
           >
             {r}
@@ -58,10 +58,10 @@ const CancelReasonDialog = ({
         <button
           type="button"
           onClick={() => setReason('__custom__')}
-          className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+          className={`rounded-full border px-3 py-1.5 font-editorial-body text-xs font-semibold transition-colors ${
             reason === '__custom__'
-              ? 'bg-red-500/15 text-red-300 border-red-500/40'
-              : 'bg-white/5 text-slate-200/80 border-white/10 hover:bg-white/10'
+              ? 'border-red-300 bg-red-50 text-red-700'
+              : 'border-ed-rule bg-white text-ed-ink-soft hover:bg-ed-parchment'
           }`}
         >
           Other
@@ -75,16 +75,16 @@ const CancelReasonDialog = ({
           rows={3}
           maxLength={500}
           placeholder="Type your reason..."
-          className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-red-500/30 focus:border-red-500/50 outline-none resize-none mb-4"
+          className="mb-4 w-full resize-none rounded-[6px] border border-ed-rule bg-white px-4 py-2.5 font-editorial-body text-sm text-ed-ink outline-none placeholder:text-ed-ink-soft/50 focus:border-red-400 focus:ring-2 focus:ring-red-500/15"
         />
       )}
 
-      <div className="flex gap-3 justify-end">
+      <div className="flex justify-end gap-3">
         <button
           type="button"
           onClick={onClose}
           disabled={isPending}
-          className="px-4 py-2 text-sm font-medium text-slate-200/80 bg-white/5 rounded-xl hover:bg-white/10 transition border border-white/10 disabled:opacity-50"
+          className="rounded-[6px] border border-ed-rule bg-white px-4 py-2 text-sm font-semibold text-ed-ink transition-colors hover:bg-ed-parchment disabled:opacity-50"
         >
           Keep Ride
         </button>
@@ -92,7 +92,7 @@ const CancelReasonDialog = ({
           type="button"
           onClick={handleConfirm}
           disabled={!finalReason || isPending}
-          className="px-4 py-2 text-sm font-medium text-red-300 bg-red-500/15 border border-red-500/30 rounded-xl hover:bg-red-500/25 transition disabled:opacity-50"
+          className="rounded-[6px] bg-red-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-800 disabled:opacity-50"
         >
           {isPending ? 'Cancelling...' : confirmText}
         </button>

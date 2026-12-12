@@ -2,35 +2,31 @@ import React from 'react';
 import { motion as Motion } from 'framer-motion';
 import { Camera, Loader2, Mail, Phone, Pencil } from 'lucide-react';
 
+/**
+ * Accent keys are kept for backward compatibility with the three dashboards,
+ * but the editorial system has exactly one accent: wine. The role badge and
+ * avatar tint differ only in weight, never in hue.
+ */
 const ACCENTS = {
   emerald: {
-    avatarRing: 'ring-emerald-500/30',
-    avatarBg: 'bg-emerald-500/20',
-    avatarText: 'text-emerald-400',
-    badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-    editBtn: 'from-emerald-500 to-green-600 hover:shadow-[0_0_25px_rgba(34,197,94,0.5)]',
-    uploadBtn: 'bg-emerald-600 hover:bg-emerald-700',
+    avatarBg: 'bg-ed-parchment',
+    avatarText: 'text-ed-wine',
+    badge: 'border-ed-rule bg-ed-parchment text-ed-ink',
   },
   green: {
-    avatarRing: 'ring-green-500/30',
-    avatarBg: 'bg-green-500/20',
-    avatarText: 'text-green-400',
-    badge: 'bg-green-500/10 text-green-400 border-green-500/20',
-    editBtn: 'from-green-500 to-emerald-600 hover:shadow-[0_0_25px_rgba(34,197,94,0.5)]',
-    uploadBtn: 'bg-green-500 hover:bg-green-600',
+    avatarBg: 'bg-ed-parchment',
+    avatarText: 'text-ed-wine',
+    badge: 'border-ed-rule bg-ed-parchment text-ed-ink',
   },
   violet: {
-    avatarRing: 'ring-violet-500/30',
-    avatarBg: 'bg-violet-500/20',
-    avatarText: 'text-violet-400',
-    badge: 'bg-violet-500/10 text-violet-400 border-violet-500/20',
-    editBtn: 'from-violet-500 to-purple-600 hover:shadow-[0_0_25px_rgba(139,92,246,0.5)]',
-    uploadBtn: 'bg-violet-500 hover:bg-violet-600',
+    avatarBg: 'bg-ed-parchment',
+    avatarText: 'text-ed-wine',
+    badge: 'border-ed-rule bg-ed-parchment text-ed-ink',
   },
 };
 
 /**
- * Premium glassmorphism profile card shared by Customer / Driver / Admin.
+ * Editorial profile card shared by Customer / Driver / Admin.
  * All displayed values come from backend data passed in as props —
  * nothing here is mocked. Optional sections hide when data is absent.
  */
@@ -52,31 +48,25 @@ const ProfileCard = ({
 
   return (
     <Motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative overflow-hidden bg-gradient-to-b from-white/[0.07] to-white/[0.02] backdrop-blur-xl rounded-[30px] border border-white/10 p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
+      className="relative bg-ed-canvas border border-ed-rule border-l-[3px] border-l-ed-wine px-6 py-6 sm:px-8 sm:py-7"
     >
-      <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
-      <div className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 bg-emerald-500/15 blur-[100px] rounded-full" />
-      <div className="pointer-events-none absolute -bottom-28 -left-20 w-72 h-72 bg-blue-500/10 blur-[110px] rounded-full" />
-
-      <div className="relative flex flex-col sm:flex-row sm:items-center gap-5">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-6">
         <div className="relative shrink-0 mx-auto sm:mx-0">
-          <div className="rounded-full bg-gradient-to-br from-emerald-400/60 via-white/10 to-emerald-600/40 p-[2.5px] shadow-[0_0_30px_rgba(16,185,129,0.25)]">
-            <div className={`w-24 h-24 rounded-full ${a.avatarBg} flex items-center justify-center overflow-hidden`}>
-              {avatarSrc ? (
-                <img src={avatarSrc} alt={name || 'Profile'} className="w-full h-full object-cover" />
-              ) : (
-                <span className={`text-4xl font-bold ${a.avatarText}`}>
-                  {name?.charAt(0)?.toUpperCase() || '?'}
-                </span>
-              )}
-            </div>
+          <div className={`w-24 h-24 overflow-hidden ${a.avatarBg} flex items-center justify-center`}>
+            {avatarSrc ? (
+              <img src={avatarSrc} alt={name || 'Profile'} className="w-full h-full object-cover" />
+            ) : (
+              <span className={`font-display text-4xl ${a.avatarText}`}>
+                {name?.charAt(0)?.toUpperCase() || '?'}
+              </span>
+            )}
           </div>
           {onAvatarChange && (
             <label
-              className={`absolute bottom-0 right-0 p-2 text-white rounded-full transition ${
-                uploading ? 'opacity-60 cursor-wait' : `cursor-pointer ${a.uploadBtn}`
+              className={`absolute -bottom-1 -right-1 p-2 bg-ed-wine text-ed-canvas transition ${
+                uploading ? 'opacity-60 cursor-wait' : 'cursor-pointer hover:bg-ed-ink'
               }`}
               title="Change profile photo"
             >
@@ -96,29 +86,33 @@ const ProfileCard = ({
         </div>
 
         <div className="flex-1 min-w-0 text-center sm:text-left">
-          <h2 className="text-xl sm:text-2xl font-bold text-white truncate">{name || '—'}</h2>
-          {email && (
-            <p className="flex items-center justify-center sm:justify-start gap-1.5 text-sm text-gray-400 mt-1 truncate">
-              <Mail size={13} className="shrink-0 text-gray-500" />
-              <span className="truncate">{email}</span>
-            </p>
-          )}
-          {phone && (
-            <p className="flex items-center justify-center sm:justify-start gap-1.5 text-sm text-gray-400 mt-1">
-              <Phone size={13} className="shrink-0 text-gray-500" />
-              {phone}
-            </p>
-          )}
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 mt-2.5">
+          <h2 className="font-display text-2xl sm:text-[28px] leading-tight text-ed-ink truncate">{name || '—'}</h2>
+          <div className="mt-2 space-y-1">
+            {email && (
+              <p className="flex items-center justify-center sm:justify-start gap-2 text-sm text-ed-ink-soft truncate">
+                <Mail size={13} className="shrink-0 text-ed-rule" />
+                <span className="truncate">{email}</span>
+              </p>
+            )}
+            {phone && (
+              <p className="flex items-center justify-center sm:justify-start gap-2 text-sm text-ed-ink-soft">
+                <Phone size={13} className="shrink-0 text-ed-rule" />
+                <span className="tabular-nums">{phone}</span>
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3">
             {roleLabel && (
-              <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${a.badge}`}>
+              <span className={`inline-flex px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] border ${a.badge}`}>
                 {roleLabel}
               </span>
             )}
             {badges.map((b) => (
               <span
                 key={b.label}
-                className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium border ${b.className || 'bg-white/5 text-gray-300 border-white/10'}`}
+                className={`inline-flex px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] border ${
+                  b.className || 'border-ed-rule bg-ed-parchment text-ed-ink'
+                }`}
               >
                 {b.label}
               </span>
@@ -129,20 +123,24 @@ const ProfileCard = ({
         {onEdit && (
           <button
             onClick={onEdit}
-            className={`shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] bg-gradient-to-r ${a.editBtn} text-white rounded-2xl text-sm font-semibold transition-all active:scale-[0.98]`}
+            className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] bg-ed-wine text-ed-canvas text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors hover:bg-ed-ink active:scale-[0.99]"
           >
-            <Pencil size={15} /> {editLabel}
+            <Pencil size={14} /> {editLabel}
           </button>
         )}
       </div>
 
       {stats.length > 0 && (
-        <div className="relative grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-6">
-          {stats.map((s) => (
-            <div key={s.label} className="group relative overflow-hidden bg-black/30 border border-white/10 rounded-2xl px-3 py-3.5 text-center min-w-0 hover:border-emerald-500/30 transition-colors">
-              <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-              <p className="text-base sm:text-lg font-bold text-white truncate">{s.value}</p>
-              <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-gray-500 mt-1 truncate">{s.label}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-ed-rule mt-6">
+          {stats.map((s, i) => (
+            <div
+              key={s.label}
+              className={`px-3 py-4 text-center min-w-0 ${
+                i > 0 ? 'sm:border-l border-ed-rule' : ''
+              }`}
+            >
+              <p className="font-display text-lg sm:text-xl text-ed-ink truncate tabular-nums">{s.value}</p>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-ed-ink-soft/70 mt-1 truncate">{s.label}</p>
             </div>
           ))}
         </div>

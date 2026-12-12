@@ -159,7 +159,7 @@ const Booking = () => {
                 name="datetime"
                 value={data.datetime}
                 onChange={handleChange}
-                className="w-full bg-white/5 border border-white/10 px-3 py-2.5 rounded-xl mt-1 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition [color-scheme:dark]"
+                className="w-full bg-white/5 border border-white/10 px-3 py-2.5 rounded-xl mt-1 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition [color-scheme:light]"
               />
             </Motion.div>
 

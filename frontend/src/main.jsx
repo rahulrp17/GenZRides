@@ -8,7 +8,6 @@ import { AppProvider } from "./Context/Context";
 import { AuthProvider } from "./Context/AuthContext";
 import { SocketProvider } from "./Context/SocketContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "react-hot-toast";
 
 // Never auto-retry 4xx (400/401/403/404/429): each retry burns rate-limit
 // budget and turns one user action into multiple API hits.
@@ -70,29 +69,6 @@ createRoot(document.getElementById("root")).render(
         <AuthProvider>
           <SocketProvider>
             <App />
-            <Toaster
-              position="top-center"
-              reverseOrder={false}
-              gutter={8}
-              toastOptions={{
-                duration: 3500,
-                style: {
-                  background: "rgba(10, 10, 12, 0.92)",
-                  color: "#f4f4f5",
-                  border: "1px solid rgba(255, 255, 255, 0.12)",
-                  borderRadius: "16px",
-                  backdropFilter: "blur(12px)",
-                  fontSize: "14px",
-                  maxWidth: "min(92vw, 420px)",
-                },
-                success: {
-                  iconTheme: { primary: "#22c55e", secondary: "#fff" },
-                },
-                error: {
-                  iconTheme: { primary: "#ef4444", secondary: "#fff" },
-                },
-              }}
-            />
           </SocketProvider>
         </AuthProvider>
       </AppProvider>

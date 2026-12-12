@@ -14,7 +14,7 @@ import {
   Phone,
 } from "lucide-react";
 import PageHero from "../../Component/Landing/PageHero";
-import { Reveal, GlowBlobs } from "../../Component/Landing/Reveal";
+import { Reveal, SectionHeading, GlowBlobs } from "../../Component/Landing/Reveal";
 import { hero8 } from "../../assets/images";
 
 const SECTIONS = [
@@ -112,14 +112,14 @@ const Info = () => {
   }, [location.hash]);
 
   return (
-    <main className="bg-black text-white overflow-x-clip">
+    <main className="overflow-x-clip bg-white font-editorial-body text-ed-ink">
       <SEO
         title="Information — Terms, Privacy, Cancellation & FAQs"
         description="GenZRides policies: terms of use, privacy, cancellation and disclaimers, plus answers to frequently asked cab booking questions."
         keywords="cab booking terms, taxi cancellation policy, cab service FAQs"
         path="/info"
         jsonLd={faqJsonLd}
-        breadcrumbs={breadcrumbJsonLd([{name:"Home",path:"/"},{name:"Information",path:"/info"}])}
+        breadcrumbs={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Information", path: "/info" }])}
       />
       <PageHero
         eyebrow="Information"
@@ -129,55 +129,59 @@ const Info = () => {
       />
 
       {/* Policy sections */}
-      <section className="relative py-14 sm:py-20">
+      <section className="relative overflow-hidden bg-white py-[clamp(3.5rem,7vw,6rem)]">
         <GlowBlobs />
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 space-y-5 md:space-y-6">
-          {SECTIONS.map((s, i) => (
-            <Reveal key={s.id} delay={i * 0.05}>
-              <div
-                id={s.id}
-                className="scroll-mt-28 bg-white/5 backdrop-blur-lg rounded-[24px] sm:rounded-[30px] border border-white/10 p-6 sm:p-8 hover:border-green-500/30 transition-colors"
-              >
-                <div className="flex items-center gap-3.5 mb-4">
-                  <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-green-500/25 to-emerald-600/25 border border-green-500/30 flex items-center justify-center shrink-0">
-                    <s.icon size={21} className="text-green-400" />
-                  </span>
-                  <h2 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
-                    {s.title}
-                  </h2>
-                </div>
-                <ul className="space-y-2.5">
-                  {s.body.map((line, j) => (
-                    <li key={j} className="flex items-start gap-2.5 text-sm sm:text-[15px] text-gray-300 leading-relaxed">
-                      <span className="w-1.5 h-1.5 rounded-full bg-green-400 mt-2 shrink-0" />
-                      {line}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to={`/info/${s.id}`}
-                  className="inline-flex items-center gap-1.5 mt-4 text-sm font-semibold text-green-400 hover:text-green-300 transition-colors"
+        <div className="relative mx-auto w-full max-w-[1280px] px-6">
+          <SectionHeading
+            eyebrow="Policies"
+            title="The rules we ride by"
+            sub="Four short documents that cover fare, privacy, cancellation and the limits of any promise we make."
+          />
+
+          <div className="grid gap-4 md:grid-cols-2">
+            {SECTIONS.map((s, i) => (
+              <Reveal key={s.id} delay={i * 0.06} className="h-full">
+                <div
+                  id={s.id}
+                  className="flex h-full scroll-mt-28 flex-col rounded-[8px] border border-ed-rule bg-white p-6 transition-colors duration-200 hover:border-ed-ink-soft/50 sm:p-7"
                 >
-                  Read full policy
-                  <ArrowRight size={15} />
-                </Link>
-              </div>
-            </Reveal>
-          ))}
+                  <div className="mb-4 flex items-center gap-3.5">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border border-ed-rule bg-ed-parchment">
+                      <s.icon size={20} className="text-ed-navy" />
+                    </span>
+                    <h2 className="font-editorial text-xl font-bold tracking-[-0.01em] text-ed-ink sm:text-2xl">
+                      {s.title}
+                    </h2>
+                  </div>
+                  <ul className="flex-1 space-y-2.5">
+                    {s.body.map((line, j) => (
+                      <li
+                        key={j}
+                        className="flex items-start gap-2.5 text-[13.5px] leading-[1.7] text-ed-ink-soft/85"
+                      >
+                        <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-ed-navy" />
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    to={`/info/${s.id}`}
+                    className="mt-5 inline-flex w-fit items-center gap-1.5 font-editorial-body text-sm font-bold text-ed-wine transition-colors duration-200 hover:text-ed-ink"
+                  >
+                    Read full policy
+                    <ArrowRight size={15} />
+                  </Link>
+                </div>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faqs" className="relative py-14 sm:py-20 bg-gradient-to-b from-black via-slate-950 to-black scroll-mt-20">
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6">
-          <Reveal className="text-center mb-8 sm:mb-10">
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-semibold uppercase tracking-[0.2em] mb-4">
-              <HelpCircle size={13} /> FAQs
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
-              Questions, answered
-            </h2>
-          </Reveal>
+      <section id="faqs" className="relative scroll-mt-20 overflow-hidden bg-ed-parchment py-[clamp(3.5rem,7vw,6rem)]">
+        <div className="relative mx-auto w-full max-w-4xl px-6">
+          <SectionHeading eyebrow="FAQs" title="Questions, answered" align="center" />
 
           <div className="space-y-3">
             {FAQS.map((f, i) => {
@@ -185,19 +189,21 @@ const Info = () => {
               return (
                 <Reveal key={f.q} delay={i * 0.04}>
                   <div
-                    className={`bg-white/5 backdrop-blur-lg border rounded-2xl overflow-hidden transition-colors ${
-                      open ? "border-green-500/40" : "border-white/10"
+                    className={`overflow-hidden rounded-[8px] border bg-white transition-colors duration-200 ${
+                      open ? "border-ed-wine/40" : "border-ed-rule"
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => setOpenFaq(open ? null : i)}
-                      className="w-full flex items-center justify-between gap-3 px-5 sm:px-6 py-4 text-left"
+                      className="flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left sm:px-6"
                     >
-                      <span className="font-semibold text-white text-sm sm:text-base">{f.q}</span>
+                      <span className="font-editorial-body text-sm font-bold text-ed-ink sm:text-[15px]">
+                        {f.q}
+                      </span>
                       <ChevronDown
                         size={18}
-                        className={`text-green-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+                        className={`shrink-0 text-ed-navy transition-transform duration-200 ${open ? "rotate-180" : ""}`}
                       />
                     </button>
                     <AnimatePresence initial={false}>
@@ -206,9 +212,11 @@ const Info = () => {
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.25 }}
+                          transition={{ duration: 0.22, ease: "easeOut" }}
                         >
-                          <p className="px-5 sm:px-6 pb-5 text-sm text-gray-400 leading-relaxed">{f.a}</p>
+                          <p className="px-5 pb-5 text-[14px] leading-[1.7] text-ed-ink-soft/80 sm:px-6">
+                            {f.a}
+                          </p>
                         </Motion.div>
                       )}
                     </AnimatePresence>
@@ -218,19 +226,19 @@ const Info = () => {
             })}
           </div>
 
-          <Reveal className="text-center mt-10">
-            <div className="flex flex-col sm:flex-row justify-center gap-3">
+          <Reveal className="mt-10">
+            <div className="flex flex-col justify-center gap-2.5 sm:flex-row">
               <Link
                 to="/booking"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-semibold hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all"
+                className="inline-flex items-center justify-center gap-2 rounded-[6px] bg-ed-ink px-7 py-3.5 text-sm font-bold text-white transition-colors duration-200 hover:bg-ed-wine"
               >
-                Book Your Ride <ArrowRight size={16} />
+                Book your ride <ArrowRight size={16} />
               </Link>
               <a
                 href="tel:+91934830199"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white/5 border border-white/15 text-white text-sm font-semibold hover:border-green-500/50 hover:text-green-300 transition-all"
+                className="inline-flex items-center justify-center gap-2 rounded-[6px] border border-ed-ink-soft px-7 py-3.5 text-sm font-bold text-ed-ink transition-colors duration-200 hover:bg-white"
               >
-                <Phone size={16} /> +91 934283 0199
+                <Phone size={16} /> +91 93483 0199
               </a>
             </div>
           </Reveal>

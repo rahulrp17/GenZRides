@@ -1,9 +1,15 @@
 import { motion as Motion } from "framer-motion";
 import { Car } from "lucide-react";
 
+/**
+ * Full-screen boot loader.
+ *
+ * Editorial paper treatment to match the rest of the app: ink wordmark on
+ * canvas, wine accent, hairline track.
+ */
 export default function Loader() {
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-slate-950 via-black to-slate-900 flex flex-col items-center justify-center z-[9999] overflow-hidden">
+    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden bg-ed-canvas font-editorial-body">
 
       {/* Moving Cab */}
       <Motion.div
@@ -17,7 +23,7 @@ export default function Loader() {
         }}
         className="mb-8"
       >
-        <Car size={70} className="text-green-500" />
+        <Car size={70} className="text-ed-wine" strokeWidth={1.5} />
       </Motion.div>
 
       {/* Logo Text */}
@@ -30,7 +36,7 @@ export default function Loader() {
         transition={{
           duration: 0.8,
         }}
-        className="text-5xl md:text-7xl font-bold bg-gradient-to-r from-green-400 via-white to-green-400 bg-clip-text text-transparent"
+        className="font-editorial text-5xl font-bold tracking-tight text-ed-ink md:text-7xl"
       >
         GenZRides
       </Motion.h1>
@@ -44,15 +50,15 @@ export default function Loader() {
         transition={{
           delay: 0.5,
         }}
-        className="text-gray-400 mt-4 text-lg italic"
+        className="mt-4 font-editorial text-lg italic text-ed-ink-soft"
       >
         Reliable • Affordable • Everywhere
       </Motion.p>
 
       {/* Loading Bar */}
-      <div className="w-64 h-2 bg-gray-800 rounded-full overflow-hidden mt-8">
+      <div className="mt-8 h-[3px] w-64 overflow-hidden rounded-full bg-ed-rule">
         <Motion.div
-          className="h-full bg-green-500"
+          className="h-full bg-ed-wine"
           initial={{ width: 0 }}
           animate={{ width: "100%" }}
           transition={{
@@ -71,9 +77,9 @@ export default function Loader() {
           duration: 1.5,
           repeat: Infinity,
         }}
-        className="text-green-400 mt-4"
+        className="mt-4 font-editorial-mono text-[11px] uppercase tracking-[0.26em] text-ed-wine"
       >
-        Finding your ride...
+        Finding your ride…
       </Motion.p>
     </div>
   );

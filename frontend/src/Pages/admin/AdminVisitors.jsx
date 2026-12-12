@@ -383,58 +383,58 @@ const AdminVisitors = () => {
               <VisitorBadge value={selected.status} />
               <TripTypeBadge type={selected.tripType} />
               {holdLeft(selected) && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-amber-300">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700">
                   <Clock size={11} /> {holdLeft(selected)}
                 </span>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-ed-rule border border-ed-rule rounded-[6px] overflow-hidden">
               {[
                 ["Pickup At", formatDateTime(selected.pickupDateTime)],
                 ["Cab Type", selected.vehicleType?.name || "—"],
                 ["Created", formatDateTime(selected.createdAt)],
                 ["Expires", formatDateTime(selected.expiresAt)],
               ].map(([label, value]) => (
-                <div key={label} className="bg-white/5 rounded-2xl p-3">
-                  <p className="text-[11px] text-gray-500">{label}</p>
-                  <p className="font-medium text-white text-sm">{value}</p>
+                <div key={label} className="bg-ed-canvas p-3 min-w-0">
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-ed-ink-soft/60 font-semibold">{label}</p>
+                  <p className="text-[13px] font-medium text-ed-ink break-words">{value}</p>
                 </div>
               ))}
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2 rounded-[6px] border border-ed-rule bg-ed-parchment p-3.5">
               <div className="flex items-start gap-2">
-                <MapPin size={14} className="text-green-400 mt-0.5 shrink-0" />
-                <p className="text-sm text-gray-300 break-words">{selected.pickup?.address}</p>
+                <MapPin size={14} className="text-ed-live mt-0.5 shrink-0" />
+                <p className="text-[13px] text-ed-ink break-words">{selected.pickup?.address}</p>
               </div>
               <div className="flex items-start gap-2">
-                <MapPin size={14} className="text-red-400 mt-0.5 shrink-0" />
-                <p className="text-sm text-gray-300 break-words">{selected.drop?.address}</p>
+                <MapPin size={14} className="text-red-600 mt-0.5 shrink-0" />
+                <p className="text-[13px] text-ed-ink break-words">{selected.drop?.address}</p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2.5">
-              <span className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 text-[13px] text-gray-200">
-                <User size={13} className="text-green-400 shrink-0" /> {selected.guestName}
+            <div className="flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-1.5 bg-ed-canvas border border-ed-rule rounded-full px-3 py-1.5 text-[12px] text-ed-ink max-w-full min-w-0">
+                <User size={13} className="text-ed-wine shrink-0" /> <span className="truncate">{selected.guestName}</span>
               </span>
               <a
                 href={`tel:${selected.guestPhone}`}
-                className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 text-[13px] text-gray-200 hover:border-green-500/50 hover:text-green-300 transition"
+                className="inline-flex items-center gap-1.5 bg-ed-canvas border border-ed-rule rounded-full px-3 py-1.5 text-[12px] text-ed-ink hover:border-ed-wine/40 hover:text-ed-wine transition-colors"
               >
-                <Phone size={13} className="text-green-400 shrink-0" /> {selected.guestPhone}
+                <Phone size={13} className="text-ed-wine shrink-0" /> {selected.guestPhone}
               </a>
-              <span className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 text-[13px] text-gray-200 min-w-0">
-                <Mail size={13} className="text-blue-400 shrink-0" />{" "}
+              <span className="inline-flex items-center gap-1.5 bg-ed-canvas border border-ed-rule rounded-full px-3 py-1.5 text-[12px] text-ed-ink min-w-0 max-w-full">
+                <Mail size={13} className="text-ed-wine shrink-0" />{" "}
                 <span className="truncate">{selected.guestEmail}</span>
               </span>
             </div>
             {selected.customerNotes && (
-              <p className="text-xs text-gray-400 bg-white/5 border border-white/10 rounded-2xl p-3">
+              <p className="text-[12px] text-ed-ink-soft/80 bg-ed-parchment border border-ed-rule rounded-[6px] p-3 break-words">
                 Note: {selected.customerNotes}
               </p>
             )}
             {selected.bookingId && (
               <button
                 onClick={() => navigate(`/admin/bookings/${selected.bookingId}`)}
-                className="w-full py-2.5 min-h-[44px] bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-semibold rounded-2xl flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(34,197,94,0.5)] transition-all"
+                className="w-full py-2.5 min-h-[44px] bg-ed-wine text-ed-canvas text-sm font-semibold rounded-[6px] flex items-center justify-center gap-2 hover:bg-ed-wine/90 transition-colors"
               >
                 <MapPin size={16} /> Open Booking
               </button>
@@ -442,7 +442,7 @@ const AdminVisitors = () => {
             <button
               onClick={() => setDeleteTarget(selected)}
               disabled={deleteMutation.isPending}
-              className="w-full py-2.5 min-h-[44px] bg-red-500/15 border border-red-500/25 text-red-300 text-sm font-semibold rounded-2xl flex items-center justify-center gap-2 hover:bg-red-500/25 transition-all disabled:opacity-50"
+              className="w-full py-2.5 min-h-[44px] bg-red-50 border border-red-200 text-red-700 text-sm font-semibold rounded-[6px] flex items-center justify-center gap-2 hover:bg-red-100 transition-colors disabled:opacity-50"
             >
               <Trash2 size={16} /> Delete Hold
             </button>

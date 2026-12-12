@@ -32,7 +32,7 @@ const Home = () => {
     });
   }, [queryClient]);
   return (
-    <main className="bg-black text-white overflow-x-clip">
+    <main className="overflow-x-hidden bg-white font-editorial-body text-ed-ink">
       <SEO
         title="Book Cabs Online in Tamil Nadu"
         description="Book airport taxis, city rides and outstation cabs across Tamil Nadu, Puducherry & Bangalore with verified drivers, transparent fares and 24/7 support."

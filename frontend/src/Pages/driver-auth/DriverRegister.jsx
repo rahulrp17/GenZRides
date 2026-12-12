@@ -330,11 +330,11 @@ const DriverRegister = () => {
   };
 
   const inputClass = (field) =>
-    `w-full px-4 py-3 bg-white/5 border rounded-xl text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 outline-none transition-all [color-scheme:dark] ${
-      errors[field] ? 'border-red-500' : 'border-white/10'
+    `w-full px-4 py-3 bg-white border rounded-[6px] font-editorial-body text-ed-ink placeholder-ed-ink-soft/50 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine outline-none transition-all ${
+      errors[field] ? 'border-red-400' : 'border-ed-rule'
     }`;
 
-  const labelClass = 'text-sm font-medium text-slate-300 mb-1.5 block';
+  const labelClass = 'font-editorial-body text-sm font-semibold text-ed-ink mb-1.5 block';
 
   const renderStepIndicator = () => (
     <div className="flex items-center justify-center gap-3 mb-8">
@@ -343,16 +343,16 @@ const DriverRegister = () => {
           <div
             className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all ${
               step === s
-                ? 'bg-gradient-to-br from-green-500 to-emerald-600 text-white shadow-[0_0_18px_rgba(34,197,94,0.5)]'
+                ? 'bg-ed-wine text-ed-canvas'
                 : step > s
-                ? 'bg-green-500/20 text-green-400 border border-green-500/40'
-                : 'bg-white/5 text-gray-500 border border-white/10'
+                ? 'bg-ed-wine/10 text-ed-wine border border-ed-wine/30'
+                : 'bg-ed-parchment/60 text-ed-ink-soft border border-ed-rule'
             }`}
           >
             {step > s ? '✓' : s}
           </div>
           {s < 4 && (
-            <div className={`w-8 sm:w-12 h-0.5 ${step > s ? 'bg-green-500' : 'bg-white/10'}`} />
+            <div className={`w-8 sm:w-12 h-0.5 ${step > s ? 'bg-ed-wine' : 'bg-ed-rule'}`} />
           )}
         </React.Fragment>
       ))}
@@ -429,7 +429,7 @@ const DriverRegister = () => {
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-ed-ink-soft/70 hover:text-ed-wine transition-colors"
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
@@ -485,9 +485,9 @@ const DriverRegister = () => {
           className={inputClass('vehicleType')}
           {...register('vehicleType', { required: 'Select a vehicle type' })}
         >
-          <option value="" className="bg-gray-900 text-white">Select vehicle type</option>
+          <option value="" className="bg-white text-ed-ink">Select vehicle type</option>
           {vehicles.map((v) => (
-            <option key={v._id} value={v._id} className="bg-gray-900 text-white">
+            <option key={v._id} value={v._id} className="bg-white text-ed-ink">
               {v.name || v.type} — ₹{v.oneWayPerKm ?? '—'}/km
             </option>
           ))}
@@ -585,24 +585,24 @@ const DriverRegister = () => {
 
   const renderDocumentUploadStep = () => (
     <div className="space-y-6">
-      <p className="text-sm text-slate-400">Upload clear photos of your documents and vehicle.</p>
+      <p className="font-editorial-body text-sm text-ed-ink-soft">Upload clear photos of your documents and vehicle.</p>
 
       {/* Sticky, independently scrollable document list on desktop so the
           step header and Back/Next buttons stay visible while uploading. */}
-      <div className="space-y-6 lg:sticky lg:top-6 lg:max-h-[62vh] lg:overflow-y-auto lg:overscroll-contain lg:rounded-2xl lg:border lg:border-white/5 lg:bg-black/20 lg:p-4 [scrollbar-width:thin] [scrollbar-color:rgba(52,211,153,0.4)_transparent]">
+      <div className="space-y-6 lg:sticky lg:top-6 lg:max-h-[62vh] lg:overflow-y-auto lg:overscroll-contain lg:rounded-[8px] lg:border lg:border-ed-rule lg:bg-ed-parchment/40 lg:p-4 [scrollbar-width:thin] ">
       <div>
         <p className={labelClass}>Aadhaar Front Photo</p>
-        <label className="block border-2 border-dashed border-white/10 rounded-xl p-6 text-center hover:border-green-500/60 transition cursor-pointer">
+        <label className="block border-2 border-dashed border-ed-rule rounded-[6px] p-6 text-center hover:border-ed-wine transition cursor-pointer">
           {files.aadhaarPhoto ? (
             <div className="space-y-2">
-              <img src={URL.createObjectURL(files.aadhaarPhoto)} alt="Aadhaar front" className="w-full h-32 object-cover rounded-lg mx-auto" />
-              <p className="text-xs text-emerald-400">✓ {files.aadhaarPhoto.name}</p>
+              <img src={URL.createObjectURL(files.aadhaarPhoto)} alt="Aadhaar front" className="w-full h-32 object-cover rounded-[6px] mx-auto" />
+              <p className="font-editorial-body text-xs font-semibold text-emerald-700">✓ {files.aadhaarPhoto.name}</p>
             </div>
           ) : (
             <>
-              <Upload size={28} className="mx-auto text-slate-500 mb-2" />
-              <p className="text-sm text-slate-400">Click to upload Aadhaar front</p>
-              <p className="text-xs text-slate-500 mt-1">JPG, PNG, WEBP (max 5MB)</p>
+              <Upload size={28} className="mx-auto text-ed-ink-soft/60 mb-2" />
+              <p className="font-editorial-body text-sm text-ed-ink-soft">Click to upload Aadhaar front</p>
+              <p className="font-editorial-body text-xs text-ed-ink-soft/70 mt-1">JPG, PNG, WEBP (max 5MB)</p>
             </>
           )}
           <input type="file" accept="image/*" className="hidden"
@@ -613,17 +613,17 @@ const DriverRegister = () => {
 
       <div>
         <p className={labelClass}>Aadhaar Back Photo</p>
-        <label className="block border-2 border-dashed border-white/10 rounded-xl p-6 text-center hover:border-green-500/60 transition cursor-pointer">
+        <label className="block border-2 border-dashed border-ed-rule rounded-[6px] p-6 text-center hover:border-ed-wine transition cursor-pointer">
           {files.aadhaarBackPhoto ? (
             <div className="space-y-2">
-              <img src={URL.createObjectURL(files.aadhaarBackPhoto)} alt="Aadhaar back" className="w-full h-32 object-cover rounded-lg mx-auto" />
-              <p className="text-xs text-emerald-400">✓ {files.aadhaarBackPhoto.name}</p>
+              <img src={URL.createObjectURL(files.aadhaarBackPhoto)} alt="Aadhaar back" className="w-full h-32 object-cover rounded-[6px] mx-auto" />
+              <p className="font-editorial-body text-xs font-semibold text-emerald-700">✓ {files.aadhaarBackPhoto.name}</p>
             </div>
           ) : (
             <>
-              <Upload size={28} className="mx-auto text-slate-500 mb-2" />
-              <p className="text-sm text-slate-400">Click to upload Aadhaar back</p>
-              <p className="text-xs text-slate-500 mt-1">JPG, PNG, WEBP (max 5MB)</p>
+              <Upload size={28} className="mx-auto text-ed-ink-soft/60 mb-2" />
+              <p className="font-editorial-body text-sm text-ed-ink-soft">Click to upload Aadhaar back</p>
+              <p className="font-editorial-body text-xs text-ed-ink-soft/70 mt-1">JPG, PNG, WEBP (max 5MB)</p>
             </>
           )}
           <input type="file" accept="image/*" className="hidden"
@@ -634,17 +634,17 @@ const DriverRegister = () => {
 
       <div>
         <p className={labelClass}>Driving License Photo</p>
-        <label className="block border-2 border-dashed border-white/10 rounded-xl p-6 text-center hover:border-green-500/60 transition cursor-pointer">
+        <label className="block border-2 border-dashed border-ed-rule rounded-[6px] p-6 text-center hover:border-ed-wine transition cursor-pointer">
           {files.drivingLicensePhoto ? (
             <div className="space-y-2">
-              <img src={URL.createObjectURL(files.drivingLicensePhoto)} alt="License" className="w-full h-32 object-cover rounded-lg mx-auto" />
-              <p className="text-xs text-emerald-400">✓ {files.drivingLicensePhoto.name}</p>
+              <img src={URL.createObjectURL(files.drivingLicensePhoto)} alt="License" className="w-full h-32 object-cover rounded-[6px] mx-auto" />
+              <p className="font-editorial-body text-xs font-semibold text-emerald-700">✓ {files.drivingLicensePhoto.name}</p>
             </div>
           ) : (
             <>
-              <Upload size={28} className="mx-auto text-slate-500 mb-2" />
-              <p className="text-sm text-slate-400">Click to upload driving license</p>
-              <p className="text-xs text-slate-500 mt-1">JPG, PNG, WEBP (max 5MB)</p>
+              <Upload size={28} className="mx-auto text-ed-ink-soft/60 mb-2" />
+              <p className="font-editorial-body text-sm text-ed-ink-soft">Click to upload driving license</p>
+              <p className="font-editorial-body text-xs text-ed-ink-soft/70 mt-1">JPG, PNG, WEBP (max 5MB)</p>
             </>
           )}
           <input type="file" accept="image/*" className="hidden"
@@ -655,17 +655,17 @@ const DriverRegister = () => {
 
       <div>
         <p className={labelClass}>RC Book Photo</p>
-        <label className="block border-2 border-dashed border-white/10 rounded-xl p-6 text-center hover:border-green-500/60 transition cursor-pointer">
+        <label className="block border-2 border-dashed border-ed-rule rounded-[6px] p-6 text-center hover:border-ed-wine transition cursor-pointer">
           {files.rcBookPhoto ? (
             <div className="space-y-2">
-              <img src={URL.createObjectURL(files.rcBookPhoto)} alt="RC book" className="w-full h-32 object-cover rounded-lg mx-auto" />
-              <p className="text-xs text-emerald-400">✓ {files.rcBookPhoto.name}</p>
+              <img src={URL.createObjectURL(files.rcBookPhoto)} alt="RC book" className="w-full h-32 object-cover rounded-[6px] mx-auto" />
+              <p className="font-editorial-body text-xs font-semibold text-emerald-700">✓ {files.rcBookPhoto.name}</p>
             </div>
           ) : (
             <>
-              <Upload size={28} className="mx-auto text-slate-500 mb-2" />
-              <p className="text-sm text-slate-400">Click to upload RC book</p>
-              <p className="text-xs text-slate-500 mt-1">JPG, PNG, WEBP (max 5MB)</p>
+              <Upload size={28} className="mx-auto text-ed-ink-soft/60 mb-2" />
+              <p className="font-editorial-body text-sm text-ed-ink-soft">Click to upload RC book</p>
+              <p className="font-editorial-body text-xs text-ed-ink-soft/70 mt-1">JPG, PNG, WEBP (max 5MB)</p>
             </>
           )}
           <input type="file" accept="image/*" className="hidden"
@@ -676,17 +676,17 @@ const DriverRegister = () => {
 
       <div>
         <p className={labelClass}>Pollution Certificate Photo</p>
-        <label className="block border-2 border-dashed border-white/10 rounded-xl p-6 text-center hover:border-green-500/60 transition cursor-pointer">
+        <label className="block border-2 border-dashed border-ed-rule rounded-[6px] p-6 text-center hover:border-ed-wine transition cursor-pointer">
           {files.pollutionCertificatePhoto ? (
             <div className="space-y-2">
-              <img src={URL.createObjectURL(files.pollutionCertificatePhoto)} alt="Pollution certificate" className="w-full h-32 object-cover rounded-lg mx-auto" />
-              <p className="text-xs text-emerald-400">✓ {files.pollutionCertificatePhoto.name}</p>
+              <img src={URL.createObjectURL(files.pollutionCertificatePhoto)} alt="Pollution certificate" className="w-full h-32 object-cover rounded-[6px] mx-auto" />
+              <p className="font-editorial-body text-xs font-semibold text-emerald-700">✓ {files.pollutionCertificatePhoto.name}</p>
             </div>
           ) : (
             <>
-              <Upload size={28} className="mx-auto text-slate-500 mb-2" />
-              <p className="text-sm text-slate-400">Click to upload pollution certificate</p>
-              <p className="text-xs text-slate-500 mt-1">JPG, PNG, WEBP (max 5MB)</p>
+              <Upload size={28} className="mx-auto text-ed-ink-soft/60 mb-2" />
+              <p className="font-editorial-body text-sm text-ed-ink-soft">Click to upload pollution certificate</p>
+              <p className="font-editorial-body text-xs text-ed-ink-soft/70 mt-1">JPG, PNG, WEBP (max 5MB)</p>
             </>
           )}
           <input type="file" accept="image/*" className="hidden"
@@ -697,23 +697,23 @@ const DriverRegister = () => {
 
       <div>
         <p className={labelClass}>Vehicle Photos</p>
-        <label className="block border-2 border-dashed border-white/10 rounded-xl p-6 text-center hover:border-green-500/60 transition cursor-pointer">
+        <label className="block border-2 border-dashed border-ed-rule rounded-[6px] p-6 text-center hover:border-ed-wine transition cursor-pointer">
           {files.vehiclePhotos.length > 0 ? (
             <div className="space-y-2">
               <div className="flex flex-wrap gap-2 justify-center">
                 {files.vehiclePhotos.map((f, i) => (
                   <div key={i} className="relative">
-                    <img src={URL.createObjectURL(f)} alt={`Vehicle ${i + 1}`} className="w-20 h-20 object-cover rounded-lg" />
+                    <img src={URL.createObjectURL(f)} alt={`Vehicle ${i + 1}`} className="w-20 h-20 object-cover rounded-[6px]" />
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-emerald-400">✓ {files.vehiclePhotos.length} photo(s) selected</p>
+              <p className="font-editorial-body text-xs font-semibold text-emerald-700">✓ {files.vehiclePhotos.length} photo(s) selected</p>
             </div>
           ) : (
             <>
-              <ImageIcon size={28} className="mx-auto text-slate-500 mb-2" />
-              <p className="text-sm text-slate-400">Click to upload vehicle photos</p>
-              <p className="text-xs text-slate-500 mt-1">JPG, PNG, WEBP (max 5MB each)</p>
+              <ImageIcon size={28} className="mx-auto text-ed-ink-soft/60 mb-2" />
+              <p className="font-editorial-body text-sm text-ed-ink-soft">Click to upload vehicle photos</p>
+              <p className="font-editorial-body text-xs text-ed-ink-soft/70 mt-1">JPG, PNG, WEBP (max 5MB each)</p>
             </>
           )}
           <input type="file" accept="image/*" multiple className="hidden"
@@ -723,18 +723,18 @@ const DriverRegister = () => {
       </div>
 
       <div>
-        <p className={labelClass}>Profile Photo <span className="text-slate-500 hidden">(optional)</span></p>
-        <label className="block border-2 border-dashed border-white/10 rounded-xl p-6 text-center hover:border-green-500/60 transition cursor-pointer">
+        <p className={labelClass}>Profile Photo <span className="text-ed-ink-soft/60 hidden">(optional)</span></p>
+        <label className="block border-2 border-dashed border-ed-rule rounded-[6px] p-6 text-center hover:border-ed-wine transition cursor-pointer">
           {files.profilePhotoFile ? (
             <div className="space-y-2">
-              <img src={URL.createObjectURL(files.profilePhotoFile)} alt="Profile photo" className="w-full h-32 object-cover rounded-lg mx-auto" />
-              <p className="text-xs text-emerald-400">✓ {files.profilePhotoFile.name}</p>
+              <img src={URL.createObjectURL(files.profilePhotoFile)} alt="Profile photo" className="w-full h-32 object-cover rounded-[6px] mx-auto" />
+              <p className="font-editorial-body text-xs font-semibold text-emerald-700">✓ {files.profilePhotoFile.name}</p>
             </div>
           ) : (
             <>
-              <Upload size={28} className="mx-auto text-slate-500 mb-2" />
-              <p className="text-sm text-slate-400">Click to upload profile photo</p>
-              <p className="text-xs text-slate-500 mt-1">JPG, PNG, WEBP (max 5MB)</p>
+              <Upload size={28} className="mx-auto text-ed-ink-soft/60 mb-2" />
+              <p className="font-editorial-body text-sm text-ed-ink-soft">Click to upload profile photo</p>
+              <p className="font-editorial-body text-xs text-ed-ink-soft/70 mt-1">JPG, PNG, WEBP (max 5MB)</p>
             </>
           )}
           <input type="file" accept="image/*" className="hidden"
@@ -743,18 +743,18 @@ const DriverRegister = () => {
       </div>
 
       <div>
-        <p className={labelClass}>Insurance <span className="text-slate-500 hidden">(optional)</span></p>
-        <label className="block border-2 border-dashed border-white/10 rounded-xl p-6 text-center hover:border-green-500/60 transition cursor-pointer">
+        <p className={labelClass}>Insurance <span className="text-ed-ink-soft/60 hidden">(optional)</span></p>
+        <label className="block border-2 border-dashed border-ed-rule rounded-[6px] p-6 text-center hover:border-ed-wine transition cursor-pointer">
           {files.insuranceFile ? (
             <div className="space-y-2">
-              <img src={URL.createObjectURL(files.insuranceFile)} alt="Insurance" className="w-full h-32 object-cover rounded-lg mx-auto" />
-              <p className="text-xs text-emerald-400">✓ {files.insuranceFile.name}</p>
+              <img src={URL.createObjectURL(files.insuranceFile)} alt="Insurance" className="w-full h-32 object-cover rounded-[6px] mx-auto" />
+              <p className="font-editorial-body text-xs font-semibold text-emerald-700">✓ {files.insuranceFile.name}</p>
             </div>
           ) : (
             <>
-              <Upload size={28} className="mx-auto text-slate-500 mb-2" />
-              <p className="text-sm text-slate-400">Click to upload insurance</p>
-              <p className="text-xs text-slate-500 mt-1">JPG, PNG, WEBP (max 5MB)</p>
+              <Upload size={28} className="mx-auto text-ed-ink-soft/60 mb-2" />
+              <p className="font-editorial-body text-sm text-ed-ink-soft">Click to upload insurance</p>
+              <p className="font-editorial-body text-xs text-ed-ink-soft/70 mt-1">JPG, PNG, WEBP (max 5MB)</p>
             </>
           )}
           <input type="file" accept="image/*" className="hidden"
@@ -792,12 +792,12 @@ const DriverRegister = () => {
 
     return (
       <div className="space-y-4">
-        <h3 className="text-white font-semibold text-lg mb-4">Review everything before submitting</h3>
-        <div className="bg-white/5 border border-white/10 rounded-xl overflow-hidden">
+        <h3 className="font-editorial text-ed-ink font-bold text-lg mb-4">Review everything before submitting</h3>
+        <div className="bg-white border border-ed-rule rounded-[6px] overflow-hidden">
           {rows.map(([label, value], i) => (
-            <div key={label} className={`flex justify-between px-4 py-3 ${i < rows.length - 1 ? 'border-b border-white/5' : ''}`}>
-              <span className="text-slate-400 text-sm">{label}</span>
-              <span className="text-white text-sm font-medium">{value || '—'}</span>
+            <div key={label} className={`flex justify-between gap-4 px-4 py-3 ${i < rows.length - 1 ? 'border-b border-ed-rule' : ''}`}>
+              <span className="font-editorial-body text-ed-ink-soft text-sm">{label}</span>
+              <span className="font-editorial-body text-ed-ink text-sm font-semibold text-right break-all">{value || '—'}</span>
             </div>
           ))}
         </div>
@@ -814,21 +814,21 @@ const DriverRegister = () => {
         transition={{ duration: 0.5 }}
         className="w-full"
       >
-        <Link to="/driver/continue" className="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-green-400 mb-6 transition-colors">
+        <Link to="/driver/continue" className="inline-flex items-center gap-1 font-editorial-body text-sm font-semibold text-ed-ink-soft hover:text-ed-wine mb-6 transition-colors">
           <ChevronLeft size={16} /> Back
         </Link>
 
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-[30px] p-6 sm:p-8 shadow-2xl">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-[0_0_20px_rgba(34,197,94,0.4)]">
-              <Car size={22} className="text-white" />
+        <div className="border border-ed-rule bg-ed-canvas rounded-[10px] p-6 sm:p-8 shadow-[0_20px_60px_rgba(26,26,26,0.08)]">
+          <div className="flex items-start gap-3 mb-2">
+            <div className="w-11 h-11 shrink-0 rounded-[8px] bg-ed-wine flex items-center justify-center">
+              <Car size={22} className="text-ed-canvas" />
             </div>
-            <div>
-              <h1 className="font-display text-2xl font-bold text-white tracking-tight">Driver Registration</h1>
-              <p className="text-green-400 text-xs font-semibold uppercase tracking-[0.18em]">Step {step} of 4</p>
+            <div className="min-w-0">
+              <h1 className="font-editorial text-2xl font-bold text-ed-ink tracking-tight">Driver Registration</h1>
+              <p className="font-editorial-mono text-ed-wine text-[10px] uppercase tracking-[0.22em] mt-0.5">Step {step} of 4</p>
             </div>
           </div>
-          <p className="text-gray-400 text-sm mt-1 mb-6">
+          <p className="font-editorial-body text-ed-ink-soft text-sm mt-1 mb-6">
             {step === 1 && 'Create your account to get started'}
             {step === 2 && 'Enter your vehicle and document details'}
             {step === 3 && 'Upload your photos'}
@@ -845,17 +845,17 @@ const DriverRegister = () => {
 
             <div className="flex items-center gap-3 mt-8">
               {step > 1 && (
-                <button type="button" onClick={handleBack} className="flex-1 border border-white/10 text-gray-300 py-3 rounded-2xl font-semibold hover:bg-white/5 transition-all">
+                <button type="button" onClick={handleBack} className="flex-1 border border-ed-rule bg-white text-ed-ink py-3 rounded-[6px] font-editorial-body font-semibold hover:bg-ed-parchment transition-colors">
                   Previous
                 </button>
               )}
 
               {step < 4 ? (
-                <button type="button" onClick={handleNext} className={`flex-1 bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all ${step === 1 ? 'w-full' : ''}`}>
+                <button type="button" onClick={handleNext} className={`flex-1 bg-ed-wine text-ed-canvas py-3 rounded-[6px] font-editorial-body font-semibold hover:bg-ed-ink transition-colors ${step === 1 ? 'w-full' : ''}`}>
                   Next
                 </button>
               ) : (
-                <button type="submit" disabled={isSubmitting} className="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                <button type="submit" disabled={isSubmitting} className="flex-1 bg-ed-wine text-ed-canvas py-3 rounded-[6px] font-editorial-body font-semibold hover:bg-ed-ink transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                   {isSubmitting && <Loader2 size={18} className="animate-spin" />}
                   {isSubmitting ? 'Submitting...' : 'Submit Registration'}
                 </button>
@@ -864,7 +864,7 @@ const DriverRegister = () => {
           </form>
         </div>
 
-        <p className="text-center text-xs text-gray-500 mt-6">After registration, your account will be reviewed by our team.</p>
+        <p className="text-center font-editorial-body text-xs text-ed-ink-soft/70 mt-6">After registration, your account will be reviewed by our team.</p>
       </Motion.div>
     </AuthSplit>
   );

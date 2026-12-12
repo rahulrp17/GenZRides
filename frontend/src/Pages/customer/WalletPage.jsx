@@ -1,11 +1,23 @@
 import React, { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Wallet, TrendingUp, TrendingDown, ArrowUpRight } from 'lucide-react';
+import { Wallet, ArrowUpRight } from 'lucide-react';
 import { bookingAPI } from '../../services/endpoints';
 import { TableSkeleton } from '../../components/shared/Skeleton';
 import ErrorState from '../../components/shared/ErrorState';
 import EmptyState from '../../components/shared/EmptyState';
 import { motion as Motion } from 'framer-motion';
+
+const inr = (v) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
+
+const Figure = ({ label, value, hint }) => (
+  <div className="px-4 py-3.5 min-w-0">
+    <p className="text-[11px] text-ed-ink-soft/60 truncate">{label}</p>
+    <p className="font-editorial text-2xl font-semibold leading-tight tabular-nums mt-1 text-ed-ink">
+      {value}
+    </p>
+    {hint && <p className="text-[10px] text-ed-ink-soft/50 mt-0.5 truncate">{hint}</p>}
+  </div>
+);
 
 const WalletPage = () => {
   const queryClient = useQueryClient();
@@ -29,55 +41,68 @@ const WalletPage = () => {
   if (isError) return <ErrorState message={error?.message || 'Failed to load wallet'} onRetry={() => queryClient.invalidateQueries({ queryKey: ['walletBookings'] })} />;
 
   return (
-    <Motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-      <h1 className="font-display text-2xl font-bold text-white tracking-tight">Wallet</h1>
+    <Motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-5 min-w-0">
+      {/* Masthead */}
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-ed-rule pb-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium text-ed-wine">Spending</p>
+          <h1 className="mt-0.5 font-editorial text-2xl font-semibold leading-tight text-ed-ink sm:text-[28px]">
+            Wallet
+          </h1>
+        </div>
+        <p className="text-[11px] text-ed-ink-soft/60">Paid rides and tips</p>
+      </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-gradient-to-br from-indigo-500 to-violet-600 rounded-2xl p-6 text-white">
-          <Wallet size={24} className="mb-3 opacity-80" />
-          <p className="text-sm opacity-80">Total Spent</p>
-          <p className="text-2xl font-bold mt-1">₹{totalSpent.toLocaleString('en-IN')}</p>
-        </div>
-        <div className="bg-white/5 backdrop-blur-lg rounded-2xl p-6 shadow-sm border border-white/10">
-          <TrendingUp size={24} className="text-emerald-500 mb-3" />
-          <p className="text-sm text-gray-400">Tips Given</p>
-          <p className="text-2xl font-bold text-white mt-1">₹{totalTips.toLocaleString('en-IN')}</p>
-        </div>
-        <div className="bg-white/5 backdrop-blur-lg rounded-2xl p-6 shadow-sm border border-white/10">
-          <TrendingDown size={24} className="text-blue-500 mb-3" />
-          <p className="text-sm text-gray-400">Total Rides</p>
-          <p className="text-2xl font-bold text-white mt-1">{completedBookings.length}</p>
+      {/* Total spent as the editorial hero; the two supporting figures sit in
+          a strip beside it instead of competing as three equal violet cards. */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr] items-stretch">
+        <section className="relative overflow-hidden rounded-[10px] border border-ed-rule bg-ed-parchment px-5 py-5 min-w-0">
+          <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-ed-wine" />
+          <p className="text-[11px] font-medium text-ed-ink-soft/70">Total spent</p>
+          <p className="mt-2 font-editorial text-4xl font-semibold leading-none tabular-nums text-ed-ink">
+            {inr(totalSpent)}
+          </p>
+          <p className="mt-3 text-[12px] text-ed-ink-soft/70">
+            {completedBookings.length} paid ride{completedBookings.length === 1 ? '' : 's'}
+          </p>
+        </section>
+
+        <div className="grid grid-cols-2 divide-x divide-ed-rule overflow-hidden rounded-[10px] border border-ed-rule bg-ed-canvas">
+          <Figure label="Tips given" value={inr(totalTips)} hint="Across all rides" />
+          <Figure label="Total rides" value={completedBookings.length} hint="Paid trips" />
         </div>
       </div>
 
       {/* Transactions */}
-      <div className="bg-white/5 backdrop-blur-lg rounded-2xl shadow-sm border border-white/10">
-        <div className="p-6 border-b border-white/10">
-          <h2 className="text-lg font-semibold text-white">Recent Transactions</h2>
+      <section className="overflow-hidden rounded-[10px] border border-ed-rule bg-ed-canvas">
+        <div className="flex items-center justify-between gap-3 border-b border-ed-rule px-4 py-3">
+          <h2 className="font-editorial text-[15px] font-semibold leading-none text-ed-ink">
+            Recent transactions
+          </h2>
+          <Wallet size={15} className="shrink-0 text-ed-ink-soft/40" />
         </div>
         {isLoading ? (
           <div className="p-6"><TableSkeleton rows={3} cols={4} /></div>
         ) : completedBookings.length === 0 ? (
           <EmptyState icon={Wallet} title="No transactions yet" description="Your payment history will show here." />
         ) : (
-          <div className="divide-y divide-white/10">
+          <div className="divide-y divide-ed-rule/70">
             {completedBookings.slice(0, 10).map((b) => (
-              <div key={b._id} className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 hover:bg-white/5 transition min-w-0">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center shrink-0">
-                    <ArrowUpRight size={18} className="text-red-500" />
+              <div key={b._id} className="flex items-center justify-between gap-3 px-4 py-3 min-w-0 transition-colors hover:bg-[#faf9f5]">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] border border-ed-rule bg-ed-canvas">
+                    <ArrowUpRight size={16} className="text-red-700" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-white">Ride Payment</p>
-                    <p className="text-xs text-gray-400 truncate max-w-[40vw] sm:max-w-[200px]">
+                    <p className="text-[13px] font-medium text-ed-ink">Ride payment</p>
+                    <p className="max-w-[40vw] truncate text-[11px] text-ed-ink-soft/60 sm:max-w-[260px]">
                       {b.pickup?.address} → {b.drop?.address}
                     </p>
                   </div>
                 </div>
-                <div className="text-right shrink-0">
-                  <p className="text-sm font-semibold text-red-400">-₹{Number(b.finalFare ?? 0).toLocaleString('en-IN')}</p>
-                  <p className="text-xs text-gray-400">
+                <div className="shrink-0 text-right">
+                  <p className="text-[13px] font-semibold tabular-nums text-red-700">−{inr(b.finalFare)}</p>
+                  <p className="text-[11px] text-ed-ink-soft/60">
                     {new Date(b.completedAt || b.updatedAt).toLocaleDateString('en-IN')}
                   </p>
                 </div>
@@ -85,7 +110,7 @@ const WalletPage = () => {
             ))}
           </div>
         )}
-      </div>
+      </section>
     </Motion.div>
   );
 };

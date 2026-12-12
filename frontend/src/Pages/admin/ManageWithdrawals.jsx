@@ -139,19 +139,19 @@ const ManageWithdrawals = () => {
       <Modal isOpen={showRejectModal} onClose={() => setShowRejectModal(false)} title="Reject Withdrawal">
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-1">Remarks</label>
+            <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Remarks</label>
             <textarea
               value={rejectRemarks}
               onChange={(e) => setRejectRemarks(e.target.value)}
               rows={3}
               placeholder="Enter reason for rejection..."
-              className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none resize-none"
+              className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink text-sm placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-red-500/15 focus:border-red-400 rounded-[6px] outline-none resize-none"
             />
           </div>
           <button
             onClick={() => rejectMutation.mutate({ id: rejectId, remarks: rejectRemarks })}
             disabled={!rejectRemarks.trim()}
-            className="w-full py-2.5 bg-red-500/20 text-red-400 border border-red-500/30 rounded-2xl font-medium hover:bg-red-500/30 transition disabled:opacity-50"
+            className="w-full py-2.5 min-h-[44px] bg-red-700 text-white rounded-[6px] font-semibold text-sm hover:bg-red-800 transition-colors disabled:opacity-50"
           >
             Reject Withdrawal
           </button>

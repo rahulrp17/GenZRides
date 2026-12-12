@@ -39,28 +39,28 @@ const ForgotPassword = () => {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl rounded-[30px] w-full p-6 sm:p-8"
+        className="w-full border border-ed-rule bg-ed-canvas rounded-[10px] shadow-[0_20px_60px_rgba(26,26,26,0.08)] p-6 sm:p-8"
       >
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-[0_0_20px_rgba(34,197,94,0.4)]">
-            <ShieldCheck size={22} className="text-white" />
+        <div className="flex items-start gap-3 mb-2">
+          <div className="w-11 h-11 shrink-0 rounded-[8px] bg-ed-wine flex items-center justify-center">
+            <ShieldCheck size={22} className="text-ed-canvas" />
           </div>
-          <div>
-            <h2 className="font-display text-2xl font-bold text-white tracking-tight">Forgot Password</h2>
-            <p className="text-green-400 text-xs font-semibold uppercase tracking-[0.18em]">Reset in 30 seconds</p>
+          <div className="min-w-0">
+            <h2 className="font-editorial text-2xl font-bold text-ed-ink tracking-tight">Forgot Password</h2>
+            <p className="font-editorial-mono text-ed-wine text-[10px] uppercase tracking-[0.22em] mt-0.5">Reset in 30 seconds</p>
           </div>
         </div>
-        <p className="text-gray-400 mb-6 text-sm">Enter your registered email and we&apos;ll send a 6-digit OTP valid for 10 minutes.</p>
+        <p className="font-editorial-body text-ed-ink-soft mb-6 text-sm">Enter your registered email and we&apos;ll send a 6-digit OTP valid for 10 minutes.</p>
 
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-1.5">Email Address</label>
+            <label htmlFor="email" className="block font-editorial-body text-sm font-semibold text-ed-ink mb-1.5">Email Address</label>
             <div className="relative">
-              <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+              <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-ed-ink-soft/60" />
               <input
                 id="email"
                 type="email"
-                className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition"
+                className="w-full pl-10 pr-4 py-3 bg-white border border-ed-rule rounded-[6px] font-editorial-body text-ed-ink placeholder-ed-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine transition"
                 placeholder="you@example.com"
                 required
                 value={email}
@@ -72,13 +72,13 @@ const ForgotPassword = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex justify-center items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] text-white font-semibold py-3 rounded-2xl transition-all disabled:opacity-50"
+            className="w-full flex justify-center items-center gap-2 bg-ed-wine text-ed-canvas font-editorial-body font-semibold py-3 rounded-[6px] transition-colors hover:bg-ed-ink disabled:opacity-50"
           >
             {loading ? <><Loader2 className="animate-spin h-4 w-4" /> Sending OTP...</> : <>Send OTP <ArrowRight size={18} /></>}
           </button>
 
-          <div className="text-center text-sm text-gray-400">
-            Remember your password? <Link to="/login" className="text-green-400 hover:text-green-300 hover:underline font-semibold">Login</Link>
+          <div className="text-center font-editorial-body text-sm text-ed-ink-soft">
+            Remember your password? <Link to="/login" className="text-ed-wine hover:underline font-semibold">Login</Link>
           </div>
         </form>
       </Motion.div>

@@ -60,77 +60,76 @@ const AIRPORTS = [
 ];
 
 const AirportTransfers = () => (
-  <section className="relative bg-gradient-to-b from-black via-slate-950 to-black py-20 md:py-28 overflow-hidden">
+  <section className="relative overflow-hidden bg-white py-[clamp(4rem,8vw,8rem)]">
     <GlowBlobs />
-    <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 w-[720px] h-[320px] bg-sky-500/[0.08] blur-[130px] rounded-full" />
-    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+    <div className="relative mx-auto w-full max-w-[1280px] px-6">
       <SectionHeading
         eyebrow="Airport Transfers"
         title="Never miss a flight again"
-        sub="Auto-sliding picks — flight-tracked airport taxis across Tamil Nadu & Bangalore, synced to landing delays."
+        sub="Flight-tracked airport taxis across Tamil Nadu & Bangalore, synced to landing delays and staffed by chauffeurs who know the terminals."
       />
 
-      {/* Premium auto-slide carousel: 1 card on mobile, up to 3 on desktop */}
       <Reveal>
         <Swiper
           modules={[Autoplay, Pagination]}
           autoplay={{ delay: 3200, disableOnInteraction: false, pauseOnMouseEnter: true }}
           pagination={{ clickable: true }}
           loop
-          spaceBetween={20}
+          spaceBetween={16}
           slidesPerView={1}
           breakpoints={{
             640: { slidesPerView: 2 },
             1024: { slidesPerView: 3 },
           }}
-          className="routes-swiper !pb-12 !pt-10"
+          className="ed-swiper routes-swiper !pb-10 !pt-2"
         >
           {AIRPORTS.map((a) => (
             <SwiperSlide key={a.code} className="h-auto">
               <Motion.div
                 {...cardHover}
-                className="group relative flex flex-col h-full rounded-[30px] overflow-hidden bg-white/[0.04] backdrop-blur-xl border border-white/10 hover:border-green-400/40 hover:shadow-[0_12px_60px_-16px_rgba(56,189,248,0.35)] transition-all duration-300"
+                className="group relative flex h-full flex-col overflow-hidden rounded-[8px] border border-ed-rule bg-white transition-colors duration-200 hover:border-ed-ink-soft/50"
               >
-                <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-green-400/50 to-transparent" />
-                <div className="relative h-44 sm:h-48 overflow-hidden">
+                <div className="relative h-44 overflow-hidden">
                   <img
                     src={a.img}
                     alt={`${a.city} Airport taxi`}
                     loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a0f0d] via-transparent to-transparent" />
-                  <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold tracking-widest">
+                  <div className="absolute inset-0 bg-gradient-to-t from-ed-ink/55 via-transparent to-transparent" />
+                  <span className="absolute left-3 top-3 rounded-full border border-white/30 bg-ed-ink/55 px-2.5 py-1 font-editorial-mono text-[10px] font-medium uppercase tracking-[0.18em] text-white backdrop-blur-sm">
                     {a.code}
                   </span>
-                  <span className="absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-green-500/40 text-green-300 text-[11px] font-semibold uppercase tracking-widest">
+                  <span className="absolute right-3 top-3 rounded-full border border-ed-gold/50 bg-ed-ink/55 px-2.5 py-1 font-editorial-mono text-[9px] font-medium uppercase tracking-[0.14em] text-ed-gold backdrop-blur-sm">
                     {a.tag}
                   </span>
                 </div>
                 <div className="relative flex flex-1 flex-col p-5">
-                  <p className= "flex items-center gap-1.5 text-green-400 text-[11px] font-semibold uppercase tracking-[0.18em]">
-                    <Plane size={13} /> {a.city} Airport
+                  <p className="flex items-center gap-1.5 font-editorial-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ed-wine">
+                    <Plane size={12} /> {a.city} Airport
                   </p>
-                  <h3 className="font-display text-[26px] font-bold text-white leading-tight mt-1">
+                  <h3 className="mt-1.5 font-editorial text-[24px] font-bold leading-tight text-ed-ink">
                     {a.city} Taxi
                   </h3>
-                  <span className="inline-flex items-center gap-1.5 self-start text-[11px] text-gray-300 bg-white/[0.06] border border-white/10 rounded-full px-2.5 py-1 mt-2">
-                    <Radar size={11} className="text-green-400" /> {a.note}
+                  <span className="mt-2 inline-flex items-center gap-1.5 self-start rounded-[4px] border border-ed-rule bg-ed-parchment px-2 py-1 font-editorial-mono text-[10px] text-ed-ink-soft">
+                    <Radar size={10} className="text-ed-navy" /> {a.note}
                   </span>
-                  <p className="text-gray-400 text-[13px] leading-relaxed mt-2 flex-1">{a.desc}</p>
-                  <div className="flex gap-2.5 mt-4 pt-4 border-t border-white/10">
+                  <p className="mt-3 flex-1 font-editorial-body text-[13px] leading-[1.7] text-ed-ink-soft/80">
+                    {a.desc}
+                  </p>
+                  <div className="mt-4 flex gap-2 border-t border-ed-rule pt-4">
                     <Link
                       to={`/airport/${a.city.toLowerCase()}`}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-2xl bg-white/[0.07] border border-white/15 text-sm font-semibold text-white hover:border-green-400/50 hover:text-green-300 hover:shadow-[0_0_20px_rgba(56,189,248,0.25)] active:scale-[0.98] transition-all"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[6px] border border-ed-ink-soft px-3 py-2.5 font-editorial-body text-[12px] font-bold text-ed-ink transition-colors duration-200 hover:bg-ed-parchment"
                     >
                       View Details
-                      <ArrowRight size={15} />
+                      <ArrowRight size={13} />
                     </Link>
                     <Link
                       to="/booking"
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-2xl bg-gradient-to-r from-green-500 to-green-500 text-white text-sm font-semibold hover:shadow-[0_0_25px_rgba(14,165,233,0.4)] active:scale-[0.98] transition-all"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[6px] bg-ed-ink px-3 py-2.5 font-editorial-body text-[12px] font-bold text-white transition-colors duration-200 hover:bg-ed-wine"
                     >
-                      <Plane size={15} /> Book cab
+                      <Plane size={13} /> Book cab
                     </Link>
                   </div>
                 </div>

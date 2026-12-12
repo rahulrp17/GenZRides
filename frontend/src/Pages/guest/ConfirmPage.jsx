@@ -338,10 +338,16 @@ const ConfirmPage = () => {
     }
   };
 
+  const fieldCls =
+    "w-full rounded-[6px] border border-ed-ink-soft bg-white px-4 py-3 font-editorial-body text-ed-ink placeholder:text-ed-ink-soft/40 transition focus:outline-none focus:ring-2 focus:ring-ed-navy focus:ring-offset-2 focus:ring-offset-white";
+  const labelCls =
+    "mb-1.5 flex items-center gap-1.5 font-editorial-body text-sm font-bold text-ed-ink";
+  const rowCls = "flex justify-between gap-3 border-b border-dashed border-ed-rule py-1.5";
+
   return (
-    <main className="bg-black text-white overflow-x-clip">
+    <main className="overflow-x-clip bg-white font-editorial-body text-ed-ink">
       <SEO noindex title="Confirm Your Booking" description="Review your trip details and confirm your cab booking with GenZRides." path="/booking/confirm" />
-      <Navbar />
+      <Navbar variant="editorial" />
       <PageHero
         eyebrow="Step 3 of 3 — Confirmation"
         title="Confirm your ride"
@@ -349,213 +355,213 @@ const ConfirmPage = () => {
         img={hero8}
       />
 
-      <section className="relative py-14 md:py-20">
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-10">
-          <Link to="/booking/vehicles" className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-green-400 mb-8 transition-colors">
+      <section className="relative bg-white py-[clamp(3.5rem,7vw,6rem)]">
+        <div className="relative mx-auto w-full max-w-6xl px-6 lg:px-10">
+          <Link to="/booking/vehicles" className="mb-8 inline-flex items-center gap-1.5 font-editorial-body text-sm font-bold text-ed-ink-soft transition-colors duration-200 hover:text-ed-wine">
             <ArrowLeft size={16} /> Back to car types
           </Link>
 
-          <div className="grid lg:grid-cols-2 gap-5 md:gap-6 items-start">
+          <div className="grid items-start gap-5 md:gap-6 lg:grid-cols-2">
             {/* LEFT — trip summary */}
-            <Reveal className="bg-white/5 backdrop-blur-lg rounded-[30px] border border-white/10 p-6 sm:p-8">
-              <h2 className="font-display text-xl font-bold text-white mb-5">Trip Summary</h2>
+            <Reveal className="rounded-[8px] border border-ed-rule bg-white p-6 sm:p-8">
+              <h2 className="mb-5 font-editorial text-xl font-bold text-ed-ink">Trip summary</h2>
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
-                  <span className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                    <MapPin size={16} className="text-emerald-400" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-emerald-300 bg-emerald-50">
+                    <MapPin size={16} className="text-emerald-700" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs text-gray-500 uppercase tracking-widest">Pickup</p>
-                    <p className="text-sm font-medium text-white break-words">{draft.pickup.address}</p>
+                    <p className="font-editorial-mono text-[10px] uppercase tracking-[0.14em] text-ed-ink-soft/60">Pickup</p>
+                    <p className="break-words font-editorial-body text-sm font-medium text-ed-ink">{draft.pickup.address}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="w-9 h-9 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center shrink-0">
-                    <Navigation size={16} className="text-red-400" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-red-300 bg-red-50">
+                    <Navigation size={16} className="text-red-600" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs text-gray-500 uppercase tracking-widest">Drop</p>
-                    <p className="text-sm font-medium text-white break-words">{draft.drop.address}</p>
+                    <p className="font-editorial-mono text-[10px] uppercase tracking-[0.14em] text-ed-ink-soft/60">Drop</p>
+                    <p className="break-words font-editorial-body text-sm font-medium text-ed-ink">{draft.drop.address}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center shrink-0">
-                    <CalendarDays size={16} className="text-blue-400" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-ed-navy/25 bg-ed-parchment">
+                    <CalendarDays size={16} className="text-ed-navy" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs text-gray-500 uppercase tracking-widest">Date &amp; Time</p>
-                    <p className="text-sm font-medium text-white">{fmtWhen(draft.pickupDateTime)} · {draft.tripType}{draft.tripType === "Round Trip" ? ` · ${days} day${days > 1 ? "s" : ""}` : ""}</p>
+                    <p className="font-editorial-mono text-[10px] uppercase tracking-[0.14em] text-ed-ink-soft/60">Date &amp; Time</p>
+                    <p className="font-editorial-body text-sm font-medium text-ed-ink">{fmtWhen(draft.pickupDateTime)} · {draft.tripType}{draft.tripType === "Round Trip" ? ` · ${days} day${days > 1 ? "s" : ""}` : ""}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="w-9 h-9 rounded-xl bg-green-500/15 border border-green-500/30 flex items-center justify-center shrink-0">
-                    <CarFront size={16} className="text-green-400" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-ed-rule bg-ed-parchment">
+                    <CarFront size={16} className="text-ed-navy" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs text-gray-500 uppercase tracking-widest">Vehicle</p>
-                    <p className="text-sm font-medium text-white">{vehicle?.name || "Selected car"}</p>
+                    <p className="font-editorial-mono text-[10px] uppercase tracking-[0.14em] text-ed-ink-soft/60">Vehicle</p>
+                    <p className="font-editorial-body text-sm font-medium text-ed-ink">{vehicle?.name || "Selected car"}</p>
                   </div>
                 </div>
                 {note.trim() && (
                   <div className="flex items-start gap-3">
-                    <span className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
-                      <StickyNote size={16} className="text-amber-400" />
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-ed-gold/50 bg-ed-gold/10">
+                      <StickyNote size={16} className="text-ed-gold" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-xs text-gray-500 uppercase tracking-widest">Booking Note</p>
-                      <p className="text-sm font-medium text-white break-words">{note.trim()}</p>
+                      <p className="font-editorial-mono text-[10px] uppercase tracking-[0.14em] text-ed-ink-soft/60">Booking Note</p>
+                      <p className="break-words font-editorial-body text-sm font-medium text-ed-ink">{note.trim()}</p>
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="border-t border-white/10 mt-6 pt-5 text-sm">
-                <div className="flex items-center justify-between gap-3 pb-2 border-b border-dashed border-white/15">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-gray-400 font-semibold">
-                    <Receipt size={13} className="text-emerald-400" /> PAYMENT SUMMARY
+              <div className="mt-6 border-t border-ed-rule pt-5 font-editorial-body text-sm">
+                <div className="flex items-center justify-between gap-3 border-b border-dashed border-ed-rule pb-2">
+                  <span className="inline-flex items-center gap-1.5 font-editorial-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ed-ink-soft/70">
+                    <Receipt size={13} className="text-ed-navy" /> PAYMENT SUMMARY
                   </span>
-                  <span className="text-[11px] text-gray-500 tabular-nums">
+                  <span className="font-editorial-mono text-[11px] tabular-nums text-ed-ink-soft/60">
                     {fare.distance?.toFixed(1)} km · {formatTripDuration(fare.duration)}
                   </span>
                 </div>
                 {draft.tripType === "Round Trip" && days > 1 && (
-                  <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5 text-gray-400">
+                  <div className={`${rowCls} text-ed-ink-soft`}>
                     <span>Total distance ({days} days)</span>
-                    <span className="text-white tabular-nums shrink-0">{(totalKm ?? 0).toFixed(1)} km{minimumApplied ? " (minimum applied)" : ""}</span>
+                    <span className="shrink-0 tabular-nums text-ed-ink">{(totalKm ?? 0).toFixed(1)} km{minimumApplied ? " (minimum applied)" : ""}</span>
                   </div>
                 )}
                  {(draft.tripType === "Round Trip" || minimumApplied) && billedTotalKm != null && (
-                      <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5 text-gray-400">
+                      <div className={`${rowCls} text-ed-ink-soft`}>
                         <span>
                           Billed distance
                           
-                            <span className="block text-[11px] text-gray-500 font-normal">{totalKm } km - {fare.fareBreakdown.baseKm} km</span>
+                            <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">{totalKm } km - {fare.fareBreakdown.baseKm} km</span>
                           
                         </span>
-                        <span className="text-white tabular-nums shrink-0">{Number(billedTotalKm).toFixed(1)} km</span>
+                        <span className="shrink-0 tabular-nums text-ed-ink">{Number(billedTotalKm).toFixed(1)} km</span>
                       </div>
                     )}
                 {fare.fareBreakdown && (
                   <>
-                    <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5 text-gray-400">
+                    <div className={`${rowCls} text-ed-ink-soft`}>
                       <span>
                         Base fare
                         {fare.fareBreakdown.baseKm > 0 && (
-                          <span className="block text-[11px] text-gray-500 font-normal">first {fare.fareBreakdown.baseKm} km included</span>
+                          <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">first {fare.fareBreakdown.baseKm} km included</span>
                         )}
                       </span>
-                      <span className="text-white tabular-nums shrink-0">{formatCurrency(fare.fareBreakdown.baseFare)}</span>
+                      <span className="shrink-0 tabular-nums text-ed-ink">{formatCurrency(fare.fareBreakdown.baseFare)}</span>
                     </div>
-                    <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5 text-gray-400">
+                    <div className={`${rowCls} text-ed-ink-soft`}>
                       <span>
                         Distance fare
                         {fare.fareBreakdown.chargeableDistance > 0 && perKm != null && (
-                          <span className="block text-[11px] text-gray-500 font-normal"> {fare.fareBreakdown.chargeableDistance} km x ₹{(perKm)} /perKm</span>
+                          <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60"> {fare.fareBreakdown.chargeableDistance} km x ₹{(perKm)} /perKm</span>
                         )}
                       </span>
-                      <span className="text-white tabular-nums shrink-0">{formatCurrency(fare.fareBreakdown.distanceFare)}</span>
+                      <span className="shrink-0 tabular-nums text-ed-ink">{formatCurrency(fare.fareBreakdown.distanceFare)}</span>
                     </div>
                    
                     {fare.fareBreakdown.driverAllowance > 0 && (
-                      <div className="flex justify-between gap-3 py-1.5 border-b-2  border-white/30 text-gray-400">
+                      <div className="flex justify-between gap-3 border-b-2 border-ed-rule py-1.5 text-ed-ink-soft">
                         <span>
                           Driver bata
-                          <span className="block text-[11px] text-gray-500 font-normal">driver food & stay{fare.fareBreakdown.bataPerDay ? ` · ₹${fare.fareBreakdown.bataPerDay}/day${fare.fareBreakdown.billableDays > 1 ? ` × ${fare.fareBreakdown.billableDays} days` : ""}` : ""}</span>
+                          <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">driver food & stay{fare.fareBreakdown.bataPerDay ? ` · ₹${fare.fareBreakdown.bataPerDay}/day${fare.fareBreakdown.billableDays > 1 ? ` × ${fare.fareBreakdown.billableDays} days` : ""}` : ""}</span>
                         </span>
-                        <span className="text-white tabular-nums shrink-0">{formatCurrency(fare.fareBreakdown.driverAllowance)}</span>
+                        <span className="shrink-0 tabular-nums text-ed-ink">{formatCurrency(fare.fareBreakdown.driverAllowance)}</span>
                       </div>
                     )}
                     {fare.fareBreakdown.waitingCharge > 0 && (
-                      <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5 text-gray-400">
+                      <div className={`${rowCls} text-ed-ink-soft`}>
                         <span>
                           Waiting fee
-                          <span className="block text-[11px] text-gray-500 font-normal">first 30 min free</span>
+                          <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">first 30 min free</span>
                         </span>
-                        <span className="text-white tabular-nums shrink-0">{formatCurrency(fare.fareBreakdown.waitingCharge)}</span>
+                        <span className="shrink-0 tabular-nums text-ed-ink">{formatCurrency(fare.fareBreakdown.waitingCharge)}</span>
                       </div>
                     )}
                     {fare.fareBreakdown.airportCharge > 0 && (
-                      <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5 text-gray-400">
+                      <div className={`${rowCls} text-ed-ink-soft`}>
                         <span>
                           Airport charge
-                          <span className="block text-[11px] text-gray-500 font-normal">airport pickup / drop fee</span>
+                          <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">airport pickup / drop fee</span>
                         </span>
-                        <span className="text-white tabular-nums shrink-0">{formatCurrency(fare.fareBreakdown.airportCharge)}</span>
+                        <span className="shrink-0 tabular-nums text-ed-ink">{formatCurrency(fare.fareBreakdown.airportCharge)}</span>
                       </div>
                     )}
                     {fare.fareBreakdown.tollCharges > 0 && (
-                      <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5 text-gray-400">
+                      <div className={`${rowCls} text-ed-ink-soft`}>
                         <span>
                           Toll charges
-                          <span className="block text-[11px] text-gray-500 font-normal">toll plazas on your route</span>
+                          <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">toll plazas on your route</span>
                         </span>
-                        <span className="text-white tabular-nums shrink-0">{formatCurrency(fare.fareBreakdown.tollCharges)}</span>
+                        <span className="shrink-0 tabular-nums text-ed-ink">{formatCurrency(fare.fareBreakdown.tollCharges)}</span>
                       </div>
                     )}
                     {fare.fareBreakdown.permitCharges > 0 && (
-                      <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5 text-gray-400">
+                      <div className={`${rowCls} text-ed-ink-soft`}>
                         <span>
                           Permit charges
-                          <span className="block text-[11px] text-gray-500 font-normal">interstate permit, if applicable</span>
+                          <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">interstate permit, if applicable</span>
                         </span>
-                        <span className="text-white tabular-nums shrink-0">{formatCurrency(fare.fareBreakdown.permitCharges)}</span>
+                        <span className="shrink-0 tabular-nums text-ed-ink">{formatCurrency(fare.fareBreakdown.permitCharges)}</span>
                       </div>
                     )}
                   </>
                 )}
-                <div className="flex justify-between items-center gap-3 pt-2.5">
-                  <span className="font-semibold text-white">
+                <div className="flex items-center justify-between gap-3 pt-2.5">
+                  <span className="font-bold text-ed-ink">
                     Amount payable
-                    <span className="block text-[11px] text-gray-500 font-normal">pay cash to the driver for</span>
+                    <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">pay cash to the driver for</span>
                   </span>
-                  <span className="font-display text-2xl font-bold text-green-400 tabular-nums">{formatCurrency(fare.estimatedFare)}</span>
+                  <span className="font-editorial text-2xl font-bold tabular-nums text-ed-wine">{formatCurrency(fare.estimatedFare)}</span>
                 </div>
-                <p className="text-xs text-gray-500">Tolls &amp; permits extra at actuals.</p>
+                <p className="font-editorial-body text-xs text-ed-ink-soft/60">Tolls &amp; permits extra at actuals.</p>
               </div>
             </Reveal>
 
             {/* RIGHT — guest details */}
-            <Reveal delay={0.1} className="bg-white/5 backdrop-blur-lg rounded-[30px] border border-white/10 p-6 sm:p-8">
-              <h2 className="font-display text-xl font-bold text-white mb-1">Your Details</h2>
-              <p className="text-gray-400 text-sm mb-6">The driver will contact you on these details.</p>
+            <Reveal delay={0.1} className="rounded-[8px] border border-ed-rule bg-white p-6 sm:p-8">
+              <h2 className="mb-1 font-editorial text-xl font-bold text-ed-ink">Your details</h2>
+              <p className="mb-6 font-editorial-body text-sm text-ed-ink-soft/80">The driver will contact you on these details.</p>
               <form onSubmit={openConfirm} className="space-y-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-300 mb-1.5 flex items-center gap-1.5"><User size={14} className="text-green-400" /> Full Name</label>
+                  <label className={labelCls}><User size={14} className="text-ed-navy" /> Full Name</label>
                   <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" required minLength={2} maxLength={50}
-                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition" />
+                    className={fieldCls} />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-300 mb-1.5 flex items-center gap-1.5"><Mail size={14} className="text-green-400" /> Email</label>
+                  <label className={labelCls}><Mail size={14} className="text-ed-navy" /> Email</label>
                   <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required
-                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition" />
+                    className={fieldCls} />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-300 mb-1.5 flex items-center gap-1.5"><Phone size={14} className="text-green-400" /> Phone</label>
+                  <label className={labelCls}><Phone size={14} className="text-ed-navy" /> Phone</label>
                   <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile number" required pattern="[6-9]\d{9}" title="Enter a valid 10-digit Indian mobile number"
-                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition" />
+                    className={fieldCls} />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-300 mb-1.5 flex items-center gap-1.5"><Home size={14} className="text-green-400" /> Pickup Address</label>
+                  <label className={labelCls}><Home size={14} className="text-ed-navy" /> Pickup Address</label>
                   <textarea value={pickupAddress} onChange={(e) => setPickupAddress(e.target.value)} rows={2} required
                     placeholder="Flat, street, landmark for the driver"
-                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition resize-none" />
+                    className={`${fieldCls} resize-none`} />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-300 mb-1.5 flex items-center gap-1.5"><StickyNote size={14} className="text-green-400" /> Booking Note <span className="text-gray-500 font-normal"></span></label>
+                  <label className={labelCls}><StickyNote size={14} className="text-ed-navy" /> Booking Note <span className="font-normal text-ed-ink-soft/60"></span></label>
                   <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 500))} rows={2} required
                     placeholder="Exact Picup Address,Flight number, luggage, pet, extra stop…"
-                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/50 transition resize-none" />
+                    className={`${fieldCls} resize-none`} />
                 </div>
-                <label className="flex items-start gap-3 bg-white/[0.03] border border-white/10 rounded-xl px-3.5 py-3 cursor-pointer hover:border-green-500/30 transition select-none">
+                <label className="flex cursor-pointer select-none items-start gap-3 rounded-[6px] border border-ed-rule bg-ed-parchment/40 px-3.5 py-3 transition-colors hover:border-ed-ink-soft/50">
                   <input
                     type="checkbox"
                     checked={termsAccepted}
                     onChange={(e) => setTermsAccepted(e.target.checked)}
                     required
                     aria-required="true"
-                    className="mt-0.5 w-5 h-5 shrink-0 accent-emerald-500 cursor-pointer"
+                    className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-ed-wine"
                   />
-                  <span className="text-[13px] leading-5 text-gray-300">
+                  <span className="font-editorial-body text-[13px] leading-5 text-ed-ink-soft">
                     I accept the{" "}
                     <button
                       type="button"
@@ -564,7 +570,7 @@ const ConfirmPage = () => {
                         e.stopPropagation();
                         setTermsOpen(true);
                       }}
-                      className="text-emerald-300 font-semibold cursor-pointer underline underline-offset-2 hover:text-emerald-200 transition-colors"
+                      className="cursor-pointer font-bold text-ed-wine underline underline-offset-2 transition-colors hover:text-ed-ink"
                     >
                       Terms &amp; Conditions
                     </button>
@@ -572,11 +578,11 @@ const ConfirmPage = () => {
                   </span>
                 </label>
                 <Motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.97 }}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ y: 1 }}
                   type="submit"
                   disabled={booking || reserving}
-                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold py-4 rounded-2xl hover:shadow-[0_0_30px_rgba(34,197,94,0.55)] transition-all disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-[6px] bg-ed-ink py-4 font-editorial-body text-sm font-bold text-white transition-colors duration-200 hover:bg-ed-wine disabled:opacity-50"
                 >
                   {reserving ? (
                     <>
@@ -590,48 +596,48 @@ const ConfirmPage = () => {
             </Reveal>
           </div>
 
-          {/* Premium informational note — good to know before you ride */}
-          <Reveal className="mt-5 md:mt-6 bg-gradient-to-br from-emerald-500/10 via-white/5 to-transparent backdrop-blur-lg rounded-[30px] border border-emerald-500/20 p-6 sm:p-8">
-            <div className="flex items-center gap-2.5 mb-4">
-              <span className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                <Info size={16} className="text-emerald-400" />
+          {/* Informational note — good to know before you ride */}
+          <Reveal className="mt-5 rounded-[8px] border border-ed-rule bg-ed-parchment/40 p-6 sm:p-8 md:mt-6">
+            <div className="mb-4 flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-ed-rule bg-white">
+                <Info size={16} className="text-ed-navy" />
               </span>
-              <h2 className="font-display text-lg font-bold text-white">Good to know</h2>
+              <h2 className="font-editorial text-lg font-bold text-ed-ink">Good to know</h2>
             </div>
-            <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm text-gray-300">
-              <li className="flex gap-2.5"><span className="text-emerald-400 shrink-0">✓</span> Free cancellation any time before the ride starts, right from your bookings.</li>
-              <li className="flex gap-2.5"><span className="text-emerald-400 shrink-0">✓</span> Pay cash to the driver. Tolls, permits and waiting beyond free limits apply at actuals.</li>
-              <li className="flex gap-2.5"><span className="text-emerald-400 shrink-0">✓</span> Your driver calls you on confirmation — keep your phone reachable.</li>
-              <li className="flex gap-2.5"><span className="text-emerald-400 shrink-0">✓</span> Be ready 10 minutes early. Night allowance may apply 11 PM – 5 AM, shown upfront.</li>
+            <ul className="grid gap-x-8 gap-y-3 font-editorial-body text-sm text-ed-ink-soft sm:grid-cols-2">
+              <li className="flex gap-2.5"><span className="shrink-0 text-ed-wine">✓</span> Free cancellation any time before the ride starts, right from your bookings.</li>
+              <li className="flex gap-2.5"><span className="shrink-0 text-ed-wine">✓</span> Pay cash to the driver. Tolls, permits and waiting beyond free limits apply at actuals.</li>
+              <li className="flex gap-2.5"><span className="shrink-0 text-ed-wine">✓</span> Your driver calls you on confirmation — keep your phone reachable.</li>
+              <li className="flex gap-2.5"><span className="shrink-0 text-ed-wine">✓</span> Be ready 10 minutes early. Night allowance may apply 11 PM – 5 AM, shown upfront.</li>
             </ul>
           </Reveal>
 
           {/* Fare & cancellation notes near the price */}
           <div className="mt-5 md:mt-6">
-            <FareNotes />
+            <FareNotes variant="editorial" />
           </div>
         </div>
       </section>
 
-      {/* Premium glass confirm popup — Confirm converts the temporary
-          visitor hold into the real instant booking (guests) or books
-          directly (logged-in); Cancel just closes. Submit is disabled
-          while booking so no duplicate booking can be created. */}
-      <Modal isOpen={confirmOpen} onClose={() => !booking && setConfirmOpen(false)} title="Confirm your booking" maxWidth="max-w-md">
+      {/* Confirm popup — Confirm converts the temporary visitor hold into the
+          real instant booking (guests) or books directly (logged-in); Cancel
+          just closes. Submit is disabled while booking so no duplicate
+          booking can be created. */}
+      <Modal variant="editorial" isOpen={confirmOpen} onClose={() => !booking && setConfirmOpen(false)} title="Confirm your booking" maxWidth="max-w-md">
         <div className="space-y-3">
           {/* Trip hold — guests only: reference + live 10-minute countdown */}
           {visitor && !localStorage.getItem("accessToken") && (
-            <div className="flex items-center justify-between gap-3 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3.5 py-2.5 text-[13px]">
-              <span className="text-gray-400 min-w-0">
+            <div className="flex items-center justify-between gap-3 rounded-[6px] border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 font-editorial-body text-[13px]">
+              <span className="min-w-0 text-ed-ink-soft">
                 Trip hold{" "}
-                <span className="font-mono font-semibold text-emerald-300">
+                <span className="font-editorial-mono font-semibold text-emerald-800">
                   {visitor.reference}
                 </span>
               </span>
               {holdCountdown && (
                 <span
-                  className={`font-semibold tabular-nums shrink-0 ${
-                    holdCountdown === "expired" ? "text-red-300" : "text-emerald-300"
+                  className={`shrink-0 font-semibold tabular-nums ${
+                    holdCountdown === "expired" ? "text-red-600" : "text-emerald-800"
                   }`}
                 >
                   {holdCountdown === "expired" ? "expired" : `reserved ${holdCountdown}`}
@@ -640,154 +646,154 @@ const ConfirmPage = () => {
             </div>
           )}
           {/* Guest details — compact contact strip */}
-          <div className="bg-white/5 border border-white/10 rounded-xl divide-y divide-white/10">
+          <div className="divide-y divide-ed-rule rounded-[6px] border border-ed-rule bg-white">
             {[
               ["Customer", name.trim() || "—"],
               ["Email", email.trim() || "—"],
               ["Phone", phone.trim() || "—"],
             ].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between gap-3 px-3.5 py-2 text-[13px] min-w-0">
-                <span className="shrink-0 text-[10px] uppercase tracking-widest text-gray-500 font-semibold">{label}</span>
-                <span className="text-white font-medium truncate">{value}</span>
+              <div key={label} className="flex min-w-0 items-center justify-between gap-3 px-3.5 py-2 font-editorial-body text-[13px]">
+                <span className="shrink-0 font-editorial-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ed-ink-soft/60">{label}</span>
+                <span className="truncate font-medium text-ed-ink">{value}</span>
               </div>
             ))}
           </div>
 
           {/* Trip card — route, schedule, vehicle */}
-          <div className="bg-gradient-to-br from-emerald-500/15 via-white/5 to-transparent border border-emerald-500/20 rounded-xl p-3.5">
-            <div className="relative pl-4 space-y-2 text-[13px]">
-              <span aria-hidden className="absolute left-[4px] top-1 bottom-1 w-px bg-gradient-to-b from-green-400/70 via-white/15 to-red-400/70" />
+          <div className="rounded-[6px] border border-ed-rule bg-ed-parchment/40 p-3.5">
+            <div className="relative space-y-2 pl-4 font-editorial-body text-[13px]">
+              <span aria-hidden className="absolute bottom-1 left-[4px] top-1 w-px bg-ed-rule" />
               <div className="relative min-w-0">
-                <span aria-hidden className="absolute  left-[-15px] top-1 w-[9px] h-[9px] rounded-full bg-green-400 ring-4 ring-green-400/20" />
-                <p className="text-[9px] uppercase tracking-widest text-gray-500 font-semibold">Pickup</p>
-                <p className="text-white font-medium break-words">{draft.pickup.address}</p>
+                <span aria-hidden className="absolute left-[-15px] top-1 h-[9px] w-[9px] rounded-full bg-emerald-600 ring-4 ring-emerald-600/15" />
+                <p className="font-editorial-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-ed-ink-soft/60">Pickup</p>
+                <p className="break-words font-medium text-ed-ink">{draft.pickup.address}</p>
               </div>
               <div className="relative min-w-0">
-                <span aria-hidden className="absolute  left-[-15px] top-3 w-[9px] h-[9px] rounded-full bg-red-400 ring-4 ring-red-400/20" />
-                <p className="text-[9px] uppercase tracking-widest text-gray-500 font-semibold">Drop</p>
-                <p className="text-white font-medium break-words">{draft.drop.address}</p>
+                <span aria-hidden className="absolute left-[-15px] top-3 h-[9px] w-[9px] rounded-full bg-red-500 ring-4 ring-red-500/15" />
+                <p className="font-editorial-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-ed-ink-soft/60">Drop</p>
+                <p className="break-words font-medium text-ed-ink">{draft.drop.address}</p>
               </div>
             </div>
 
-            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[12px]">
-              <div className="flex items-center gap-1.5 bg-black/25 border border-white/10 rounded-lg px-2.5 py-1.5 text-gray-300 min-w-0">
-                <CalendarDays size={12} className="text-blue-400 shrink-0" />
-                <span className="truncate font-medium text-[11px]">{fmtWhen(draft.pickupDateTime)}</span>
+            <div className="mt-3 grid grid-cols-1 gap-1.5 font-editorial-body text-[12px] sm:grid-cols-2">
+              <div className="flex min-w-0 items-center gap-1.5 rounded-[4px] border border-ed-rule bg-white px-2.5 py-1.5 text-ed-ink-soft">
+                <CalendarDays size={12} className="shrink-0 text-ed-navy" />
+                <span className="truncate text-[11px] font-medium">{fmtWhen(draft.pickupDateTime)}</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-black/25 border border-white/10 rounded-lg px-2.5 py-1.5 text-gray-300 min-w-0">
-                <CarFront size={12} className="text-green-400 shrink-0" />
+              <div className="flex min-w-0 items-center gap-1.5 rounded-[4px] border border-ed-rule bg-white px-2.5 py-1.5 text-ed-ink-soft">
+                <CarFront size={12} className="shrink-0 text-ed-navy" />
                 <span className="truncate">{vehicle?.name || "Selected car"}</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-black/25 border border-white/10 rounded-lg px-2.5 py-1.5 text-gray-300 min-w-0">
-                <Navigation size={12} className="text-sky-400 shrink-0" />
+              <div className="flex min-w-0 items-center gap-1.5 rounded-[4px] border border-ed-rule bg-white px-2.5 py-1.5 text-ed-ink-soft">
+                <Navigation size={12} className="shrink-0 text-ed-navy" />
                 <span className="truncate">{fare.distance?.toFixed(1)} km · {formatTripDuration(fare.duration)}</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-black/25 border border-white/10 rounded-lg px-2.5 py-1.5 text-gray-300 min-w-0">
+              <div className="flex min-w-0 items-center gap-1.5 rounded-[4px] border border-ed-rule bg-white px-2.5 py-1.5 text-ed-ink-soft">
                 {draft.tripType === "Round Trip"
-                  ? <Repeat size={12} className="text-emerald-400 shrink-0" />
-                  : <ArrowRight size={12} className="text-emerald-400 shrink-0" />}
+                  ? <Repeat size={12} className="shrink-0 text-ed-navy" />
+                  : <ArrowRight size={12} className="shrink-0 text-ed-navy" />}
                 <span className="truncate">{draft.tripType}{draft.tripType === "Round Trip" ? ` · ${days} day${days > 1 ? "s" : ""}` : ""}</span>
               </div>
             </div>
           </div>
 
           {/* Trip invoice — plain-language fare receipt */}
-          <div className="bg-white/5 border border-white/10 rounded-xl px-3.5 py-3 text-[13px]">
-            <div className="flex items-center justify-between gap-3 pb-2 border-b border-dashed border-white/15">
-              <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-gray-400 font-semibold">
-                <Receipt size={13} className="text-emerald-400" /> PAYMENT SUMMARY
+          <div className="rounded-[6px] border border-ed-rule bg-white px-3.5 py-3 font-editorial-body text-[13px]">
+            <div className="flex items-center justify-between gap-3 border-b border-dashed border-ed-rule pb-2">
+              <span className="inline-flex items-center gap-1.5 font-editorial-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ed-ink-soft/70">
+                <Receipt size={13} className="text-ed-navy" /> PAYMENT SUMMARY
               </span>
-              <span className="text-[11px] text-gray-500 tabular-nums">
+              <span className="font-editorial-mono text-[11px] tabular-nums text-ed-ink-soft/60">
                 {fare.distance?.toFixed(1)} km · {formatTripDuration(fare.duration)}
               </span>
             </div>
             <div className="py-1">
-              <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5">
-                <span className="text-gray-300">
+              <div className={rowCls}>
+                <span className="text-ed-ink-soft">
                   Base fare
                   {fare.fareBreakdown?.baseKm > 0 && (
-                    <span className="block text-[11px] text-gray-500 font-normal">first {fare.fareBreakdown.baseKm} km included</span>
+                    <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">first {fare.fareBreakdown.baseKm} km included</span>
                   )}
                 </span>
-                <span className="text-white font-medium tabular-nums shrink-0">{formatCurrency(fare.fareBreakdown?.baseFare)}</span>
+                <span className="shrink-0 font-medium tabular-nums text-ed-ink">{formatCurrency(fare.fareBreakdown?.baseFare)}</span>
               </div>
-              <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5">
-                <span className="text-gray-300">
+              <div className={rowCls}>
+                <span className="text-ed-ink-soft">
                   Distance fare
                   {fare.fareBreakdown?.chargeableDistance > 0 && perKm != null && (
-                    <span className="block text-[11px] text-gray-500 font-normal"> ({fare.fareBreakdown.chargeableDistance} km) x ₹{perKmLabel(perKm)}/perKm </span>
+                    <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60"> ({fare.fareBreakdown.chargeableDistance} km) x ₹{perKmLabel(perKm)}/perKm </span>
                   )}
                 </span>
-                <span className="text-white font-medium tabular-nums shrink-0">{formatCurrency(fare.fareBreakdown?.distanceFare)}</span>
+                <span className="shrink-0 font-medium tabular-nums text-ed-ink">{formatCurrency(fare.fareBreakdown?.distanceFare)}</span>
               </div>
               {fare.fareBreakdown?.driverAllowance > 0 && (
-                <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5">
-                  <span className="text-gray-300">
+                <div className={rowCls}>
+                  <span className="text-ed-ink-soft">
                     Driver bata
-                    <span className="block text-[11px] text-gray-500 font-normal">driver food & stay{draft.tripType === "Round Trip" ? ` × ${fare.fareBreakdown.billableDays || days} day(s)` : ""}</span>
+                    <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">driver food & stay{draft.tripType === "Round Trip" ? ` × ${fare.fareBreakdown.billableDays || days} day(s)` : ""}</span>
                   </span>
-                  <span className="text-white font-medium tabular-nums shrink-0">{formatCurrency(fare.fareBreakdown?.driverAllowance)}</span>
+                  <span className="shrink-0 font-medium tabular-nums text-ed-ink">{formatCurrency(fare.fareBreakdown?.driverAllowance)}</span>
                 </div>
               )}
               {fare.fareBreakdown?.tollCharges > 0 && (
-                <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5">
-                  <span className="text-gray-300">
+                <div className={rowCls}>
+                  <span className="text-ed-ink-soft">
                     Toll fee
-                    <span className="block text-[11px] text-gray-500 font-normal">toll plazas on your route</span>
+                    <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">toll plazas on your route</span>
                   </span>
-                  <span className="text-white font-medium tabular-nums shrink-0">{formatCurrency(fare.fareBreakdown?.tollCharges)}</span>
+                  <span className="shrink-0 font-medium tabular-nums text-ed-ink">{formatCurrency(fare.fareBreakdown?.tollCharges)}</span>
                 </div>
               )}
               {fare.fareBreakdown?.permitCharges > 0 && (
-                <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5">
-                  <span className="text-gray-300">
+                <div className={rowCls}>
+                  <span className="text-ed-ink-soft">
                     Permit fee
-                    <span className="block text-[11px] text-gray-500 font-normal">interstate permit, if applicable</span>
+                    <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">interstate permit, if applicable</span>
                   </span>
-                  <span className="text-white font-medium tabular-nums shrink-0">{formatCurrency(fare.fareBreakdown?.permitCharges)}</span>
+                  <span className="shrink-0 font-medium tabular-nums text-ed-ink">{formatCurrency(fare.fareBreakdown?.permitCharges)}</span>
                 </div>
               )}
               {fare.fareBreakdown?.waitingCharge > 0 && (
-                <div className="flex justify-between gap-3 py-1.5 border-b border-dashed border-white/5">
-                  <span className="text-gray-300">
+                <div className={rowCls}>
+                  <span className="text-ed-ink-soft">
                     Waiting fee
-                    <span className="block text-[11px] text-gray-500 font-normal">first 30 min free</span>
+                    <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">first 30 min free</span>
                   </span>
-                  <span className="text-white font-medium tabular-nums shrink-0">{formatCurrency(fare.fareBreakdown?.waitingCharge)}</span>
+                  <span className="shrink-0 font-medium tabular-nums text-ed-ink">{formatCurrency(fare.fareBreakdown?.waitingCharge)}</span>
                 </div>
               )}
             </div>
-            <div className="flex justify-between items-center gap-3 pt-2.5">
-              <span className="text-gray-200 font-semibold">
+            <div className="flex items-center justify-between gap-3 pt-2.5">
+              <span className="font-bold text-ed-ink">
                 Amount payable
-                <span className="block text-[11px] text-gray-500 font-normal">pay cash to the driver</span>
+                <span className="block font-editorial-body text-[11px] font-normal text-ed-ink-soft/60">pay cash to the driver</span>
               </span>
-              <span className="font-display text-xl font-bold text-green-400 tabular-nums">₹{Number(fare.estimatedFare ?? 0).toLocaleString("en-IN")}</span>
+              <span className="font-editorial text-xl font-bold tabular-nums text-ed-wine">₹{Number(fare.estimatedFare ?? 0).toLocaleString("en-IN")}</span>
             </div>
           </div>
 
-          {/* Good-to-know charges — 3-bullet premium note */}
-          <div className="bg-gradient-to-br from-amber-500/10 via-white/[0.03] to-transparent border border-amber-500/25 rounded-xl px-3.5 py-3">
-            <p className="text-[10px] uppercase tracking-widest text-amber-300/90 font-bold flex items-center gap-1.5">
-              <Info size={12} /> Good to know — extra charges
+          {/* Good-to-know charges — 3-bullet note */}
+          <div className="rounded-[6px] border border-ed-gold/40 bg-ed-gold/[0.06] px-3.5 py-3">
+            <p className="flex items-center gap-1.5 font-editorial-mono text-[10px] font-bold uppercase tracking-[0.14em] text-ed-ink-soft/70">
+              <Info size={12} className="text-ed-gold" /> Good to know — extra charges
             </p>
-            <ul className="mt-2 space-y-1.5 text-[12px] leading-5 text-gray-300">
+            <ul className="mt-2 space-y-1.5 font-editorial-body text-[12px] leading-5 text-ed-ink-soft">
               <li className="flex gap-2">
-                <Receipt size={13} className="text-amber-400 shrink-0 mt-0.5" />
-                <span><span className="text-white font-semibold">Toll charges</span> on your route are extra — pay cash at actuals.</span>
+                <Receipt size={13} className="mt-0.5 shrink-0 text-ed-gold" />
+                <span><span className="font-bold text-ed-ink">Toll charges</span> on your route are extra — pay cash at actuals.</span>
               </li>
               <li className="flex gap-2">
-                <Clock3 size={13} className="text-amber-400 shrink-0 mt-0.5" />
-                <span><span className="text-white font-semibold">Waiting charge</span> — first 30 min free at pickup, then ₹2.5/min (one-way).</span>
+                <Clock3 size={13} className="mt-0.5 shrink-0 text-ed-gold" />
+                <span><span className="font-bold text-ed-ink">Waiting charge</span> — first 30 min free at pickup, then ₹2.5/min (one-way).</span>
               </li>
               <li className="flex gap-2">
-                <BadgeCheck size={13} className="text-amber-400 shrink-0 mt-0.5" />
-                <span><span className="text-white font-semibold">Permit charges</span> for interstate travel, if any, are extra at actuals.</span>
+                <BadgeCheck size={13} className="mt-0.5 shrink-0 text-ed-gold" />
+                <span><span className="font-bold text-ed-ink">Permit charges</span> for interstate travel, if any, are extra at actuals.</span>
               </li>
             </ul>
             {note.trim() && (
-              <p className="mt-2 pt-2 border-t border-white/10 text-[12px] leading-5 text-gray-300">
-                <span className="text-amber-300 font-semibold">Your note: </span>{note.trim()}
+              <p className="mt-2 border-t border-ed-rule pt-2 font-editorial-body text-[12px] leading-5 text-ed-ink-soft">
+                <span className="font-bold text-ed-wine">Your note: </span>{note.trim()}
               </p>
             )}
           </div>
@@ -798,7 +804,7 @@ const ConfirmPage = () => {
               type="button"
               onClick={() => setConfirmOpen(false)}
               disabled={booking}
-              className="py-2.5 min-h-[44px] border bg-red-400/60 border-white/10 text-gray-200 rounded-xl text-sm font-semibold hover:bg-white/10 transition disabled:opacity-50"
+              className="min-h-[44px] rounded-[6px] border border-ed-ink-soft bg-white py-2.5 font-editorial-body text-sm font-bold text-ed-ink transition-colors hover:bg-ed-parchment disabled:opacity-50"
             >
               Cancel
             </button>
@@ -806,20 +812,20 @@ const ConfirmPage = () => {
               type="button"
               onClick={handleBook}
               disabled={booking}
-              className="py-2.5 min-h-[44px] bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl text-sm font-semibold hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+              className="flex min-h-[44px] items-center justify-center gap-2 rounded-[6px] bg-ed-ink py-2.5 font-editorial-body text-sm font-bold text-white transition-colors hover:bg-ed-wine disabled:opacity-50"
             >
               {booking ? (<><Loader2 size={15} className="animate-spin" /> Booking…</>) : "Confirm Booking"}
             </button>
           </div>
         </div>
       </Modal>
-      {/* Terms & Conditions — full policy summary, premium + responsive */}
-      <Modal isOpen={termsOpen} onClose={() => setTermsOpen(false)} title="Terms & Conditions" maxWidth="max-w-lg">
+      {/* Terms & Conditions — full policy summary, responsive */}
+      <Modal variant="editorial" isOpen={termsOpen} onClose={() => setTermsOpen(false)} title="Terms & Conditions" maxWidth="max-w-lg">
         <div className="space-y-3">
-          <div className="bg-gradient-to-br from-emerald-500/10 via-white/5 to-transparent border border-emerald-500/20 rounded-xl px-3.5 py-3 text-[13px] leading-5 text-gray-300">
+          <div className="rounded-[6px] border border-ed-rule bg-ed-parchment/50 px-3.5 py-3 font-editorial-body text-[13px] leading-5 text-ed-ink-soft">
             By confirming this booking you agree to the points below. The full
             policy lives on our{" "}
-            <Link to="/info/terms" className="text-emerald-300 font-semibold underline underline-offset-2 hover:text-emerald-200">
+            <Link to="/info/terms" className="font-bold text-ed-wine underline underline-offset-2 hover:text-ed-ink">
               Terms page
             </Link>
             .
@@ -827,42 +833,42 @@ const ConfirmPage = () => {
           {[
             {
               icon: Receipt,
-              tint: "text-amber-400",
+              tint: "text-ed-gold",
               title: "Toll charges",
               body: "Toll fees on your route are extra and payable in cash at actuals — the estimate never includes them.",
             },
             {
               icon: Clock3,
-              tint: "text-sky-400",
+              tint: "text-ed-navy",
               title: "Waiting charges",
               body: "One-way trips: first 30 minutes at pickup are free, then ₹2.5/min applies while the driver waits.",
             },
             {
               icon: BadgeCheck,
-              tint: "text-violet-400",
+              tint: "text-ed-navy",
               title: "Permit charges",
               body: "Interstate permits, where applicable, are extra at actuals and settled with the driver.",
             },
             {
               icon: XCircle,
-              tint: "text-red-400",
+              tint: "text-red-600",
               title: "Cancellation policy",
               body: "Free cancellation any time before the ride starts. Cancelling after the driver arrives at pickup: ₹300. Details on our Cancellation page.",
             },
             {
               icon: Wallet,
-              tint: "text-emerald-400",
+              tint: "text-emerald-700",
               title: "Payment",
               body: "Pay cash to the driver unless stated otherwise. Night allowance may apply between 11 PM – 5 AM and is shown upfront.",
             },
           ].map((s) => (
-            <div key={s.title} className="flex gap-3 bg-white/5 border border-white/10 rounded-xl px-3.5 py-3">
-              <span className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+            <div key={s.title} className="flex gap-3 rounded-[6px] border border-ed-rule bg-white px-3.5 py-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-ed-rule bg-ed-parchment">
                 {s.icon ? <s.icon size={15} className={s.tint} /> : null}
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-white">{s.title}</p>
-                <p className="text-[13px] leading-5 text-gray-400 mt-0.5">{s.body}</p>
+                <p className="font-editorial-body text-sm font-bold text-ed-ink">{s.title}</p>
+                <p className="mt-0.5 font-editorial-body text-[13px] leading-5 text-ed-ink-soft">{s.body}</p>
               </div>
             </div>
           ))}
@@ -870,7 +876,7 @@ const ConfirmPage = () => {
             <button
               type="button"
               onClick={() => setTermsOpen(false)}
-              className="py-2.5 min-h-[44px] border border-white/10 text-gray-200 rounded-xl text-sm font-semibold hover:bg-white/10 transition"
+              className="min-h-[44px] rounded-[6px] border border-ed-ink-soft py-2.5 font-editorial-body text-sm font-bold text-ed-ink transition-colors hover:bg-ed-parchment"
             >
               Close
             </button>
@@ -881,14 +887,14 @@ const ConfirmPage = () => {
                 setTermsOpen(false);
                 toast.success("Terms accepted — you can book now.");
               }}
-              className="py-2.5 min-h-[44px] bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl text-sm font-semibold hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all"
+              className="min-h-[44px] rounded-[6px] bg-ed-ink py-2.5 font-editorial-body text-sm font-bold text-white transition-colors hover:bg-ed-wine"
             >
               Accept &amp; Continue
             </button>
           </div>
         </div>
       </Modal>
-      <Footer />
+      <Footer variant="editorial" />
     </main>
   );
 };

@@ -122,8 +122,8 @@ const DriverLayout = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-black to-slate-900 flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-white/10 border-t-green-500 rounded-full animate-spin" />
+      <div className="ed-scope min-h-screen flex items-center justify-center">
+        <div className="w-10 h-10 border-4 border-ed-rule border-t-ed-wine rounded-full animate-spin" />
       </div>
     );
   }
@@ -134,7 +134,7 @@ const DriverLayout = () => {
     return <Navigate to="/unauthorized" state={{ requiredRole: 'driver', from }} replace />;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-black to-slate-900 flex">
+    <div className="ed-scope min-h-screen flex">
       <SEO noindex title="Driver Dashboard" />
       <AnimatePresence>
         {sidebarOpen && (
@@ -149,29 +149,29 @@ const DriverLayout = () => {
       </AnimatePresence>
 
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-60 shrink-0 border-r border-white/10 bg-[#070c0a]/90 backdrop-blur-xl transition-[width,translate] duration-300 ease-out ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-60 shrink-0 border-r border-ed-rule bg-ed-canvas transition-[width,translate] duration-300 ease-out ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         } ${sidebarExpanded ? "" : "lg:w-16"}`}
       >
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-px bg-gradient-to-b from-transparent via-green-400/50 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-px bg-gradient-to-b from-transparent via-ed-wine/40 to-transparent" />
         <div className="flex h-full flex-col">
-          <div className={`flex h-14 shrink-0 items-center border-b border-white/5 ${sidebarExpanded ? "gap-2 px-4" : "px-3 lg:justify-center lg:px-2"}`}>
+          <div className={`flex h-14 shrink-0 items-center border-b border-ed-rule ${sidebarExpanded ? "gap-2 px-4" : "px-3 lg:justify-center lg:px-2"}`}>
             {sidebarExpanded ? (
               <div className="min-w-0">
-                <h1 className="truncate text-base font-bold text-white">
-                  Gen<span className="text-green-400">Z</span>Rides
+                <h1 className="truncate font-editorial text-base font-bold text-ed-ink">
+                  Gen<span className="text-ed-wine">Z</span>Rides
                 </h1>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-gray-500">Driver</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-ed-ink-soft/70">Driver</p>
               </div>
             ) : (
               <>
                 <div className="min-w-0 lg:hidden">
-                  <h1 className="truncate text-base font-bold text-white">
-                    Gen<span className="text-green-400">Z</span>Rides
+                  <h1 className="truncate font-editorial text-base font-bold text-ed-ink">
+                    Gen<span className="text-ed-wine">Z</span>Rides
                   </h1>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-gray-500">Driver</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-ed-ink-soft/70">Driver</p>
                 </div>
-                <img src="/logo5.png" alt="GenZRides logo" title="GenZRides" className="hidden h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-green-500/40 shadow-[0_0_24px_rgba(34,197,94,0.35)] lg:block" />
+                <img src="/logo5.png" alt="GenZRides logo" title="GenZRides" className="hidden h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-ed-rule lg:block" />
               </>
             )}
           </div>
@@ -183,11 +183,11 @@ const DriverLayout = () => {
             onNavigate={() => setSidebarOpen(false)}
           />
 
-          <div className={`shrink-0 border-t border-white/5 ${sidebarExpanded ? "p-2.5" : "p-2.5 lg:p-2"}`}>
+          <div className={`shrink-0 border-t border-ed-rule ${sidebarExpanded ? "p-2.5" : "p-2.5 lg:p-2"}`}>
             <button
               onClick={handleLogout}
               title={sidebarExpanded ? undefined : "Sign Out"}
-              className={`group relative flex w-full items-center rounded-xl text-[13px] font-medium text-red-400/90 transition hover:bg-red-500/10 hover:text-red-300 ${
+              className={`group relative flex w-full items-center rounded-[6px] text-[13px] font-medium text-red-700 transition hover:bg-red-50 ${
                 sidebarExpanded ? "gap-2.5 px-3 py-2" : "gap-2.5 px-3 py-2 lg:mx-auto lg:h-10 lg:w-10 lg:justify-center lg:gap-0 lg:px-0 lg:py-0"
               }`}
             >
@@ -199,13 +199,13 @@ const DriverLayout = () => {
       </aside>
 
       <div className="flex-1 flex flex-col min-h-screen min-w-0 w-full max-w-full">
-        <header className="sticky top-0 z-30 bg-black/50 backdrop-blur-xl border-b border-white/10">
+        <header className="sticky top-0 z-30 bg-ed-canvas/95 backdrop-blur border-b border-ed-rule">
           <div className="flex items-center justify-between px-4 sm:px-6 py-3 min-w-0">
             <div className="flex min-w-0 flex-1 items-center gap-1.5">
               <button
                 onClick={() => setSidebarOpen(true)}
                 aria-label="Open menu"
-                className="lg:hidden p-2 hover:bg-white/10 text-gray-300 rounded-lg"
+                className="lg:hidden p-2 hover:bg-ed-parchment text-ed-ink-soft rounded-[6px]"
               >
                 <Menu size={22} />
               </button>
@@ -214,20 +214,20 @@ const DriverLayout = () => {
                 title={sidebarExpanded ? "Collapse sidebar" : "Expand sidebar"}
                 aria-label={sidebarExpanded ? "Collapse sidebar" : "Expand sidebar"}
                 aria-expanded={sidebarExpanded}
-                className="hidden lg:inline-flex p-2 rounded-xl border border-white/10 bg-white/5 text-gray-400 transition hover:border-green-500/30 hover:bg-green-500/10 hover:text-green-300 hover:shadow-[0_0_18px_rgba(34,197,94,0.25)]"
+                className="hidden lg:inline-flex p-2 rounded-[6px] border border-ed-rule bg-ed-canvas text-ed-ink-soft transition hover:border-ed-wine/40 hover:text-ed-wine"
               >
                 {sidebarExpanded ? <PanelLeftClose size={20} /> : <PanelLeftOpen size={20} />}
               </button>
-              <h2 className="ml-1 truncate text-base sm:text-lg font-semibold text-green-400">
+              <h2 className="ml-1 truncate font-editorial text-base sm:text-lg font-bold text-ed-ink">
                 Driver Dashboard
               </h2>
             </div>
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center gap-3 px-3 py-2 hover:bg-white/5 rounded-xl transition"
+                className="flex items-center gap-3 px-3 py-2 hover:bg-ed-parchment rounded-[6px] transition"
               >
-                <div className="w-9 h-9 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-full bg-ed-wine/10 text-ed-wine flex items-center justify-center">
                   {user?.profileImage ? (
                     <img src={user.profileImage} alt="" className="w-9 h-9 rounded-full object-cover" />
                   ) : (
@@ -237,10 +237,10 @@ const DriverLayout = () => {
                   )}
                 </div>
                 <div className="hidden sm:block text-left">
-                  <p className="text-sm font-medium text-white">{user?.name}</p>
-                  <p className="text-xs text-gray-400">{user?.email}</p>
+                  <p className="text-sm font-medium text-ed-ink">{user?.name}</p>
+                  <p className="text-xs text-ed-ink-soft/70">{user?.email}</p>
                 </div>
-                <ChevronDown size={16} className="text-gray-400" />
+                <ChevronDown size={16} className="text-ed-ink-soft/70" />
               </button>
 
               <AnimatePresence>
@@ -249,18 +249,18 @@ const DriverLayout = () => {
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className="absolute right-0 top-full mt-2 w-48 bg-gray-900 border border-green-700 backdrop-blur-xl  rounded-xl shadow-2xl py-2"
+                    className="absolute right-0 top-full mt-2 w-48 bg-ed-canvas border border-ed-rule rounded-[8px] shadow-[0_16px_40px_rgba(26,26,26,0.14)] py-2"
                   >
                     <NavLink
                       to="/driver/profile"
                       onClick={() => setDropdownOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-gray-300 hover:bg-white/10 hover:text-white"
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-ed-ink-soft hover:bg-ed-parchment hover:text-ed-ink"
                     >
                       <User size={16} /> Profile
                     </NavLink>
                     <button
                       onClick={handleLogout}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-red-400 hover:bg-red-500/10 w-full"
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-red-700 hover:bg-red-50 w-full"
                     >
                       <LogOut size={16} /> Sign Out
                     </button>

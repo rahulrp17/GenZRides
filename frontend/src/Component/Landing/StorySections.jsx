@@ -38,26 +38,42 @@ const WHY = [
   },
 ];
 
+const WHY_SPANS = [
+  "lg:col-span-7",
+  "lg:col-span-5",
+  "lg:col-span-5",
+  "lg:col-span-7",
+];
+
 export const WhyChooseUs = () => (
-  <section className="relative bg-gradient-to-b from-black via-slate-950 to-black py-20 md:py-28 overflow-hidden">
-    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+  <section className="relative overflow-hidden bg-ed-parchment py-[clamp(4rem,8vw,8rem)]">
+    <div className="relative mx-auto w-full max-w-[1280px] px-6">
       <SectionHeading
-        eyebrow="Why GenZRides"
-        title="The premium way to move"
-        sub="We obsess over the details other cab companies ignore."
+        eyebrow="Service Standards"
+        title="The details other cab companies skip"
+        sub="A ride is a small piece of your day. We treat it that way — verified people, fixed billing and a dispatch desk that answers."
       />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
         {WHY.map((w, i) => (
-          <Reveal key={w.title} delay={i * 0.1}>
+          <Reveal key={w.title} delay={i * 0.06} className={WHY_SPANS[i]}>
             <Motion.div
               {...cardHover}
-              className="h-full bg-white/5 backdrop-blur-lg rounded-[30px] border border-white/10 p-7 hover:border-green-500/40 hover:shadow-[0_0_35px_rgba(34,197,94,0.25)] transition-colors"
+              className="flex h-full flex-col rounded-[8px] border border-ed-rule bg-white p-7 transition-colors duration-200 hover:border-ed-ink-soft/50"
             >
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-green-500/25 to-emerald-600/25 border border-green-500/30 flex items-center justify-center mb-5">
-                <w.icon size={26} className="text-green-400" />
+              <div className="flex items-center justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-[6px] border border-ed-rule bg-ed-parchment">
+                  <w.icon size={22} className="text-ed-navy" />
+                </div>
+                <span className="font-editorial-mono text-[10px] uppercase tracking-[0.2em] text-ed-ink-soft/40">
+                  0{i + 1}
+                </span>
               </div>
-              <h3 className="font-display text-xl font-bold text-white mb-2.5">{w.title}</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">{w.desc}</p>
+              <h3 className="mt-5 font-editorial text-xl font-bold text-ed-ink">
+                {w.title}
+              </h3>
+              <p className="mt-2 font-editorial-body text-[14px] leading-[1.7] text-ed-ink-soft/80">
+                {w.desc}
+              </p>
             </Motion.div>
           </Reveal>
         ))}
@@ -67,71 +83,74 @@ export const WhyChooseUs = () => (
 );
 
 export const AboutSection = () => (
-  <section className="relative bg-black py-20 md:py-28 overflow-hidden">
+  <section className="relative overflow-hidden bg-white py-[clamp(4rem,8vw,8rem)]">
     <GlowBlobs />
-    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-      <Reveal className="relative order-2 lg:order-1">
-        <Motion.div
-          whileHover={{ scale: 1.02 }}
-          transition={{ type: "spring", stiffness: 200, damping: 22 }}
-          className="relative rounded-[30px] overflow-hidden border border-white/10 shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
-        >
-          <img
-            src={hero4}
-            alt="Joyful road trip with GenZRides"
-            loading="lazy"
-            className="w-full h-[420px] md:h-[520px] object-cover"
+    <div className="relative mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-10 px-6 lg:grid-cols-12 lg:items-center lg:gap-12">
+      <Reveal className="order-2 lg:order-1 lg:col-span-7">
+        <div className="relative">
+          <div
+            aria-hidden
+            className="absolute -right-2 -top-2 h-full w-full rounded-[8px] border border-ed-rule"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-          <div className="absolute bottom-5 left-5 right-5 flex items-center gap-4 bg-black/55 backdrop-blur-xl border border-white/10 rounded-2xl p-4">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shrink-0">
-              <MapPin size={22} className="text-white" />
+          <Motion.div
+            whileHover={{ y: -4 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="relative overflow-hidden rounded-[8px] border-[1.5px] border-ed-ink-soft"
+          >
+            <img
+              src={hero4}
+              alt="Joyful road trip with GenZRides"
+              loading="lazy"
+              className="h-[360px] w-full object-cover md:h-[480px]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-ed-ink/65 via-transparent to-transparent" />
+            <div className="absolute bottom-5 left-5 right-5 flex items-center gap-4 rounded-[6px] border border-white/20 bg-ed-ink/55 p-4 backdrop-blur-md">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border border-ed-gold/40 bg-ed-ink/40">
+                <MapPin size={20} className="text-ed-gold" />
+              </div>
+              <div>
+                <p className="font-editorial text-lg font-bold leading-tight text-white">
+                  120+ towns &amp; cities
+                </p>
+                <p className="font-editorial-body text-sm text-white/75">
+                  Across Tamil Nadu &amp; beyond
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="font-display text-lg font-bold text-white leading-tight">
-                120+ towns &amp; cities
-              </p>
-              <p className="text-gray-300 text-sm">Across Tamil Nadu &amp; beyond</p>
-            </div>
-          </div>
-        </Motion.div>
+          </Motion.div>
+        </div>
       </Reveal>
 
-      <div className="order-1 lg:order-2">
+      <div className="order-1 lg:order-2 lg:col-span-5">
         <Reveal>
-          <span className="inline-block px-4 py-1.5 rounded-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-semibold uppercase tracking-[0.2em] mb-5">
+          <span className="inline-flex items-center gap-3 font-editorial-mono text-[11px] font-medium uppercase tracking-[0.28em] text-ed-wine">
+            <span aria-hidden className="h-px w-8 bg-ed-wine" />
             About GenZRides
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight">
+          <h2 className="mt-4 font-editorial text-[2.25rem] font-bold leading-[1.15] tracking-[-0.02em] text-ed-ink">
             Born on the highways of Tamil Nadu
           </h2>
-          <p className="mt-5 text-gray-400 text-base sm:text-lg leading-relaxed">
+          <p className="mt-5 max-w-[62ch] font-editorial-body text-[16px] leading-[1.7] text-ed-ink-soft">
             From Trichy to every corner of the state, we&apos;ve spent years
             perfecting the art of the perfect ride — courteous chauffeurs,
             spotless cars and fares that never play games.
           </p>
-          <p className="mt-4 text-gray-400 text-base sm:text-lg leading-relaxed">
+          <p className="mt-4 max-w-[62ch] font-editorial-body text-[16px] leading-[1.7] text-ed-ink-soft">
             Whether it&apos;s a 4 AM airport run or a week-long temple trail,
             one booking puts a premium car and a professional driver at your door.
           </p>
-          <div className="flex flex-wrap gap-4 mt-8">
-            <Link to="/about">
-              <Motion.button
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                className="px-7 py-3.5 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold hover:shadow-[0_0_30px_rgba(34,197,94,0.5)] transition-all inline-flex items-center gap-2"
-              >
-                Our Story <ArrowRight size={18} />
-              </Motion.button>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              to="/about"
+              className="inline-flex items-center gap-2 rounded-[8px] bg-ed-ink px-6 py-3.5 font-editorial-body text-sm font-bold text-white transition-colors duration-200 hover:bg-ed-wine"
+            >
+              Our Story <ArrowRight size={16} />
             </Link>
-            <Link to="/vehicles">
-              <Motion.button
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                className="px-7 py-3.5 rounded-full bg-white/5 backdrop-blur-lg border border-white/15 text-white font-semibold hover:border-green-500/50 hover:text-green-300 transition-all"
-              >
-                Explore Fleet
-              </Motion.button>
+            <Link
+              to="/vehicles"
+              className="inline-flex items-center gap-2 rounded-[8px] border border-ed-ink-soft px-6 py-3.5 font-editorial-body text-sm font-bold text-ed-ink transition-colors duration-200 hover:bg-ed-parchment"
+            >
+              Explore Fleet
             </Link>
           </div>
         </Reveal>
@@ -161,30 +180,37 @@ const STEPS = [
   },
 ];
 
+const STEP_SPANS = ["lg:col-span-5", "lg:col-span-4", "lg:col-span-3"];
+
 export const HowItWorks = () => (
-  <section className="relative bg-gradient-to-b from-black via-slate-950 to-black py-20 md:py-28 overflow-hidden">
-    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+  <section className="relative overflow-hidden bg-ed-parchment py-[clamp(4rem,8vw,8rem)]">
+    <div className="relative mx-auto w-full max-w-[1280px] px-6">
       <SectionHeading
-        eyebrow="Effortless"
-        title="From search to backseat in 3 steps"
-        sub="Booking a premium cab takes less than a minute."
+        eyebrow="The Process"
+        title="From search to backseat in three steps"
+        sub="Booking a cab takes less than a minute — and the fare is fixed before you confirm."
       />
-      <div className="relative grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
-        <div aria-hidden className="hidden md:block absolute top-16 left-[18%] right-[18%] border-t-2 border-dashed border-green-500/30" />
+      <div className="relative grid grid-cols-1 gap-4 lg:grid-cols-12">
         {STEPS.map((s, i) => (
-          <Reveal key={s.n} delay={i * 0.12}>
+          <Reveal key={s.n} delay={i * 0.08} className={STEP_SPANS[i]}>
             <Motion.div
               {...cardHover}
-              className="relative h-full bg-white/5 backdrop-blur-lg rounded-[30px] border border-white/10 p-8 text-center hover:border-green-500/40 hover:shadow-[0_0_35px_rgba(34,197,94,0.25)] transition-colors"
+              className="relative flex h-full flex-col rounded-[8px] border border-ed-rule bg-white p-7 transition-colors duration-200 hover:border-ed-ink-soft/50"
             >
-              <span className="font-editorial text-6xl font-bold text-white/10 absolute top-5 right-7 select-none">
-                {s.n}
-              </span>
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center mx-auto mb-5 shadow-[0_0_30px_rgba(34,197,94,0.45)]">
-                <s.icon size={28} className="text-white" />
+              <div className="flex items-start justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-[6px] border border-ed-rule bg-ed-parchment">
+                  <s.icon size={22} className="text-ed-navy" />
+                </div>
+                <span className="font-editorial text-5xl font-bold leading-none text-ed-rule select-none">
+                  {s.n}
+                </span>
               </div>
-              <h3 className="font-display text-xl font-bold text-white mb-2.5">{s.title}</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">{s.desc}</p>
+              <h3 className="mt-6 font-editorial text-xl font-bold text-ed-ink">
+                {s.title}
+              </h3>
+              <p className="mt-2 font-editorial-body text-[14px] leading-[1.7] text-ed-ink-soft/80">
+                {s.desc}
+              </p>
             </Motion.div>
           </Reveal>
         ))}

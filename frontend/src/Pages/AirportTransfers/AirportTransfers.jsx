@@ -1,5 +1,5 @@
 import React from "react";
-import SEO from "../../components/SEO"
+import SEO from "../../components/SEO";
 import { localBusinessJsonLd, breadcrumbJsonLd } from "../../utils/StructuredData";
 import { motion as Motion } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -7,7 +7,7 @@ import { Plane, ArrowRight, Radar, Luggage, Clock3, BadgeCheck } from "lucide-re
 import PageHero from "../../Component/Landing/PageHero";
 import { Reveal, SectionHeading, GlowBlobs } from "../../Component/Landing/Reveal";
 import { cardHover } from "../../Component/Landing/motion";
-import { CoimbatoreAirport, TrichyAirport, MaduraiAirport,  hero10, ChennaiAirport, BangaloreAirport } from "../../assets/images";
+import { CoimbatoreAirport, TrichyAirport, MaduraiAirport, hero10, ChennaiAirport, BangaloreAirport } from "../../assets/images";
 
 const AIRPORTS = [
   {
@@ -55,15 +55,15 @@ const PERKS = [
 ];
 
 const AirportTransfers = () => (
-  <main className="bg-black text-white overflow-x-clip">
+  <main className="overflow-x-clip bg-white font-editorial-body text-ed-ink">
     <SEO
       title="Airport Taxi Transfers — Chennai, Bangalore, Coimbatore & More"
       description="Flight-tracked airport pickups and drops at MAA, BLR, CJB, TRZ and IXM. Meet-and-greet, 45 min free waiting, 24/7 service."
       keywords="Chennai airport taxi, one way airport drop, airport round trip taxi, airport pickup drop one way, Bangalore airport cab, airport transfer taxi, flight tracking cab"
       path="/airport-transfers"
-        jsonLd={localBusinessJsonLd}
-        breadcrumbs={breadcrumbJsonLd([{name:"Home",path:"/"},{name:"Airport Transfers",path:"/airport-transfers"}])}
-      />
+      jsonLd={localBusinessJsonLd}
+      breadcrumbs={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Airport Transfers", path: "/airport-transfers" }])}
+    />
     <PageHero
       eyebrow="Airport Transfers"
       title="Never miss a flight again"
@@ -71,96 +71,103 @@ const AirportTransfers = () => (
       img={hero10}
     />
 
-    <section className="relative py-14 sm:py-20">
+    <section className="relative overflow-hidden bg-white py-[clamp(3.5rem,7vw,6rem)]">
       <GlowBlobs />
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <div className="relative mx-auto w-full max-w-[1280px] px-6">
         <SectionHeading
           eyebrow="Airports Served"
           title="Five airports, one standard"
           sub="The same premium pickup experience at every terminal."
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {AIRPORTS.map((a, i) => (
-            <Reveal key={a.code} delay={(i % 3) * 0.1}>
+            <Reveal key={a.code} delay={(i % 3) * 0.08} className="h-full">
               <Motion.div
                 {...cardHover}
-                className="group relative h-80 sm:h-96 rounded-[30px] overflow-hidden bg-white/5 border border-white/10"
+                className="group relative flex h-80 flex-col overflow-hidden rounded-[8px] border border-ed-rule bg-white transition-colors duration-200 hover:border-ed-ink-soft/50 sm:h-96"
               >
-                <img
-                  src={a.img}
-                  alt={`${a.city} Airport taxi`}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-                <div className="absolute top-4 left-4 flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold tracking-widest">
-                    {a.code}
-                  </span>
-                  <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-green-500/40 text-green-400 text-[11px] font-semibold uppercase tracking-widest">
-                    {a.tag}
-                  </span>
-                </div>
-                <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6">
-                  <p className="flex items-center gap-1.5 text-green-400 text-xs font-semibold uppercase tracking-widest mb-1.5">
-                    <Plane size={13} /> {a.city} Airport Taxi
-                  </p>
-                  <p className="text-gray-300 text-sm leading-relaxed">{a.desc}</p>
-                  <div className="flex items-center gap-4 mt-3">
-                    <Link
-                      to={`/airport/${a.city.toLowerCase()}`}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-400 hover:text-green-300 transition-colors cursor-pointer"
-                    >
-                      View details
-                      <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-                    </Link>
-                    <Link
-                      to="/booking"
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-white group-hover:text-green-300 transition-colors"
-                    >
-                      Book airport cab
-                      <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-                    </Link>
+                <div className="relative flex-1 overflow-hidden">
+                  <img
+                    src={a.img}
+                    alt={`${a.city} Airport taxi`}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ed-ink/85 via-ed-ink/25 to-transparent" />
+                  <div className="absolute left-3 top-3 flex items-center gap-2">
+                    <span className="rounded-full border border-white/30 bg-ed-ink/55 px-2.5 py-1 font-editorial-mono text-[10px] font-bold tracking-[0.14em] text-white backdrop-blur-sm">
+                      {a.code}
+                    </span>
+                    <span className="rounded-full border border-ed-gold/50 bg-ed-ink/55 px-2.5 py-1 font-editorial-mono text-[9px] font-medium uppercase tracking-[0.12em] text-ed-gold backdrop-blur-sm">
+                      {a.tag}
+                    </span>
                   </div>
+                  <div className="absolute bottom-0 left-0 right-0 p-5">
+                    <p className="flex items-center gap-1.5 font-editorial-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ed-gold">
+                      <Plane size={12} /> {a.city} Airport Taxi
+                    </p>
+                    <p className="mt-1.5 font-editorial-body text-[13px] leading-[1.65] text-white/80">
+                      {a.desc}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 border-t border-ed-rule bg-white p-4">
+                  <Link
+                    to={`/airport/${a.city.toLowerCase()}`}
+                    className="inline-flex items-center gap-1.5 font-editorial-body text-[12px] font-bold text-ed-ink transition-colors duration-200 hover:text-ed-wine"
+                  >
+                    View details
+                    <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </Link>
+                  <Link
+                    to="/booking"
+                    className="ml-auto inline-flex items-center gap-1.5 rounded-[6px] bg-ed-ink px-3 py-1.5 font-editorial-body text-[12px] font-bold text-white transition-colors duration-200 hover:bg-ed-wine"
+                  >
+                    Book cab
+                  </Link>
                 </div>
               </Motion.div>
             </Reveal>
           ))}
 
           {/* CTA tile */}
-          <Reveal delay={0.2}>
+          <Reveal delay={0.2} className="h-full">
             <Motion.div
               {...cardHover}
-              className="h-80 sm:h-96 rounded-[30px] bg-gradient-to-br from-green-500/15 to-emerald-600/10 border border-green-500/30 backdrop-blur-lg p-6 sm:p-8 flex flex-col justify-center items-start"
+              className="relative flex h-80 flex-col justify-center overflow-hidden rounded-[8px] border border-ed-rule bg-ed-parchment/50 p-6 sm:h-96 sm:p-8"
             >
-              <span className="w-12 h-12 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-600 flex items-center justify-center mb-4 shadow-[0_0_25px_rgba(34,197,94,0.4)]">
-                <Plane size={22} className="text-white" />
+              <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-[6px] border border-ed-rule bg-white">
+                <Plane size={22} className="text-ed-navy" />
               </span>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
+              <h3 className="font-editorial text-2xl font-bold leading-tight text-ed-ink sm:text-[1.75rem]">
                 Flying tonight?
               </h3>
-              <p className="text-gray-300 text-sm mt-2 leading-relaxed">
+              <p className="mt-2 font-editorial-body text-sm leading-[1.7] text-ed-ink-soft/80">
                 Red-eye arrivals and 4 AM departures are our specialty. Book in under a minute.
               </p>
               <Link
                 to="/booking"
-                className="inline-flex items-center gap-2 mt-5 px-6 py-3 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-semibold hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all"
+                className="mt-5 inline-flex w-fit items-center gap-2 rounded-[6px] bg-ed-ink px-6 py-3 font-editorial-body text-sm font-bold text-white transition-colors duration-200 hover:bg-ed-wine"
               >
-                Book Now <ArrowRight size={16} />
+                Book now <ArrowRight size={16} />
               </Link>
             </Motion.div>
           </Reveal>
         </div>
 
         {/* Perks */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 mt-10 md:mt-14">
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 md:mt-14">
           {PERKS.map((p, i) => (
-            <Reveal key={p.title} delay={i * 0.08}>
-              <div className="bg-white/5 backdrop-blur-lg rounded-[24px] border border-white/10 p-5 sm:p-6 h-full hover:border-green-500/40 transition-colors">
-                <p.icon size={24} className="text-green-400 mb-3" />
-                <h3 className="font-display text-lg font-bold text-white">{p.title}</h3>
-                <p className="text-gray-400 text-sm mt-1.5 leading-relaxed">{p.desc}</p>
+            <Reveal key={p.title} delay={i * 0.07}>
+              <div className="flex h-full flex-col rounded-[8px] border border-ed-rule bg-white p-5 sm:p-6">
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-[6px] border border-ed-rule bg-ed-parchment">
+                  <p.icon size={20} className="text-ed-navy" />
+                </div>
+                <h3 className="font-editorial text-lg font-bold text-ed-ink">{p.title}</h3>
+                <p className="mt-1.5 font-editorial-body text-[13px] leading-[1.7] text-ed-ink-soft/80">
+                  {p.desc}
+                </p>
               </div>
             </Reveal>
           ))}

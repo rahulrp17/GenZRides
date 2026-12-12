@@ -6,12 +6,13 @@ import { useQuery } from "@tanstack/react-query";
 import {
   CarFront,
   Users,
-  Briefcase,
   Snowflake,
   Fuel,
   ShieldCheck,
   BadgeIndianRupee,
   Luggage,
+  ArrowRight,
+  Gauge,
 } from "lucide-react";
 import sedan from "../../assets/images/sedan.jpg";
 import innova from "../../assets/images/innova.jpg";
@@ -21,14 +22,12 @@ import { hero2 } from "../../assets/images";
 import { Link } from "react-router-dom";
 import { vehicleAPI } from "../../services/endpoints";
 import PageHero from "../../Component/Landing/PageHero";
-import { Reveal, GlowBlobs } from "../../Component/Landing/Reveal";
-
+import { Reveal, SectionHeading, GlowBlobs } from "../../Component/Landing/Reveal";
 
 const vehicles = [
   {
     name: "Sedan",
     image: sedan,
-    
     seats: "4 Seats",
     luggage: "3 Bags",
     ac: "AC",
@@ -67,7 +66,7 @@ const vehicles = [
     desc: "Premium luxury cab with spacious interiors.",
   },
   {
-    name:"Mini",
+    name: "Mini",
     image: hero2,
     seats: "4 Seats",
     luggage: "3 Bags",
@@ -75,27 +74,23 @@ const vehicles = [
     fuel: "Diesel",
     price: "₹12/km",
     desc: "Comfortable rides for city & outstation travel.",
-  }
+  },
 ];
 
 const imageForVehicle = (vehicle, fallback) => {
   if (vehicle?.image) return vehicle.image;
   const name = (vehicle?.name || fallback || "").toLowerCase();
-  if (name.includes("Innova Crysta") || name.includes("suv") || name.includes("Sedan") || name.includes("Tempo Traveller"))
+  if (name.includes("innova") || name.includes("suv") || name.includes("sedan") || name.includes("tempo traveller"))
     return innova;
   return sedan;
 };
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 80 },
+  hidden: { opacity: 0, y: 18 },
   visible: (i) => ({
     opacity: 1,
     y: 0,
-    transition: {
-      delay: i * 0.2,
-      duration: 0.8,
-      ease: "easeOut",
-    },
+    transition: { delay: Math.min(i, 5) * 0.06, duration: 0.42, ease: "easeOut" },
   }),
 };
 
@@ -105,93 +100,58 @@ const VehicleCard = ({ vehicle, index, isInView }) => (
     variants={cardVariants}
     initial="hidden"
     animate={isInView ? "visible" : "hidden"}
-    whileHover={{ y: -12, scale: 1.02 }}
-    className="group relative overflow-hidden rounded-[30px] border border-white/10 bg-white/5 backdrop-blur-lg shadow-2xl hover:shadow-[0_0_40px_rgba(34,197,94,0.25)]"
+    whileHover={{ y: -4 }}
+    transition={{ duration: 0.2, ease: "easeOut" }}
+    className="group flex h-full flex-col overflow-hidden rounded-[8px] border border-ed-rule bg-white transition-colors duration-200 hover:border-ed-ink-soft/50"
   >
-    {/* Image */}
-    <div className="relative overflow-hidden h-72">
+    <div className="relative h-64 overflow-hidden">
       <img
         src={vehicle.image}
         alt={vehicle.name}
         loading="lazy"
-        className="w-full h-full object-cover group-hover:scale-110 transition duration-700"
+        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
       />
-
-      {/* Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
-
-      {/* Price */}
-      {/* <div className="absolute top-4 right-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white px-4 py-2 rounded-full font-bold shadow-lg">
-        {vehicle.price}
-      </div>
-
-      {vehicle.perKm && (
-        <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md border border-white/15 text-gray-200 px-3 py-1.5 rounded-full text-xs font-semibold">
-          + {vehicle.perKm}
-        </div>
-      )} */}
-
-      {/* Vehicle Name */}
+      <div className="absolute inset-0 bg-gradient-to-t from-ed-ink/80 via-ed-ink/10 to-transparent" />
       <div className="absolute bottom-5 left-5 right-5">
-        <h3 className="font-display text-3xl font-bold text-white">
+        <h3 className="font-editorial text-2xl font-bold text-white">
           {vehicle.name}
         </h3>
-
-        <p className="text-gray-300 text-sm mt-1">{vehicle.desc}</p>
+        <p className="mt-1 font-editorial-body text-[13px] leading-[1.6] text-white/75">
+          {vehicle.desc}
+        </p>
       </div>
     </div>
 
-    {/* Details */}
-    <div className="p-6">
-      <div className="grid grid-cols-2 gap-4 mb-6">
-        <div className="flex items-center gap-2 text-gray-300">
-          <Users className="text-green-400" size={18} />
-          <span>{vehicle.seats}</span>
-        </div>
-
-        <div className="flex items-center gap-2 text-gray-300">
-          <Briefcase className="text-green-400" size={18} />
-          <span>{vehicle.luggage}</span>
-        </div>
-
-        <div className="flex items-center gap-2 text-gray-300">
-          <Snowflake className="text-green-400" size={18} />
-          <span>{vehicle.ac}</span>
-        </div>
-
-        <div className="flex items-center gap-2 text-gray-300">
-          <Fuel className="text-green-400" size={18} />
-          <esel>Diesel</esel>
-        </div>
+    <div className="flex flex-1 flex-col p-6">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+        {[
+          { icon: Users, label: vehicle.seats },
+          { icon: Luggage, label: vehicle.luggage },
+          { icon: Snowflake, label: vehicle.ac },
+          { icon: Fuel, label: "Diesel" },
+        ].map((row, i) => (
+          <div
+            key={i}
+            className="flex items-center gap-2 font-editorial-mono text-[10px] uppercase tracking-[0.1em] text-ed-ink-soft/80"
+          >
+            <row.icon size={15} className="text-ed-navy" />
+            <span>{row.label}</span>
+          </div>
+        ))}
       </div>
 
-      {/* Features */}
-      <div className="flex items-center gap-2 mb-5 text-sm text-gray-400">
-        <ShieldCheck className="text-green-400" size={18} />
-        Professional Driver Included
+      <div className="mt-4 flex items-center gap-2 border-t border-ed-rule pt-4 font-editorial-body text-[12.5px] text-ed-ink-soft/80">
+        <ShieldCheck size={15} className="shrink-0 text-ed-navy" />
+        Professional driver included
       </div>
 
-      {/* Button */}
-
-      <Motion.button
-        whileTap={{ scale: 0.95 }}
-        whileHover={{
-          scale: 1.03,
-          boxShadow: "0px 0px 25px rgba(34,197,94,0.5)",
-
-        }}
-        className="w-full py-3 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold flex items-center justify-center gap-2"
-
+      <Link
+        to="/booking"
+        className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[6px] bg-ed-ink px-5 py-3 font-editorial-body text-sm font-bold text-white transition-colors duration-200 hover:bg-ed-wine"
       >
-        <Link to="/booking" className="text-xl">
-          Book Your Ride
-        </Link>
-      </Motion.button>
-
+        Book your ride <ArrowRight size={15} />
+      </Link>
     </div>
-
-    {/* Floating Border Effect */}
-    <div className="absolute inset-0 rounded-[30px] border border-transparent group-hover:border-green-400/40 transition duration-500 pointer-events-none" />
   </Motion.div>
 );
 
@@ -218,42 +178,45 @@ const AttachVehicle = () => {
           luggage: `${v.luggage ?? 2} Bags`,
           ac: v.isAC ? "AC" : "Non-AC",
           fuel: "Petrol",
-          price: `₹${Number(v.oneWayBaseFare ?? 0).toLocaleString('en-IN')} base`,
-          perKm: v.oneWayPerKm != null || v.roundTripPerKm != null
-            ? `₹{v.oneWayPerKm ?? '—'}/km one-way · ₹{v.roundTripPerKm ?? '—'}/km round`
-            : null,
+          price: `₹${Number(v.oneWayBaseFare ?? 0).toLocaleString("en-IN")} base`,
+          perKm:
+            v.oneWayPerKm != null || v.roundTripPerKm != null
+              ? `₹${v.oneWayPerKm ?? "—"}/km one-way · ₹${v.roundTripPerKm ?? "—"}/km round`
+              : null,
           desc: v.description || "Chauffeur-driven comfort for every trip.",
         }))
       : vehicles;
 
   return (
-    <main className="bg-black text-white overflow-x-clip">
+    <main className="overflow-x-clip bg-white font-editorial-body text-ed-ink">
       <SEO
         title="Our Fleet — Sedan, SUV & Premium Cabs"
         description="Choose your perfect ride: AC sedans, spacious SUVs and premium cars with professional drivers. Upfront fares, Tamil Nadu-wide service."
         keywords="sedan taxi, SUV cab booking, one way drop cab, round trip sedan SUV taxi, premium cars hire, Innova taxi Tamil Nadu"
         path="/vehicles"
         jsonLd={localBusinessJsonLd}
-        breadcrumbs={breadcrumbJsonLd([{name:"Home",path:"/"},{name:"Our Fleet",path:"/vehicles"}])}
+        breadcrumbs={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Our Fleet", path: "/vehicles" }])}
       />
       <PageHero
         eyebrow="Our Fleet"
-        title="Choose Your Perfect Ride"
+        title="Choose your perfect ride"
         sub="Affordable rides, premium comfort, and professional drivers — crafted for your smooth travel experience."
         img={hero2}
       />
 
       <section
         ref={ref}
-        className="relative overflow-hidden py-16 md:py-24 px-4 sm:px-6"
+        className="relative overflow-hidden bg-white py-[clamp(3.5rem,7vw,6rem)]"
       >
-        {/* Glow Background */}
-        <div className="absolute top-0 left-0 w-72 h-72 bg-green-500/20 blur-[120px]" />
-        <div className="absolute bottom-0 right-0 w-72 h-72 bg-blue-500/20 blur-[120px]" />
+        <GlowBlobs />
+        <div className="relative mx-auto w-full max-w-[1280px] px-6">
+          <SectionHeading
+            eyebrow="Fleet index"
+            title="Cars chosen for the road ahead"
+            sub="Sedans for the city, spacious MUVs for the highway — every cabin air-conditioned and chauffeur-driven."
+          />
 
-        <div className="max-w-7xl mx-auto relative z-10">
-          {/* Vehicle Cards */}
-          <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-6 md:gap-8">
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {displayVehicles.map((vehicle, index) => (
               <VehicleCard
                 key={vehicle.name}
@@ -264,27 +227,26 @@ const AttachVehicle = () => {
             ))}
           </div>
 
-          {/* Bottom Section */}
-          <Reveal className="mt-16 md:mt-20 text-center">
-            <div className="inline-flex flex-wrap items-center justify-center gap-3 bg-white/5 border border-white/10 rounded-full px-6 py-3 text-gray-300 backdrop-blur-lg">
-              <CarFront className="text-green-400" />
-              Trusted by 10,000+ Happy Customers Across Tamil Nadu
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 text-sm text-gray-400">
-              <span className="inline-flex items-center gap-1.5">
-                <Luggage size={15} className="text-green-400" /> Ample luggage space
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Snowflake size={15} className="text-green-400" /> Climate-controlled cabins
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <BadgeIndianRupee size={15} className="text-green-400" /> Upfront fares
-              </span>
+          <Reveal className="mt-12">
+            <div className="flex flex-col gap-4 rounded-[8px] border border-ed-rule bg-ed-parchment/50 p-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3 font-editorial-body text-sm font-bold text-ed-ink">
+                <CarFront size={20} className="text-ed-navy" />
+                Trusted by 10,000+ happy customers across Tamil Nadu
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-editorial-mono text-[10px] uppercase tracking-[0.1em] text-ed-ink-soft/70">
+                <span className="inline-flex items-center gap-1.5">
+                  <Luggage size={13} className="text-ed-navy" /> Ample luggage space
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Gauge size={13} className="text-ed-navy" /> Climate-controlled
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <BadgeIndianRupee size={13} className="text-ed-navy" /> Upfront fares
+                </span>
+              </div>
             </div>
           </Reveal>
         </div>
-        <GlowBlobs />
       </section>
     </main>
   );

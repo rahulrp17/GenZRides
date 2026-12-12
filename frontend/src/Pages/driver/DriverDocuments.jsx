@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { FileText, Upload, CheckCircle, XCircle, Clock, AlertCircle, RefreshCw, Pencil } from 'lucide-react';
 import { driverAPI, driverUploadAPI } from '../../services/endpoints';
+import { CardSkeleton } from '../../components/shared/Skeleton';
 import ErrorState from '../../components/shared/ErrorState';
 import { motion as Motion } from 'framer-motion';
 
@@ -25,9 +26,32 @@ const validateFile = (file) => {
   return null;
 };
 
+/* Status palette on the editorial surface: amber = waiting, navy = in review,
+   deep green = cleared, red = rejected. */
+const tone = {
+  Pending: { icon: Clock, text: 'text-amber-700', wash: 'bg-amber-500/[0.08]', rule: 'border-amber-500/30' },
+  'Under Review': { icon: Clock, text: 'text-ed-navy', wash: 'bg-ed-navy/[0.06]', rule: 'border-ed-navy/25' },
+  Verified: { icon: CheckCircle, text: 'text-emerald-700', wash: 'bg-emerald-700/[0.07]', rule: 'border-emerald-700/25' },
+  Approved: { icon: CheckCircle, text: 'text-emerald-700', wash: 'bg-emerald-700/[0.07]', rule: 'border-emerald-700/25' },
+  Rejected: { icon: XCircle, text: 'text-red-700', wash: 'bg-red-700/[0.07]', rule: 'border-red-700/25' },
+};
+
+const Chip = ({ status, size = 'sm' }) => {
+  const cfg = tone[status] || tone.Pending;
+  const Icon = cfg.icon;
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-[3px] border px-1.5 py-0.5 text-[10px] font-semibold ${cfg.text} ${cfg.wash} ${cfg.rule}`}
+    >
+      <Icon size={size === 'sm' ? 11 : 13} />
+      {status}
+    </span>
+  );
+};
+
 const DriverDocuments = () => {
   const queryClient = useQueryClient();
-  const [_uploadProgress, setUploadProgress] = useState({});
+  const [, setUploadProgress] = useState({});
   const [uploadErrors, setUploadErrors] = useState({});
 
   const { data: profile, isLoading, isError, error } = useQuery({
@@ -62,7 +86,27 @@ const DriverDocuments = () => {
     },
   });
 
-  if (isError) return <ErrorState message={error?.message || 'Failed to load documents'} onRetry={() => queryClient.invalidateQueries({ queryKey: ['driverProfile'] })} />;
+  if (isError) {
+    return (
+      <ErrorState
+        message={error?.message || 'Failed to load documents'}
+        onRetry={() => queryClient.invalidateQueries({ queryKey: ['driverProfile'] })}
+      />
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="space-y-5">
+        <CardSkeleton />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[...Array(6)].map((_, i) => (
+            <CardSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const documents = profile?.data?.documents || {};
   const verificationStatus = documents.documentVerification || 'Pending';
@@ -87,20 +131,6 @@ const DriverDocuments = () => {
             ? 'Under Review'
             : 'Pending';
 
-  const statusConfig = {
-    Pending: { icon: Clock, color: 'text-amber-400', bg: 'bg-amber-500/10' },
-    'Under Review': { icon: Clock, color: 'text-sky-400', bg: 'bg-sky-500/10' },
-    Verified: { icon: CheckCircle, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-    Rejected: { icon: XCircle, color: 'text-red-400', bg: 'bg-red-500/10' },
-    Approved: { icon: CheckCircle, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-  };
-
-  const status = statusConfig[docsDisplay] || statusConfig.Pending;
-  const StatusIcon = status.icon;
-
-  const approvalCfg = statusConfig[approvalStatus] || statusConfig.Pending;
-  const ApprovalIcon = approvalCfg.icon;
-
   // Overall: admin approval turns everything Approved; a rejection
   // anywhere wins; otherwise mirror upload reality.
   const overallStatus =
@@ -114,8 +144,9 @@ const DriverDocuments = () => {
             ? approvalStatus
             : 'Pending';
 
-  const overallCfg = statusConfig[overallStatus] || statusConfig.Pending;
-  const OverallIcon = overallCfg.icon;
+  const overall = tone[overallStatus] || tone.Pending;
+  const OverallIcon = overall.icon;
+  const uploadedPct = Math.round((uploadedCount / documentTypes.length) * 100);
 
   const handleUpload = (doc) => {
     const error = validateFile(doc.file);
@@ -136,154 +167,233 @@ const DriverDocuments = () => {
     });
   };
 
-  if (isLoading) {
-    return <div className="space-y-6"><div className="h-8 bg-white/10 rounded-lg w-48 animate-pulse" /> <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{[...Array(6)].map((_, i) => <div key={i} className="bg-white/5 rounded-2xl p-6 shadow-sm border border-white/10 h-48 animate-pulse" />)}</div></div>;
-  }
+  const clearError = (key) => {
+    setUploadErrors((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
 
   return (
-    <Motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-5 sm:space-y-6 min-w-0">
-      <div>
-        <h1 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">Documents</h1>
-        <p className="text-xs sm:text-sm text-gray-400 mt-1">Verify your identity to start accepting rides.</p>
+    <Motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="min-w-0 space-y-5"
+    >
+      {/* Masthead — same shape as the dashboard, earnings and wallet pages. */}
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-ed-rule pb-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium text-ed-wine">Verification</p>
+          <h1 className="mt-0.5 font-editorial text-2xl font-semibold leading-tight text-ed-ink sm:text-[28px]">
+            Documents
+          </h1>
+          <p className="mt-1 text-[12px] text-ed-ink-soft/60">
+            Verify your identity to start accepting rides.
+          </p>
+        </div>
+        <Chip status={overallStatus} size="md" />
       </div>
 
-      {/* Overall verification status — hero panel */}
-      <div className="relative overflow-hidden rounded-[26px] border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.02] backdrop-blur-xl p-5 sm:p-6 shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
-        <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
-        <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 bg-emerald-500/10 blur-[90px] rounded-full" />
-        <div className="relative flex items-center gap-4">
-          <span className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0 border ${overallStatus === 'Approved' ? 'bg-emerald-500/15 border-emerald-500/30 shadow-[0_0_25px_rgba(16,185,129,0.25)]' : overallStatus === 'Rejected' ? 'bg-red-500/15 border-red-500/30' : 'bg-amber-500/15 border-amber-500/30'}`}>
-            <OverallIcon size={24} className={overallCfg.color} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-gray-500">Overall status</p>
-            <p className={`font-display text-lg sm:text-2xl font-bold tracking-tight truncate ${overallCfg.color}`}>
-              {overallStatus === 'Approved' ? 'Approved' : overallStatus}
-            </p>
+      {/* Status band: overall result, upload progress and the two admin flags
+          as one card instead of a floating glass hero. */}
+      <section className="relative overflow-hidden rounded-[10px] border border-ed-rule bg-ed-parchment px-5 py-5 min-w-0">
+        <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-ed-wine" />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-[8px] border ${overall.rule} ${overall.wash}`}>
+              <OverallIcon size={20} className={overall.text} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-ed-ink-soft/60">Overall status</p>
+              <p className={`font-editorial text-xl font-semibold leading-tight ${overall.text}`}>
+                {overallStatus}
+              </p>
+            </div>
           </div>
           {overallStatus === 'Approved' && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
-              <CheckCircle size={14} /> Ready to drive
+            <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-[5px] border border-emerald-700/25 bg-emerald-700/[0.07] px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+              <CheckCircle size={12} /> Ready to drive
             </span>
           )}
         </div>
 
-        {/* Upload progress */}
-        <div className="relative mt-4 sm:mt-5">
-          <div className="flex items-center justify-between text-[11px] sm:text-xs mb-1.5">
-            <span className="text-gray-400 font-medium">Documents uploaded</span>
-            <span className="text-white font-bold tabular-nums">{uploadedCount}/{documentTypes.length}</span>
+        <div className="mt-4">
+          <div className="mb-1.5 flex items-center justify-between text-[11px]">
+            <span className="text-ed-ink-soft/70">Documents uploaded</span>
+            <span className="font-semibold tabular-nums text-ed-ink">
+              {uploadedCount}/{documentTypes.length}
+            </span>
           </div>
-          <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div className="h-1.5 overflow-hidden rounded-full bg-ed-ink/10">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-green-400 transition-all duration-500 shadow-[0_0_12px_rgba(16,185,129,0.6)]"
-              style={{ width: `${Math.round((uploadedCount / documentTypes.length) * 100)}%` }}
+              className="h-full rounded-full bg-ed-wine transition-all duration-500"
+              style={{ width: `${uploadedPct}%` }}
             />
           </div>
         </div>
 
-        {/* Docs vs Approval — always 2 columns, wraps cleanly on phones */}
-        <div className="relative grid grid-cols-2 gap-2.5 sm:gap-3 mt-4 sm:mt-5">
-          <div className="flex items-center gap-2.5 sm:gap-3 bg-black/25 border border-white/10 rounded-2xl px-3.5 py-3 min-w-0">
-            <StatusIcon size={18} className={`${status.color} shrink-0`} />
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] uppercase tracking-[0.18em] text-gray-500 font-semibold">Docs</p>
-              <p className={`text-sm font-bold truncate ${status.color}`}>{docsDisplay}</p>
-            </div>
-            <span className="text-[11px] font-bold text-gray-400 tabular-nums shrink-0">
-              {uploadedCount}/{documentTypes.length}
-            </span>
-          </div>
-          <div className="flex items-center gap-2.5 sm:gap-3 bg-black/25 border border-white/10 rounded-2xl px-3.5 py-3 min-w-0">
-            <ApprovalIcon size={18} className={`${approvalCfg.color} shrink-0`} />
-            <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-[0.18em] text-gray-500 font-semibold">Approval</p>
-              <p className={`text-sm font-bold truncate ${approvalCfg.color}`}>{approvalStatus}</p>
-            </div>
-          </div>
-        </div>
-      </div>
+        <dl className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {[
+            { term: 'Docs', value: docsDisplay },
+            { term: 'Approval', value: approvalStatus },
+          ].map((row) => {
+            const cfg = tone[row.value] || tone.Pending;
+            const Icon = cfg.icon;
+            return (
+              <div
+                key={row.term}
+                className="flex min-w-0 items-center gap-2.5 rounded-[6px] border border-ed-rule bg-ed-canvas px-3.5 py-2.5"
+              >
+                <Icon size={14} className={`shrink-0 ${cfg.text}`} />
+                <div className="min-w-0 flex-1">
+                  <dt className="text-[10px] font-semibold text-ed-ink-soft/50">{row.term}</dt>
+                  <dd className={`mt-0.5 truncate text-[13px] font-semibold ${cfg.text}`}>
+                    {row.value}
+                  </dd>
+                </div>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
 
       {documents.rejectionReason && verificationStatus === 'Rejected' && (
-        <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-4 sm:p-5 flex gap-3">
-          <XCircle size={18} className="text-red-400 shrink-0 mt-0.5" />
+        <div className="flex gap-3 rounded-[10px] border border-red-700/25 bg-red-700/[0.05] p-4">
+          <XCircle size={18} className="mt-0.5 shrink-0 text-red-700" />
           <div className="min-w-0">
-            <p className="text-sm font-bold text-red-300">Rejection Reason</p>
-            <p className="text-sm text-red-300/80 mt-1 break-words">{documents.rejectionReason}</p>
-            <p className="text-xs text-red-400/60 mt-2">Fix the issue above and re-upload the document.</p>
+            <p className="text-[13px] font-semibold text-red-700">Rejection reason</p>
+            <p className="mt-1 break-words text-[12px] text-ed-ink-soft/80">
+              {documents.rejectionReason}
+            </p>
+            <p className="mt-2 text-[11px] text-ed-ink-soft/50">
+              Fix the issue above and re-upload the document.
+            </p>
           </div>
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+      {/* One bordered card per document. Thumbnails sit on a rule-bordered
+          frame; the footer action is a quiet outlined button. */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {documentTypes.map((doc) => {
           const hasDoc = documents[doc.key];
           const isUploading = uploadMutation.isPending && uploadMutation.variables?.type === doc.key;
           const error = uploadErrors[doc.key];
 
           return (
-            <div key={doc.key} className="group relative overflow-hidden bg-white/[0.04] backdrop-blur-lg rounded-[24px] p-5 border border-white/10 hover:border-emerald-500/30 transition-colors">
-              <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-              <div className="flex items-center gap-3 mb-4">
-                <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${hasDoc ? 'bg-emerald-500/15 border-emerald-500/30' : 'bg-white/5 border-white/10 group-hover:border-emerald-500/25'}`}>
-                  <FileText size={18} className={hasDoc ? 'text-emerald-400' : 'text-gray-500'} />
-                </span>
-                <h3 className="font-semibold text-white text-sm sm:text-[15px] leading-snug">{doc.label}</h3>
+            <section
+              key={doc.key}
+              className="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-ed-rule bg-ed-canvas"
+            >
+              <div className="flex items-center justify-between gap-2 border-b border-ed-rule px-4 py-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[5px] border border-ed-rule bg-ed-parchment/60">
+                    <FileText size={15} className="text-ed-ink-soft/50" />
+                  </span>
+                  <h2 className="truncate text-[13px] font-semibold text-ed-ink">{doc.label}</h2>
+                </div>
+                {hasDoc ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-[3px] border border-ed-rule bg-ed-parchment/60 px-1.5 py-0.5 text-[10px] font-semibold text-ed-ink-soft/80">
+                    <CheckCircle size={11} /> Uploaded
+                  </span>
+                ) : (
+                  <Chip status="Pending" />
+                )}
               </div>
 
-              {hasDoc ? (
-                <div className="space-y-3">
-                  <div className="relative overflow-hidden rounded-xl border border-white/10">
-                    <img src={hasDoc} alt={doc.label} loading="lazy" className="w-full h-32 sm:h-36 object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-                    <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/70 backdrop-blur text-emerald-300 border border-emerald-500/30">
-                      <CheckCircle size={12} /> Uploaded
+              <div className="flex flex-1 flex-col gap-3 p-4">
+                {hasDoc ? (
+                  <>
+                    <a
+                      href={hasDoc}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block overflow-hidden rounded-[6px] border border-ed-rule bg-ed-parchment/40"
+                    >
+                      <img
+                        src={hasDoc}
+                        alt={doc.label}
+                        loading="lazy"
+                        className="h-32 w-full object-cover transition-transform duration-500 hover:scale-[1.03] sm:h-36"
+                      />
+                    </a>
+                    <div className="mt-auto flex justify-end">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[5px] border border-ed-rule bg-ed-canvas px-3 py-1.5 text-[11px] font-semibold text-ed-ink-soft transition-colors hover:bg-ed-parchment hover:text-ed-ink">
+                        <Pencil size={11} /> Replace
+                        <input
+                          type="file"
+                          accept={doc.accept}
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) handleUpload({ key: doc.key, file });
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </>
+                ) : error ? (
+                  <>
+                    <div className="flex items-start gap-2 rounded-[6px] border border-red-700/25 bg-red-700/[0.05] p-2.5 text-[12px] text-red-700">
+                      <AlertCircle size={13} className="mt-0.5 shrink-0" />
+                      <span className="flex-1">{error}</span>
+                    </div>
+                    <div className="mt-auto flex gap-2">
+                      <label className="flex-1 cursor-pointer">
+                        <span className="flex items-center justify-center gap-1.5 rounded-[5px] border border-dashed border-red-700/35 px-3 py-2 text-[11px] font-semibold text-red-700 transition-colors hover:border-red-700/60">
+                          <RefreshCw size={12} /> Retry
+                        </span>
+                        <input
+                          type="file"
+                          accept={doc.accept}
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              clearError(doc.key);
+                              handleUpload({ key: doc.key, file });
+                            }
+                          }}
+                        />
+                      </label>
+                      <button
+                        onClick={() => clearError(doc.key)}
+                        className="rounded-[5px] border border-ed-rule px-3 py-2 text-[11px] font-semibold text-ed-ink-soft transition-colors hover:bg-ed-parchment hover:text-ed-ink"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <label className="block cursor-pointer">
+                    <span className="flex flex-col items-center justify-center rounded-[6px] border border-dashed border-ed-rule px-4 py-6 text-center transition-colors hover:border-ed-wine/40 hover:bg-ed-parchment/40">
+                      <Upload size={20} className="mb-2 text-ed-ink-soft/40" />
+                      <span className="text-[12px] font-medium text-ed-ink-soft">Click to upload</span>
+                      <span className="mt-1 text-[10px] text-ed-ink-soft/50">JPG, PNG, WEBP (max 5MB)</span>
                     </span>
-                  </div>
-                  <div className="flex items-center justify-end gap-2">
-                    <label className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-gray-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:text-white hover:border-white/20 cursor-pointer transition">
-                      <Pencil size={12} /> Replace
-                      <input type="file" accept={doc.accept} className="hidden"
-                        onChange={(e) => { const file = e.target.files?.[0]; if (file) handleUpload({ key: doc.key, file }); e.target.value = ''; }} />
-                    </label>
-                  </div>
-                </div>
-              ) : error ? (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-sm text-red-400 bg-red-500/10 rounded-lg p-3">
-                    <AlertCircle size={14} />
-                    <span className="flex-1">{error}</span>
-                  </div>
-                  <div className="flex gap-2">
-                    <label className="flex-1 cursor-pointer">
-                      <div className="border-2 border-dashed border-red-500/30 rounded-lg p-3 text-center hover:border-red-400 transition text-sm text-red-400">
-                        <RefreshCw size={14} className="mx-auto mb-1" />
-                        Retry
-                      </div>
-                      <input type="file" accept={doc.accept} className="hidden"
-                        onChange={(e) => { const file = e.target.files?.[0]; if (file) { setUploadErrors((prev) => { const next = { ...prev }; delete next[doc.key]; return next }); handleUpload({ key: doc.key, file }); } }} />
-                    </label>
-                    <button onClick={() => setUploadErrors((prev) => { const next = { ...prev }; delete next[doc.key]; return next })} className="px-3 py-2 text-sm text-gray-400 hover:text-gray-300 border border-white/10 rounded-lg">Dismiss</button>
-                  </div>
-                </div>
-              ) : (
-                <label className="block cursor-pointer">
-                  <div className="border-2 border-dashed border-white/10 rounded-2xl p-5 sm:p-6 text-center hover:border-emerald-500/50 hover:bg-emerald-500/[0.04] transition-all">
-                    <Upload size={22} className="mx-auto text-gray-500 mb-2" />
-                    <p className="text-sm font-medium text-gray-300">Click to upload</p>
-                    <p className="text-[11px] text-gray-500 mt-1">JPG, PNG, WEBP (max 5MB)</p>
-                  </div>
-                  <input type="file" accept={doc.accept} className="hidden"
-                    onChange={(e) => { const file = e.target.files?.[0]; if (file) handleUpload({ key: doc.key, file }); }} />
-                </label>
-              )}
+                    <input
+                      type="file"
+                      accept={doc.accept}
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleUpload({ key: doc.key, file });
+                      }}
+                    />
+                  </label>
+                )}
 
-              {isUploading && (
-                <div className="mt-3 flex items-center justify-center gap-2 text-xs text-gray-400">
-                  <span className="w-3.5 h-3.5 border-2 border-white/20 border-t-indigo-400 rounded-full animate-spin" />
-                  Uploading...
-                </div>
-              )}
-            </div>
+                {isUploading && (
+                  <p className="flex items-center justify-center gap-2 text-[11px] text-ed-ink-soft/60">
+                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-ed-rule border-t-ed-wine" />
+                    Uploading…
+                  </p>
+                )}
+              </div>
+            </section>
           );
         })}
       </div>

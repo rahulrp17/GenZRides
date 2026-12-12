@@ -114,9 +114,9 @@ const CarTypePage = () => {
   };
 
   return (
-    <main className="bg-black text-white overflow-x-clip">
+    <main className="overflow-x-clip bg-white font-editorial-body text-ed-ink">
       <SEO noindex title="Choose Your Car" description="Pick your Sedan, SUV or premium cab with live upfront fares for your exact route." path="/booking/vehicles" />
-      <Navbar />
+      <Navbar variant="editorial" />
       <PageHero
         eyebrow="Step 2 of 3 — Car Type"
         title="Choose your car"
@@ -124,41 +124,53 @@ const CarTypePage = () => {
         img={hero4}
       />
 
-      <section className="relative py-14 md:py-20">
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-10">
-          <Link to="/booking" className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-green-400 mb-8 transition-colors">
+      <section className="relative bg-white py-[clamp(3.5rem,7vw,6rem)]">
+        <div className="relative mx-auto max-w-[1280px] px-6">
+          <Link
+            to="/booking"
+            className="mb-8 inline-flex items-center gap-1.5 font-editorial-body text-sm font-bold text-ed-ink-soft transition-colors duration-200 hover:text-ed-wine"
+          >
             <ArrowLeft size={16} /> Back to trip details
           </Link>
 
           {draft && (
-            <div className="flex flex-wrap items-center gap-2 text-sm text-gray-300 bg-white/5 border border-white/10 rounded-2xl px-5 py-3.5 mb-8">
+            <div className="mb-8 flex flex-wrap items-center gap-2 rounded-[8px] border border-ed-rule bg-ed-parchment/60 px-5 py-3.5 font-editorial-body text-sm text-ed-ink-soft">
               <span className="truncate">{draft.pickup?.address}</span>
-              <ArrowRight size={15} className="text-green-400 shrink-0" />
+              <ArrowRight size={15} className="shrink-0 text-ed-wine" />
               <span className="truncate">{draft.drop?.address}</span>
-              <span className="ml-auto text-xs text-gray-500 shrink-0">{draft.tripType}</span>
+              <span className="ml-auto shrink-0 font-editorial-mono text-[10px] uppercase tracking-[0.14em] text-ed-ink-soft/60">
+                {draft.tripType}
+              </span>
             </div>
           )}
 
           {loading ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="bg-white/5 rounded-[30px] border border-white/10 overflow-hidden animate-pulse">
-                  <div className="h-52 bg-white/10" />
-                  <div className="p-6 space-y-3">
-                    <div className="h-5 bg-white/10 rounded w-2/3" />
-                    <div className="h-6 bg-white/10 rounded w-1/3" />
+                <div
+                  key={i}
+                  className="animate-pulse overflow-hidden rounded-[8px] border border-ed-rule bg-white"
+                >
+                  <div className="h-52 bg-ed-parchment" />
+                  <div className="space-y-3 p-6">
+                    <div className="h-5 w-2/3 rounded bg-ed-parchment" />
+                    <div className="h-6 w-1/3 rounded bg-ed-parchment" />
                   </div>
                 </div>
               ))}
             </div>
           ) : vehicles.length === 0 ? (
-            <div className="bg-white/5 border border-white/10 rounded-[30px] p-10 text-center max-w-lg mx-auto">
-              <CarFront size={36} className="mx-auto mb-3 text-green-400" />
-              <p className="text-white font-semibold">No vehicles available right now</p>
-              <p className="text-gray-400 text-sm mt-1">Please try again in a moment.</p>
+            <div className="mx-auto max-w-lg rounded-[8px] border border-ed-rule bg-white p-10 text-center">
+              <CarFront size={36} className="mx-auto mb-3 text-ed-navy" />
+              <p className="font-editorial text-lg font-bold text-ed-ink">
+                No vehicles available right now
+              </p>
+              <p className="mt-1 font-editorial-body text-sm text-ed-ink-soft/70">
+                Please try again in a moment.
+              </p>
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {vehicles.map((v, i) => {
                 const fare = fares[v._id];
                 const isSelected = selected === v._id;
@@ -167,57 +179,82 @@ const CarTypePage = () => {
                     <Motion.div
                       {...cardHover}
                       onClick={() => handleSelect(v)}
-                      className={`relative bg-white/5 backdrop-blur-lg rounded-[30px] border-2 overflow-hidden cursor-pointer transition-colors ${
-                        isSelected ? "border-green-500 shadow-[0_0_35px_rgba(34,197,94,0.3)]" : "border-white/10 hover:border-white/25"
+                      className={`relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[8px] border bg-white transition-colors duration-200 ${
+                        isSelected
+                          ? "border-ed-wine"
+                          : "border-ed-rule hover:border-ed-ink-soft/50"
                       }`}
                     >
                       {isSelected && (
-                        <div className="absolute top-4 right-4 z-10 w-7 h-7 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center shadow-lg">
-                          <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                        <div className="absolute right-4 top-4 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-ed-wine shadow-sm">
+                          <svg
+                            className="h-4 w-4 text-white"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={3}
+                          >
                             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                           </svg>
                         </div>
                       )}
                       <div className="relative h-52 overflow-hidden">
-                        <img src={imageFor(v)} alt={v.name} loading="lazy" className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                        <p className="absolute bottom-4 left-5 font-display text-2xl font-bold text-white">{v.name}</p>
+                        <img src={imageFor(v)} alt={v.name} loading="lazy" className="h-full w-full object-cover" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-ed-ink/80 via-ed-ink/10 to-transparent" />
+                        <p className="absolute bottom-4 left-5 font-editorial text-2xl font-bold text-white">
+                          {v.name}
+                        </p>
                         {v.isAC && (
-                          <span className="absolute bottom-4 right-4 inline-flex items-center gap-1 bg-black/60 border border-blue-400/40 text-blue-300 text-[11px] font-semibold px-2.5 py-1 rounded-full">
+                          <span className="absolute bottom-4 right-4 inline-flex items-center gap-1 rounded-full border border-white/30 bg-ed-ink/55 px-2.5 py-1 font-editorial-mono text-[10px] uppercase tracking-[0.12em] text-white backdrop-blur-sm">
                             <Snowflake size={11} /> AC
                           </span>
                         )}
                       </div>
-                      <div className="p-5">
-                        <div className="flex items-center gap-4 text-sm text-gray-300 mb-3">
-                          <span className="inline-flex items-center gap-1.5"><Users size={15} className="text-green-400" /> {v.seats}{""} Seats</span>
-                          <span className="inline-flex items-center gap-1.5"><Luggage size={15} className="text-green-400" /> {v.luggage}{""} Bags</span>
+                      <div className="flex flex-1 flex-col p-5">
+                        <div className="mb-3 flex items-center gap-4 font-editorial-mono text-[10px] uppercase tracking-[0.12em] text-ed-ink-soft/70">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Users size={14} className="text-ed-navy" /> {v.seats} seats
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <Luggage size={14} className="text-ed-navy" /> {v.luggage} bags
+                          </span>
                         </div>
-                        <div className="border-t border-white/10 pt-3 min-h-[44px] flex items-center">
+                        <div className="flex min-h-[44px] items-center border-t border-ed-rule pt-3">
                           {estimatingId === v._id ? (
-                            <span className="inline-flex items-center gap-2 text-sm text-gray-400">
-                              <Loader2 size={15} className="animate-spin text-green-400" /> Calculating fare…
+                            <span className="inline-flex items-center gap-2 font-editorial-body text-sm text-ed-ink-soft/70">
+                              <Loader2 size={15} className="animate-spin text-ed-navy" /> Calculating fare…
                             </span>
                           ) : fare ? (
-                            <p className="text-xl font-bold text-green-400">
-                              ₹{fare.estimatedFare.toLocaleString('en-IN')}
-                              <span className="text-xs font-normal text-gray-500 ml-2">{fare.distance?.toFixed(1)} km · {formatTripDuration(fare.duration)}</span>
+                            <p className="font-editorial text-xl font-bold tabular-nums text-ed-ink">
+                              ₹{fare.estimatedFare.toLocaleString("en-IN")}
+                              <span className="ml-2 font-editorial-mono text-[10px] uppercase tracking-[0.1em] text-ed-ink-soft/60">
+                                {fare.distance?.toFixed(1)} km · {formatTripDuration(fare.duration)}
+                              </span>
                             </p>
                           ) : (
-                            <p className="text-sm text-gray-400">Tap to calculate fare</p>
+                            <p className="font-editorial-body text-sm text-ed-ink-soft/60">
+                              Tap to calculate fare
+                            </p>
                           )}
                         </div>
                         <Motion.button
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.97 }}
-                          onClick={(e) => { e.stopPropagation(); handleBookNow(v); }}
+                          whileHover={{ y: -1 }}
+                          whileTap={{ y: 1 }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleBookNow(v);
+                          }}
                           disabled={estimatingId === v._id || bookingNowId === v._id}
-                          className="mt-4 w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-semibold hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all disabled:opacity-50"
+                          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[6px] bg-ed-ink px-6 py-3 font-editorial-body text-sm font-bold text-white transition-colors duration-200 hover:bg-ed-wine disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {bookingNowId === v._id ? (
-                            <><Loader2 size={16} className="animate-spin" /> Booking…</>
+                            <>
+                              <Loader2 size={16} className="animate-spin" /> Booking…
+                            </>
                           ) : (
-                            <>Book Now <ArrowRight size={16} /></>
+                            <>
+                              Book Now <ArrowRight size={16} />
+                            </>
                           )}
                         </Motion.button>
                       </div>
@@ -229,7 +266,7 @@ const CarTypePage = () => {
           )}
         </div>
       </section>
-      <Footer />
+      <Footer variant="editorial" />
     </main>
   );
 };

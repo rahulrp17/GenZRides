@@ -1,20 +1,35 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Users, Car, Calendar, DollarSign, TrendingUp, Clock, Star, Wallet, Zap, Bell } from 'lucide-react';
+import { Bell, ArrowRight, TrendingUp, CheckCircle2, XCircle, Clock } from 'lucide-react';
 import { motion as Motion } from 'framer-motion';
 import { useSocket } from '../../Context/SocketContext';
 import { adminAPI } from '../../services/endpoints';
 import { CardSkeleton } from '../../components/shared/Skeleton';
 import ErrorState from '../../components/shared/ErrorState';
-import StatsCard from '../../components/shared/StatsCard';
 
-// Recharts ships in its own chunk — same pattern as the driver dashboard.
+// Recharts/ECharts ships in its own chunk — same pattern as the driver dashboard.
 const AdminCharts = lazy(() => import('../../components/charts/AdminCharts'));
 
 const ChartsFallback = () => (
-  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
     {[1, 2].map((i) => <CardSkeleton key={i} />)}
+  </div>
+);
+
+/* One KPI cell: a label, a large figure, and a quiet hint. The hint replaces
+   the three separate label/value ledgers (People / Bookings / Revenue) that
+   restated these same numbers a second time further down the page. */
+const Kpi = ({ label, value, hint, tone = 'text-ed-ink', icon: Icon }) => (
+  <div className="px-4 py-4 min-w-0">
+    <div className="flex items-center justify-between gap-2">
+      <p className="text-[11px] text-ed-ink-soft/60 truncate">{label}</p>
+      {Icon && <Icon size={14} className="shrink-0 text-ed-ink-soft/30" />}
+    </div>
+    <p className={`font-editorial text-2xl sm:text-[26px] font-semibold leading-tight tabular-nums mt-1.5 ${tone}`}>
+      {value}
+    </p>
+    {hint && <p className="text-[10px] text-ed-ink-soft/50 mt-1 truncate">{hint}</p>}
   </div>
 );
 
@@ -54,38 +69,150 @@ const AdminDashboard = () => {
 
   if (isError) return <ErrorState message={error?.message || 'Failed to load dashboard'} />;
 
-  const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+  const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+  const n = (v) => Number(v || 0);
 
-  const statGrid = (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <StatsCard icon={Users} label="Total Customers" value={stats.totalCustomers || 0} color="indigo" />
-      <StatsCard icon={Car} label="Total Drivers" value={stats.totalDrivers || 0} color="emerald" />
-      <StatsCard icon={Calendar} label="Total Bookings" value={stats.totalBookings || 0} color="blue" />
-      <StatsCard icon={Zap} label="Instant Accepted Revenue" value={inr(stats.instantAcceptedRevenue)} color="emerald" />
-      <StatsCard icon={Wallet} label="Customer Accepted Revenue" value={inr(stats.customerAcceptedRevenue)} color="indigo" />
-      <StatsCard icon={DollarSign} label="Total Revenue" value={inr(stats.totalRevenue)} color="amber" />
-      <StatsCard icon={Clock} label="Instant Pending" value={stats.instantPending ?? 0} color="amber" />
-      <StatsCard icon={Bell} label="Customer Pending" value={stats.customerPending ?? 0} color="purple" />
-      <StatsCard icon={TrendingUp} label="Total Pending" value={stats.pendingBookings || 0} color="blue" />
-      <StatsCard icon={Clock} label="Pending Drivers" value={stats.pendingDrivers || 0} color="amber" />
-      <StatsCard icon={Star} label="Completed Bookings" value={stats.completedBookings || 0} color="emerald" />
-      <StatsCard icon={Wallet} label="Cancelled Bookings" value={stats.cancelledBookings || 0} color="rose" />
-    </div>
-  );
+  const today = new Date().toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const completed = n(stats.completedBookings);
+  const avgPerRide = completed > 0 ? Math.round(n(stats.totalRevenue) / completed) : 0;
+  const needsAction = n(stats.instantPending) + n(stats.customerPending) + n(stats.pendingDrivers);
 
   return (
-    <Motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-white tracking-tight">Admin Dashboard</h1>
-        <p className="text-sm text-slate-200/80 mt-1">Overview of your platform performance.</p>
+    <Motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="space-y-5"
+    >
+      {/* Masthead */}
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-ed-rule pb-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium text-ed-wine">Operations overview</p>
+          <h1 className="font-editorial text-2xl sm:text-[28px] font-semibold text-ed-ink leading-tight mt-0.5">
+            Dashboard
+          </h1>
+        </div>
+        <p className="text-[11px] text-ed-ink-soft/60 tabular-nums">{today}</p>
       </div>
 
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => <CardSkeleton key={i} />)}
+          {[1, 2, 3, 4, 5, 6].map((i) => <CardSkeleton key={i} />)}
         </div>
       ) : (
-        statGrid
+        <>
+          {/* KPI band: the four numbers an operator checks first */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-[10px] border border-ed-rule bg-ed-canvas divide-y divide-ed-rule lg:divide-y-0 lg:divide-x">
+            <Kpi
+              label="Revenue collected"
+              value={inr(stats.totalRevenue)}
+              hint={`Avg ${inr(avgPerRide)} per completed ride`}
+              icon={TrendingUp}
+            />
+            <Kpi
+              label="Total bookings"
+              value={n(stats.totalBookings).toLocaleString('en-IN')}
+              hint={`${n(stats.totalCustomers)} customers · ${n(stats.totalDrivers)} drivers`}
+              icon={Clock}
+            />
+            <Kpi
+              label="Completed"
+              value={completed.toLocaleString('en-IN')}
+              tone="text-emerald-700"
+              hint={`${n(stats.pendingBookings)} still open`}
+              icon={CheckCircle2}
+            />
+            <Kpi
+              label="Cancelled"
+              value={n(stats.cancelledBookings).toLocaleString('en-IN')}
+              tone={n(stats.cancelledBookings) > 0 ? 'text-red-700' : 'text-ed-ink'}
+              hint="Across every trip type"
+              icon={XCircle}
+            />
+          </div>
+
+          {/* Revenue masthead + live queue */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] gap-4 min-w-0">
+            <section className="relative overflow-hidden rounded-[10px] border border-ed-rule bg-ed-parchment px-5 py-5 sm:px-6 min-w-0">
+              <span
+                aria-hidden
+                className="absolute inset-y-0 left-0 w-1 bg-ed-wine"
+              />
+              <p className="text-[11px] font-medium text-ed-ink-soft/70">
+                Total revenue collected
+              </p>
+              <p className="font-editorial text-4xl sm:text-5xl font-semibold text-ed-ink leading-none mt-2 tabular-nums">
+                {inr(stats.totalRevenue)}
+              </p>
+              <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-[12px]">
+                {[
+                  { label: 'Instant bookings', value: inr(stats.instantAcceptedRevenue) },
+                  { label: 'Customer bookings', value: inr(stats.customerAcceptedRevenue) },
+                ].map((r) => (
+                  <div key={r.label} className="min-w-0">
+                    <dt className="text-ed-ink-soft/60 truncate">{r.label}</dt>
+                    <dd className="font-editorial text-[15px] font-semibold text-ed-ink tabular-nums mt-0.5 truncate">
+                      {r.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            {/* Queue panel — carries its own actions so the "Jump to" grid
+                (which duplicated the sidebar) could be removed. */}
+            <section className="rounded-[10px] border border-ed-rule bg-ed-canvas overflow-hidden min-w-0">
+              <div className="flex items-center justify-between gap-3 border-b border-ed-rule px-4 py-3">
+                <h2 className="font-editorial text-[15px] font-semibold text-ed-ink leading-none">
+                  Requests waiting
+                </h2>
+                <Bell size={15} className="shrink-0 text-ed-ink-soft/40" />
+              </div>
+              <div className="divide-y divide-ed-rule/70">
+                {[
+                  { label: 'Instant requests', value: n(stats.instantPending), link: '/admin/instant-bookings/requests' },
+                  { label: 'Customer requests', value: n(stats.customerPending), link: '/admin/booking-requests' },
+                  { label: 'Driver approvals', value: n(stats.pendingDrivers), link: '/admin/drivers' },
+                ].map((r) => (
+                  <Link
+                    key={r.label}
+                    to={r.link}
+                    className="group flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-[#faf9f5]"
+                  >
+                    <span className="min-w-0 truncate text-[12px] text-ed-ink-soft/70">
+                      {r.label}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2">
+                      <span
+                        className={`font-editorial text-[15px] font-semibold tabular-nums ${
+                          r.value > 0 ? 'text-ed-wine' : 'text-ed-ink-soft/40'
+                        }`}
+                      >
+                        {r.value}
+                      </span>
+                      <ArrowRight
+                        size={13}
+                        className="text-ed-ink-soft/20 transition-colors group-hover:text-ed-wine"
+                      />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+              <div className="border-t border-ed-rule bg-ed-parchment/40 px-4 py-2.5">
+                <p className="text-[11px] text-ed-ink-soft/70">
+                  {needsAction > 0
+                    ? `${needsAction} item${needsAction === 1 ? '' : 's'} need a decision.`
+                    : 'Queue is clear.'}
+                </p>
+              </div>
+            </section>
+          </div>
+        </>
       )}
 
       {/* Live charts from dashboard stats */}
@@ -94,28 +221,6 @@ const AdminDashboard = () => {
           <AdminCharts stats={stats} />
         </Suspense>
       )}
-
-      {/* Quick Links */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {[
-          { title: 'Instant Bookings', desc: 'Live guest bookings without an account', link: '/admin/instant-bookings', color: 'from-emerald-500/20 to-teal-500/20', border: 'hover:border-emerald-500/30' },
-          { title: 'Manage Customers', desc: 'View, block, or unblock customers', link: '/admin/customers', color: 'from-indigo-500/20 to-violet-500/20', border: 'hover:border-violet-500/30' },
-          { title: 'Manage Drivers', desc: 'Approve, reject, or manage drivers', link: '/admin/drivers', color: 'from-emerald-500/20 to-teal-500/20', border: 'hover:border-emerald-500/30' },
-          { title: 'Manage Vehicles', desc: 'Add, edit, or remove vehicle types', link: '/admin/vehicles', color: 'from-amber-500/20 to-orange-500/20', border: 'hover:border-amber-500/30' },
-          { title: 'Bookings', desc: 'View and manage all bookings', link: '/admin/bookings', color: 'from-blue-500/20 to-cyan-500/20', border: 'hover:border-blue-500/30' },
-          { title: 'Withdrawals', desc: 'Process driver withdrawal requests', link: '/admin/withdrawals', color: 'from-rose-500/20 to-pink-500/20', border: 'hover:border-rose-500/30' },
-          { title: 'Reviews', desc: 'Moderate customer reviews', link: '/admin/reviews', color: 'from-purple-500/20 to-fuchsia-500/20', border: 'hover:border-purple-500/30' },
-        ].map((item) => (
-          <Link
-            key={item.link}
-            to={item.link}
-            className={`bg-gradient-to-r ${item.color} backdrop-blur-lg rounded-[30px] border border-white/10 p-6 text-white transition-all ${item.border} hover:shadow-[0_0_25px_rgba(34,197,94,0.1)]`}
-          >
-            <h3 className="font-semibold text-lg">{item.title}</h3>
-            <p className="text-sm text-gray-400 mt-1">{item.desc}</p>
-          </Link>
-        ))}
-      </div>
     </Motion.div>
   );
 };

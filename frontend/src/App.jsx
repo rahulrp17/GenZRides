@@ -2,6 +2,7 @@ import "./App.css";
 import React, { Suspense, lazy, useEffect } from "react";
 import LoadingPage from "./components/shared/LoadingPage";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 import { trackPageview } from "./utils/analytics";
 import CookieBanner from "./components/CookieBanner";
 import SessionResume from "./components/SessionResume";
@@ -101,6 +102,37 @@ const RouteTracker = () => {
   return null;
 };
 
+// Toasts are global, so they can't live in a route-level provider scope.
+// One palette across the app now: editorial paper.
+const ToastHost = () => {
+  return (
+    <Toaster
+      position="top-center"
+      reverseOrder={false}
+      gutter={8}
+      toastOptions={{
+        duration: 3500,
+        style: {
+          background: "#ffffff",
+          color: "#1a1a1a",
+          border: "1px solid #e0e0e0",
+          borderRadius: "6px",
+          boxShadow: "0 12px 32px rgba(26, 26, 26, 0.12)",
+          fontFamily: 'Lato, ui-sans-serif, system-ui, sans-serif',
+          fontSize: "14px",
+          maxWidth: "min(92vw, 420px)",
+        },
+        success: {
+          iconTheme: { primary: "#800000", secondary: "#ffffff" },
+        },
+        error: {
+          iconTheme: { primary: "#b91c1c", secondary: "#ffffff" },
+        },
+      }}
+    />
+  );
+};
+
 class RouteErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -114,12 +146,12 @@ class RouteErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4 px-6 text-center">
-          <p className="font-display text-2xl font-bold text-white">Something went wrong</p>
-          <p className="text-sm text-gray-400">Please refresh the page and try again.</p>
+        <div className="min-h-screen bg-white font-editorial-body flex flex-col items-center justify-center gap-4 px-6 text-center">
+          <p className="font-editorial text-2xl font-bold text-ed-ink">Something went wrong</p>
+          <p className="text-sm text-ed-ink-soft/80">Please refresh the page and try again.</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-6 py-2.5 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-semibold"
+            className="rounded-[6px] bg-ed-ink px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-ed-wine"
           >
             Refresh
           </button>
@@ -142,7 +174,7 @@ function App() {
         <Suspense fallback={<PageFallback />}>
           <Routes>
         {/* Public routes — indexable, each page sets its own <SEO> + JSON-LD */}
-        <Route path="/" element={<><Navbar /><Home /><Footer /></>} />
+        <Route path="/" element={<><Navbar variant="editorial" /><Home /><Footer variant="editorial" /></>} />
         <Route path="/booking" element={<GuestBookingPage />} />
         {/* Private/auth/sensitive routes — noindex is emitted at page level
             (<SEO noindex> in CarTypePage/ConfirmPage/WaitingPage, Login,
@@ -160,21 +192,21 @@ function App() {
         <Route path="/verify-otp" element={<OtpVerification />} />
         <Route path="/new-password" element={<NewPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/about" element={<><Navbar /><About /><Footer /></>} />
-        <Route path="/tariff" element={<><Navbar /><TariffChart /><Footer /></>} />
-        <Route path="/vehicles" element={<><Navbar /><AttachVehicle /><Footer /></>} />
-        <Route path="/services" element={<><Navbar /><Services /><Footer /></>} />
-        <Route path="/contact" element={<><Navbar /><ContactUs /><Footer /></>} />
-        <Route path="/popular-routes" element={<><Navbar /><PopularRoutes /><Footer /></>} />
-        <Route path="/routes/:slug" element={<><Navbar /><RouteDetail /><Footer /></>} />
-        <Route path="/airport-transfers" element={<><Navbar /><AirportTransfers /><Footer /></>} />
-        <Route path="/airport/:code" element={<><Navbar /><AirportDetail /><Footer /></>} />
-        <Route path="/info" element={<><Navbar /><Info /><Footer /></>} />
-        <Route path="/info/:topic" element={<><Navbar /><InfoDetail /><Footer /></>} />
+        <Route path="/about" element={<><Navbar variant="editorial" /><About /><Footer variant="editorial" /></>} />
+        <Route path="/tariff" element={<><Navbar variant="editorial" /><TariffChart /><Footer variant="editorial" /></>} />
+        <Route path="/vehicles" element={<><Navbar variant="editorial" /><AttachVehicle /><Footer variant="editorial" /></>} />
+        <Route path="/services" element={<><Navbar variant="editorial" /><Services /><Footer variant="editorial" /></>} />
+        <Route path="/contact" element={<><Navbar variant="editorial" /><ContactUs /><Footer variant="editorial" /></>} />
+        <Route path="/popular-routes" element={<><Navbar variant="editorial" /><PopularRoutes /><Footer variant="editorial" /></>} />
+        <Route path="/routes/:slug" element={<><Navbar variant="editorial" /><RouteDetail /><Footer variant="editorial" /></>} />
+        <Route path="/airport-transfers" element={<><Navbar variant="editorial" /><AirportTransfers /><Footer variant="editorial" /></>} />
+        <Route path="/airport/:code" element={<><Navbar variant="editorial" /><AirportDetail /><Footer variant="editorial" /></>} />
+        <Route path="/info" element={<><Navbar variant="editorial" /><Info /><Footer variant="editorial" /></>} />
+        <Route path="/info/:topic" element={<><Navbar variant="editorial" /><InfoDetail /><Footer variant="editorial" /></>} />
         
 
         {/* Driver auth */}
-        <Route path="/driver/continue" element={<><Navbar /><DriverContinue /></>} />
+        <Route path="/driver/continue" element={<><Navbar variant="editorial" /><DriverContinue /><Footer variant="editorial" /></>} />
         <Route path="/driver/register" element={<DriverRegister />} />
         <Route path="/driver/login" element={<DriverLogin />} />
         {/* 401 — role-aware: wrong role lands here, guests are sent to login by guards */}
@@ -236,10 +268,11 @@ function App() {
           <Route path="profile" element={<DriverProfilePage />} />
           <Route path="documents" element={<DriverDocuments />} />
         </Route>
-        <Route path="*" element={<><Navbar /><NotFound /><Footer /></>} />
+        <Route path="*" element={<><Navbar variant="editorial" /><NotFound /><Footer variant="editorial" /></>} />
           </Routes>
           {/* <StickyMobileCTA /> */}
           <CookieBanner />
+          <ToastHost />
         </Suspense>
       </RouteErrorBoundary>
     </BrowserRouter>

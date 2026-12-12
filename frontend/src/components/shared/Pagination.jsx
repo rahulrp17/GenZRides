@@ -15,39 +15,35 @@ const Pagination = ({ page, totalPages, onPageChange }) => {
   if (right < totalPages - 1) pages.push('...');
   if (totalPages > 1) pages.push(totalPages);
 
+  const navBtn =
+    'p-2 rounded-[6px] border border-ed-rule bg-white text-ed-ink-soft transition-colors hover:bg-ed-parchment hover:text-ed-ink disabled:opacity-30 disabled:cursor-not-allowed';
+
   return (
-    <div className="flex items-center justify-center gap-2 mt-6">
-      <button
-        onClick={() => onPageChange(page - 1)}
-        disabled={page <= 1}
-        className="p-2 rounded-lg hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition"
-      >
+    <div className="mt-6 flex items-center justify-center gap-2">
+      <button onClick={() => onPageChange(page - 1)} disabled={page <= 1} aria-label="Previous page" className={navBtn}>
         <ChevronLeft size={18} />
       </button>
       {pages.map((p, i) =>
         p === '...' ? (
-          <span key={`dots-${i}`} className="px-2 text-gray-500">
+          <span key={`dots-${i}`} className="px-2 font-editorial-body text-ed-ink-soft/60">
             ...
           </span>
         ) : (
           <button
             key={p}
             onClick={() => onPageChange(p)}
-            className={`w-9 h-9 rounded-lg text-sm font-medium transition ${
+            aria-current={p === page ? 'page' : undefined}
+            className={`h-9 w-9 rounded-[6px] font-editorial-body text-sm font-semibold transition-colors ${
               p === page
-                ? 'bg-indigo-600 text-white'
-                : 'hover:bg-white/10 text-gray-400'
+                ? 'bg-ed-wine text-white'
+                : 'border border-ed-rule bg-white text-ed-ink-soft hover:bg-ed-parchment hover:text-ed-ink'
             }`}
           >
             {p}
           </button>
         )
       )}
-      <button
-        onClick={() => onPageChange(page + 1)}
-        disabled={page >= totalPages}
-        className="p-2 rounded-lg hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition"
-      >
+      <button onClick={() => onPageChange(page + 1)} disabled={page >= totalPages} aria-label="Next page" className={navBtn}>
         <ChevronRight size={18} />
       </button>
     </div>

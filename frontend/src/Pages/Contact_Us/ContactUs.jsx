@@ -11,9 +11,9 @@ import {
 } from "lucide-react";
 import { FaFacebookF as FaFb, FaInstagram as FaIg, FaLinkedinIn as FaLi, FaTwitter as FaTw } from "react-icons/fa";
 import PageHero from "../../Component/Landing/PageHero";
-import SEO from "../../components/SEO"
+import SEO from "../../components/SEO";
 import { localBusinessJsonLd, breadcrumbJsonLd } from "../../utils/StructuredData";
-import { Reveal, GlowBlobs } from "../../Component/Landing/Reveal";
+import { Reveal, SectionHeading, GlowBlobs } from "../../Component/Landing/Reveal";
 import { hero10 } from "../../assets/images";
 
 const FAQS = [
@@ -39,262 +39,202 @@ const FAQS = [
   },
 ];
 
+const CONTACT_CARDS = [
+  { icon: Phone, title: "Call Us", value: "+91 99436 91718" },
+  { icon: Mail, title: "Email Address", value: "support@genzrides.com" },
+  {
+    icon: MapPin,
+    title: "Office Location",
+    value: "1/86 Ambalakara Street, Nehru Play Ground, Vengaimandalam, Trichy 621005, Tamil Nadu",
+  },
+  { icon: Clock3, title: "Working Hours", value: "24/7 Available" },
+];
+
+const SOCIALS = [
+  { icon: FaFb, label: "Facebook" },
+  { icon: FaTw, label: "Twitter" },
+  { icon: FaLi, label: "LinkedIn" },
+  { icon: FaIg, label: "Instagram" },
+];
+
+const fieldCls =
+  "w-full rounded-[8px] border border-ed-ink-soft bg-white px-4 py-3 text-ed-ink placeholder:text-ed-ink-soft/40 transition focus:outline-none focus:ring-2 focus:ring-ed-navy focus:ring-offset-2 focus:ring-offset-white";
+const labelCls =
+  "mb-1.5 block font-editorial-body text-sm font-bold text-ed-ink";
+
 const ContactUs = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: false });
   const [openFaq, setOpenFaq] = useState(null);
 
   return (
-    <main className="bg-black text-white overflow-x-clip">
+    <main className="overflow-x-clip bg-white font-editorial-body text-ed-ink">
       <SEO
         title="Contact Us — 24/7 Cab Support"
         description="Contact GenZRides support anytime: +91 934830199, support@genzrides.com. Coimbatore, Tamil Nadu. Bookings, pricing and trip help."
         keywords="cab booking support, taxi helpline Tamil Nadu, contact cab service"
         path="/contact"
         jsonLd={localBusinessJsonLd}
-        breadcrumbs={breadcrumbJsonLd([{name:"Home",path:"/"},{name:"Contact",path:"/contact"}])}
+        breadcrumbs={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }])}
       />
       <PageHero
         eyebrow="Contact GenZRides"
-        title="Get In Touch"
+        title="Get in touch"
         sub="Need a cab instantly or planning your next trip? Reach out to our support team anytime — we're available 24/7."
         img={hero10}
       />
 
       <section
         ref={ref}
-        className="relative overflow-hidden py-16 md:py-24 px-4 sm:px-6"
+        className="relative overflow-hidden bg-white py-[clamp(3.5rem,7vw,6rem)]"
       >
         <GlowBlobs />
 
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-start">
+        <div className="relative mx-auto w-full max-w-[1280px] px-6">
+          <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
             {/* LEFT SIDE */}
             <Motion.div
-              initial={{ opacity: 0, x: -80 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.8 }}
-              className="space-y-6"
+              initial={{ opacity: 0, y: 16 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.45, ease: "easeOut" }}
+              className="space-y-3 lg:col-span-5"
             >
-              {/* Contact Cards */}
-              {[
-                {
-                  icon: <Phone size={26} />,
-                  title: "Call Us",
-                  value: "+91 99436 91718",
-                  color: "from-green-500 to-emerald-600",
-                },
-                {
-                  icon: <Mail size={26} />,
-                  title: "Email Address",
-                  value: "support@genzrides.com",
-                  color: "from-blue-500 to-indigo-600",
-                },
-                {
-                  icon: <MapPin size={26} />,
-                  title: "Office Location",
-                  value: "1/86 Ambalakara Street, Nehru Play Ground, Vengaimandalam, Trichy 621005, Tamil Nadu",
-                  color: "from-orange-500 to-red-500",
-                },
-                {
-                  icon: <Clock3 size={26} />,
-                  title: "Working Hours",
-                  value: "24/7 Available",
-                  color: "from-purple-500 to-pink-600",
-                },
-              ].map((item, index) => (
+              {CONTACT_CARDS.map((item, index) => (
                 <Motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 50 }}
+                  key={item.title}
+                  initial={{ opacity: 0, y: 14 }}
                   animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ delay: index * 0.15 }}
-                  whileHover={{ y: -6, scale: 1.01, borderColor: "#22c55e" }}
-                  className="group flex items-center gap-5 bg-white/5 border border-white/10 rounded-[30px] p-5 sm:p-6 backdrop-blur-xl transition-all duration-300"
+                  transition={{ delay: index * 0.07, duration: 0.4 }}
+                  className="group flex items-center gap-4 rounded-[8px] border border-ed-rule bg-white p-5 transition-colors duration-200 hover:border-ed-ink-soft/50 sm:p-6"
                 >
-                  <div
-                    className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-r ${item.color} flex items-center justify-center text-white shadow-lg shrink-0`}
-                  >
-                    {item.icon}
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[6px] border border-ed-rule bg-ed-parchment">
+                    <item.icon size={22} className="text-ed-navy" />
                   </div>
-
                   <div className="min-w-0">
-                    <h3 className="text-lg sm:text-xl font-bold text-white mb-1">
+                    <h3 className="font-editorial text-lg font-bold text-ed-ink">
                       {item.title}
                     </h3>
-
-                    <p className="text-gray-400 break-words">{item.value}</p>
+                    <p className="mt-0.5 break-words font-editorial-body text-[13.5px] leading-[1.6] text-ed-ink-soft/80">
+                      {item.value}
+                    </p>
                   </div>
                 </Motion.div>
               ))}
 
-              {/* Floating Info */}
-              <Motion.div
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 3, repeat: Infinity }}
-                className="bg-gradient-to-r from-green-500/10 to-blue-500/10 border border-white/10 rounded-[30px] p-6 sm:p-8 backdrop-blur-xl"
-              >
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-14 h-14 rounded-2xl bg-green-500/20 flex items-center justify-center shrink-0">
-                    <MessageCircle className="text-green-400" />
+              <div className="rounded-[8px] border border-ed-rule bg-ed-parchment/50 p-6 sm:p-7">
+                <div className="mb-4 flex items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border border-ed-rule bg-white">
+                    <MessageCircle size={20} className="text-ed-navy" />
                   </div>
-
                   <div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-white">
-                      Quick Response
+                    <h3 className="font-editorial text-lg font-bold text-ed-ink">
+                      Quick response
                     </h3>
-
-                    <p className="text-gray-400">
+                    <p className="font-editorial-mono text-[10px] uppercase tracking-[0.1em] text-ed-ink-soft/60">
                       Usually replies within minutes
                     </p>
                   </div>
                 </div>
-
-                <p className="text-gray-300 leading-relaxed">
+                <p className="font-editorial-body text-[13.5px] leading-[1.7] text-ed-ink-soft/80">
                   Our support team is always ready to help you with bookings,
                   pricing, trip planning, and travel assistance.
                 </p>
-
-                <div className="flex gap-3 mt-5">
-                  {[
-                    { icon: FaFb, label: "Facebook" },
-                    { icon: FaTw, label: "Twitter" },
-                    { icon: FaLi, label: "LinkedIn" },
-                    { icon: FaIg, label: "Instagram" },
-                  ].map((s) => (
+                <div className="mt-4 flex gap-2">
+                  {SOCIALS.map((s) => (
                     <span
                       key={s.label}
                       title={s.label}
-                      className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 hover:border-green-500/50 hover:text-green-400 hover:shadow-[0_0_15px_rgba(34,197,94,0.4)] cursor-pointer transition-all"
+                      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-ed-rule bg-white text-ed-ink-soft transition-colors duration-200 hover:border-ed-wine hover:text-ed-wine"
                     >
-                      <s.icon size={16} />
+                      <s.icon size={15} />
                     </span>
                   ))}
                 </div>
-              </Motion.div>
+              </div>
             </Motion.div>
 
             {/* RIGHT SIDE FORM */}
             <Motion.div
-              initial={{ opacity: 0, x: 80 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.8 }}
-              className="relative lg:sticky lg:top-28"
+              initial={{ opacity: 0, y: 16 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.45, delay: 0.1, ease: "easeOut" }}
+              className="lg:col-span-7 lg:sticky lg:top-28"
             >
-              <div className="bg-white/5 border border-white/10 backdrop-blur-2xl rounded-[30px] p-6 sm:p-8 md:p-10 shadow-2xl">
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mb-2">
-                  Send Message
+              <div className="rounded-[8px] border border-ed-rule bg-white p-6 sm:p-8 md:p-10">
+                <span className="inline-flex items-center gap-3 font-editorial-mono text-[11px] font-medium uppercase tracking-[0.28em] text-ed-wine">
+                  <span aria-hidden className="h-px w-8 bg-ed-wine" />
+                  Send a message
+                </span>
+                <h2 className="mt-4 font-editorial text-[2rem] font-bold leading-[1.15] tracking-[-0.02em] text-ed-ink">
+                  Talk to our dispatch desk
                 </h2>
-
-                <p className="text-gray-400 mb-8">
+                <p className="mt-2 font-editorial-body text-[14px] leading-[1.7] text-ed-ink-soft/80">
                   Fill out the form below and our team will contact you shortly.
                 </p>
 
-                <form className="space-y-5 sm:space-y-6">
-                  {/* Name */}
-                  <Motion.div whileFocus={{ scale: 1.01 }}>
-                    <label className="text-sm text-gray-300 mb-2 block">
-                      Full Name
-                    </label>
+                <form className="mt-7 space-y-4">
+                  <div>
+                    <label className={labelCls}>Full Name</label>
+                    <input type="text" placeholder="Enter your name" className={fieldCls} />
+                  </div>
 
-                    <input
-                      type="text"
-                      placeholder="Enter your name"
-                      className="w-full bg-black/30 border border-white/10 rounded-2xl px-5 py-4 text-white outline-none focus:border-green-500 transition placeholder:text-gray-500"
-                    />
-                  </Motion.div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className={labelCls}>Email Address</label>
+                      <input type="email" placeholder="Enter your email" className={fieldCls} />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Phone Number</label>
+                      <input type="tel" placeholder="Enter your mobile number" className={fieldCls} />
+                    </div>
+                  </div>
 
-                  {/* Email */}
-                  <Motion.div whileFocus={{ scale: 1.01 }}>
-                    <label className="text-sm text-gray-300 mb-2 block">
-                      Email Address
-                    </label>
-
-                    <input
-                      type="email"
-                      placeholder="Enter your email"
-                      className="w-full bg-black/30 border border-white/10 rounded-2xl px-5 py-4 text-white outline-none focus:border-green-500 transition placeholder:text-gray-500"
-                    />
-                  </Motion.div>
-
-                  {/* Phone */}
-                  <Motion.div whileFocus={{ scale: 1.01 }}>
-                    <label className="text-sm text-gray-300 mb-2 block">
-                      Phone Number
-                    </label>
-
-                    <input
-                      type="tel"
-                      placeholder="Enter your mobile number"
-                      className="w-full bg-black/30 border border-white/10 rounded-2xl px-5 py-4 text-white outline-none focus:border-green-500 transition placeholder:text-gray-500"
-                    />
-                  </Motion.div>
-
-                  {/* Message */}
-                  <Motion.div whileFocus={{ scale: 1.01 }}>
-                    <label className="text-sm text-gray-300 mb-2 block">
-                      Message
-                    </label>
-
+                  <div>
+                    <label className={labelCls}>Message</label>
                     <textarea
                       rows="5"
                       placeholder="Write your message..."
-                      className="w-full bg-black/30 border border-white/10 rounded-2xl px-5 py-4 text-white outline-none focus:border-green-500 transition resize-none placeholder:text-gray-500"
+                      className={`${fieldCls} resize-none`}
                     />
-                  </Motion.div>
+                  </div>
 
-                  {/* Button */}
                   <Motion.button
-                    whileHover={{
-                      scale: 1.03,
-                      boxShadow: "0px 0px 25px rgba(34,197,94,0.4)",
-                    }}
-                    whileTap={{ scale: 0.95 }}
-                    className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-4 rounded-2xl font-semibold flex items-center justify-center gap-2"
+                    whileHover={{ y: -1 }}
+                    whileTap={{ y: 1 }}
+                    className="flex w-full items-center justify-center gap-2 rounded-[6px] bg-ed-ink px-6 py-3.5 font-editorial-body text-sm font-bold text-white transition-colors duration-200 hover:bg-ed-wine"
                   >
-                    <Send size={18} />
+                    <Send size={16} />
                     Send Message
                   </Motion.button>
                 </form>
               </div>
-
-              {/* Floating Circle */}
-              <Motion.div
-                animate={{ rotate: 360 }}
-                transition={{ repeat: Infinity, duration: 15, ease: "linear" }}
-                className="absolute -top-10 -right-6 sm:-right-10 w-24 h-24 sm:w-32 sm:h-32 border-[10px] border-green-500/20 rounded-full pointer-events-none"
-              />
             </Motion.div>
           </div>
 
           {/* FAQ */}
-          <div className="mt-16 md:mt-24 max-w-3xl mx-auto">
-            <Reveal className="text-center mb-8">
-              <span className="inline-block px-4 py-1.5 rounded-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-semibold uppercase tracking-[0.2em] mb-4">
-                FAQ
-              </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
-                Questions, answered
-              </h2>
-            </Reveal>
+          <div className="mx-auto mt-16 max-w-4xl md:mt-24">
+            <SectionHeading eyebrow="FAQ" title="Questions, answered" align="center" />
             <div className="space-y-3">
               {FAQS.map((f, i) => {
                 const open = openFaq === i;
                 return (
-                  <Reveal key={f.q} delay={i * 0.05}>
+                  <Reveal key={f.q} delay={i * 0.04}>
                     <div
-                      className={`bg-white/5 backdrop-blur-lg border rounded-2xl overflow-hidden transition-colors ${
-                        open ? "border-green-500/40" : "border-white/10"
+                      className={`overflow-hidden rounded-[8px] border bg-white transition-colors duration-200 ${
+                        open ? "border-ed-wine/40" : "border-ed-rule"
                       }`}
                     >
                       <button
                         type="button"
                         onClick={() => setOpenFaq(open ? null : i)}
-                        className="w-full flex items-center justify-between gap-3 px-5 sm:px-6 py-4 text-left"
+                        className="flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left sm:px-6"
                       >
-                        <span className="font-semibold text-white text-sm sm:text-base">{f.q}</span>
+                        <span className="font-editorial-body text-sm font-bold text-ed-ink sm:text-[15px]">
+                          {f.q}
+                        </span>
                         <ChevronDown
                           size={18}
-                          className={`text-green-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+                          className={`shrink-0 text-ed-navy transition-transform duration-200 ${open ? "rotate-180" : ""}`}
                         />
                       </button>
                       <AnimatePresence initial={false}>
@@ -303,9 +243,9 @@ const ContactUs = () => {
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: "auto", opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.25 }}
+                            transition={{ duration: 0.22, ease: "easeOut" }}
                           >
-                            <p className="px-5 sm:px-6 pb-5 text-sm text-gray-400 leading-relaxed">
+                            <p className="px-5 pb-5 font-editorial-body text-[14px] leading-[1.7] text-ed-ink-soft/80 sm:px-6">
                               {f.a}
                             </p>
                           </Motion.div>

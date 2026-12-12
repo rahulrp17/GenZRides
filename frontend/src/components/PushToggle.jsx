@@ -13,6 +13,13 @@ import {
 } from "../utils/browserPush";
 import { notificationAPI } from "../services/endpoints";
 
+// Shared button chrome for every state of the toggle — keeps the four
+// render branches visually identical without repeating the class string.
+const BTN =
+  "inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] text-[10px] font-semibold uppercase tracking-[0.14em] border transition-colors disabled:opacity-40";
+const BTN_NEUTRAL = `${BTN} border-ed-rule text-ed-ink-soft hover:bg-ed-parchment`;
+const BTN_ON = `${BTN} border-ed-rule bg-ed-parchment text-ed-ink hover:bg-ed-rule`;
+
 // Opt-in button for notification pages. Full lifecycle:
 // permission → service-worker registration → Push API subscription →
 // backend stores the subscription so booking/status pushes reach this
@@ -114,8 +121,8 @@ const PushToggle = () => {
 
   if (busy || !checked) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-400 bg-white/5 border border-white/10 rounded-xl">
-        <Loader2 size={14} className="animate-spin" />
+      <span className={`${BTN_NEUTRAL} cursor-default`}>
+        <Loader2 size={13} className="animate-spin" />
         {busy ? "Working…" : "Checking push…"}
       </span>
     );
@@ -125,10 +132,10 @@ const PushToggle = () => {
     return (
       <button
         onClick={handleDisable}
-        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-xl hover:bg-emerald-500/20 transition"
+        className={BTN_ON}
         title="Push is on — click to turn off background alerts"
       >
-        <BellRing size={14} /> Push on
+        <BellRing size={13} /> Push on
       </button>
     );
   }
@@ -138,8 +145,8 @@ const PushToggle = () => {
   if (!isPushApiSupported()) {
     if (permission === "granted") {
       return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
-          <BellRing size={14} /> Push on
+        <span className={`${BTN_ON} cursor-default`}>
+          <BellRing size={13} /> Push on
         </span>
       );
     }
@@ -147,14 +154,14 @@ const PushToggle = () => {
       <button
         onClick={handleEnable}
         disabled={permission === "denied"}
-        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:text-white transition disabled:opacity-50"
+        className={BTN_NEUTRAL}
         title={
           permission === "denied"
             ? "Blocked in browser settings"
             : "Get booking alerts even when this tab is hidden"
         }
       >
-        <BellOff size={14} /> Enable push
+        <BellOff size={13} /> Enable push
       </button>
     );
   }
@@ -163,14 +170,14 @@ const PushToggle = () => {
     <button
       onClick={handleEnable}
       disabled={permission === "denied"}
-      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-300 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:text-white transition disabled:opacity-50"
+      className={BTN_NEUTRAL}
       title={
         permission === "denied"
           ? "Blocked in browser settings"
           : "Get booking alerts even when this tab is hidden"
       }
     >
-      <BellOff size={14} /> Enable push
+      <BellOff size={13} /> Enable push
     </button>
   );
 };

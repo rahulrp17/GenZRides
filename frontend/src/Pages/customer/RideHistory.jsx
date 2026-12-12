@@ -252,65 +252,60 @@ const RideHistory = () => {
       {/* Detail Modal */}
       <Modal isOpen={!!selectedBooking} onClose={() => setSelectedBooking(null)} title="Ride Details" maxWidth="max-w-xl">
         {selectedBooking && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <BookingStatusBadge status={selectedBooking.bookingStatus} />
-              <span className="text-xl font-bold text-white">
-                ₹{selectedBooking.finalFare || selectedBooking.estimatedFare}
+              <span className="font-editorial text-xl font-semibold text-ed-ink tabular-nums">
+                ₹{Number(selectedBooking.finalFare || selectedBooking.estimatedFare || 0).toLocaleString('en-IN')}
               </span>
             </div>
 
-            <div className="bg-white/5 rounded-xl p-4 space-y-3">
+            <div className="rounded-[6px] border border-ed-rule bg-ed-parchment p-4 space-y-3">
               <div className="flex items-start gap-3">
-                <div className="w-3 h-3 rounded-full bg-emerald-500 mt-1" />
-                <div>
-                  <p className="text-xs text-gray-400">Pickup</p>
-                  <p className="text-sm font-medium text-white">{selectedBooking.pickup?.address}</p>
+                <div className="w-2 h-2 rounded-full bg-ed-live mt-1.5 shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-ed-ink-soft/60 font-semibold">Pickup</p>
+                  <p className="text-[13px] font-medium text-ed-ink break-words">{selectedBooking.pickup?.address}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <div className="w-3 h-3 rounded-full bg-red-500 mt-1" />
-                <div>
-                  <p className="text-xs text-gray-400">Drop</p>
-                  <p className="text-sm font-medium text-white">{selectedBooking.drop?.address}</p>
+                <div className="w-2 h-2 rounded-full bg-red-600 mt-1.5 shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-ed-ink-soft/60 font-semibold">Drop</p>
+                  <p className="text-[13px] font-medium text-ed-ink break-words">{selectedBooking.drop?.address}</p>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="bg-white/5 rounded-lg p-3">
-                <p className="text-gray-400 text-xs">Trip Type</p>
-                <p className="font-medium">{selectedBooking.tripType}</p>
-              </div>
-              <div className="bg-white/5 rounded-lg p-3">
-                <p className="text-gray-400 text-xs">Payment</p>
-                <p className="font-medium">{selectedBooking.paymentMethod}</p>
-              </div>
-              <div className="bg-white/5 rounded-lg p-3">
-                <p className="text-gray-400 text-xs">Distance</p>
-                <p className="font-medium">{selectedBooking.distance?.toFixed(1) || 0} km</p>
-              </div>
-              <div className="bg-white/5 rounded-lg p-3">
-                <p className="text-gray-400 text-xs">Date</p>
-                <p className="font-medium">{new Date(selectedBooking.pickupDateTime).toLocaleDateString('en-IN')}</p>
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-ed-rule border border-ed-rule rounded-[6px] overflow-hidden">
+              {[
+                ['Trip Type', selectedBooking.tripType],
+                ['Payment', selectedBooking.paymentMethod],
+                ['Distance', `${selectedBooking.distance?.toFixed(1) || 0} km`],
+                ['Date', new Date(selectedBooking.pickupDateTime).toLocaleDateString('en-IN')],
+              ].map(([label, value]) => (
+                <div key={label} className="bg-ed-canvas p-3 min-w-0">
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-ed-ink-soft/60 font-semibold">{label}</p>
+                  <p className="text-[13px] font-medium text-ed-ink break-words">{value}</p>
+                </div>
+              ))}
             </div>
 
             {selectedBooking.rating && (
-              <div className="bg-amber-500/10 rounded-xl p-4">
+              <div className="bg-amber-50 border border-amber-200 rounded-[6px] p-3.5">
                 <div className="flex items-center gap-1 mb-1">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} size={14} className={i < selectedBooking.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-500'} />
+                    <Star key={i} size={14} className={i < selectedBooking.rating ? 'fill-amber-500 text-amber-500' : 'text-ed-rule'} />
                   ))}
                 </div>
-                {selectedBooking.review && <p className="text-sm text-gray-400">{selectedBooking.review}</p>}
+                {selectedBooking.review && <p className="text-[13px] text-ed-ink-soft/80 break-words">{selectedBooking.review}</p>}
               </div>
             )}
 
             {['Completed'].includes(selectedBooking.bookingStatus) && (
               <button
                 onClick={() => handleDownloadInvoice(selectedBooking._id)}
-                className="w-full flex items-center justify-center gap-2 py-2.5 border border-indigo-500/30 text-indigo-400 rounded-xl hover:bg-indigo-500/10 transition font-medium"
+                className="w-full flex items-center justify-center gap-2 py-2.5 min-h-[44px] bg-ed-wine text-ed-canvas rounded-[6px] hover:bg-ed-wine/90 transition-colors font-semibold text-sm"
               >
                 <Download size={16} /> Download Invoice
               </button>

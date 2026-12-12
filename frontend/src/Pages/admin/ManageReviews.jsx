@@ -8,7 +8,43 @@ import ErrorState from '../../components/shared/ErrorState';
 import EmptyState from '../../components/shared/EmptyState';
 import Pagination from '../../components/shared/Pagination';
 import ConfirmDialog from '../../components/shared/ConfirmDialog';
+import GlassTable from '../../components/shared/GlassTable';
+import { QueueTabs } from './bookingShared';
 import { motion as Motion } from 'framer-motion';
+
+const RATING_TABS = [
+  { value: '', label: 'All ratings' },
+  { value: '5', label: '5★' },
+  { value: '4', label: '4★' },
+  { value: '3', label: '3★' },
+  { value: '2', label: '2★' },
+  { value: '1', label: '1★' },
+];
+
+const Stars = ({ rating, size = 14 }) => (
+  <span className="inline-flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+    {Array.from({ length: 5 }).map((_, i) => (
+      <Star
+        key={i}
+        size={size}
+        className={i < rating ? 'fill-amber-500 text-amber-500' : 'text-ed-rule'}
+        aria-hidden="true"
+      />
+    ))}
+  </span>
+);
+
+const VisibilityPill = ({ hidden }) => (
+  <span
+    className={`inline-flex items-center px-2 py-0.5 rounded-[4px] border text-[11px] font-semibold whitespace-nowrap ${
+      hidden
+        ? 'bg-red-50 border-red-200 text-red-700'
+        : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+    }`}
+  >
+    {hidden ? 'Hidden' : 'Visible'}
+  </span>
+);
 
 const ManageReviews = () => {
   const [page, setPage] = useState(1);
@@ -41,7 +77,11 @@ const ManageReviews = () => {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => adminAPI.deleteReview(id),
-    onSuccess: () => { toast.success('Review deleted'); queryClient.invalidateQueries({ queryKey: ['adminReviews'] }); },
+    onSuccess: () => {
+      toast.success('Review deleted');
+      queryClient.invalidateQueries({ queryKey: ['adminReviews'] });
+      setDeleteId(null);
+    },
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to delete review'),
   });
 
@@ -50,103 +90,139 @@ const ManageReviews = () => {
 
   if (isError) return <ErrorState message={error?.message || 'Failed to load reviews'} onRetry={() => queryClient.invalidateQueries({ queryKey: ['adminReviews'] })} />;
 
-  return (
-    <Motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold text-white tracking-tight">Manage Reviews</h1>
-        <select
-          value={ratingFilter}
-          onChange={(e) => { setRatingFilter(e.target.value); setPage(1); }}
-          className="w-full sm:w-auto px-3 py-2 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl text-sm outline-none"
+  const columns = [
+    {
+      header: 'Customer',
+      cell: (r) => (
+        <div className="min-w-[110px] max-w-[170px]">
+          <p className="text-[13px] font-semibold text-ed-ink truncate">{r.customer?.name || 'N/A'}</p>
+          <p className="lg:hidden text-[11px] text-ed-ink-soft/60 truncate">
+            Driver: {r.driver?.user?.name || 'N/A'}
+          </p>
+        </div>
+      ),
+    },
+    {
+      header: 'Driver',
+      thClassName: 'hidden lg:table-cell',
+      tdClassName: 'hidden lg:table-cell',
+      cell: (r) => (
+        <span className="text-[13px] text-ed-ink-soft/80 whitespace-nowrap">
+          {r.driver?.user?.name || 'N/A'}
+        </span>
+      ),
+    },
+    {
+      header: 'Rating',
+      cell: (r) => (
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <Stars rating={r.rating} />
+          <span className="text-[11px] font-semibold text-ed-ink-soft/70 tabular-nums">{r.rating}.0</span>
+        </span>
+      ),
+    },
+    {
+      header: 'Review',
+      cell: (r) => (
+        <p
+          className={`text-[13px] min-w-[120px] max-w-[220px] truncate ${r.review ? 'text-ed-ink-soft/80' : 'text-ed-ink-soft/40 italic'}`}
+          title={r.review || ''}
         >
-          <option value="" className="bg-gray-900">All Ratings</option>
-          {[5, 4, 3, 2, 1].map((r) => (
-            <option key={r} value={r} className="bg-gray-900">{r} Stars</option>
-          ))}
-        </select>
+          {r.review || 'No comment'}
+        </p>
+      ),
+    },
+    {
+      header: 'Status',
+      cell: (r) => <VisibilityPill hidden={r.isHidden} />,
+    },
+    {
+      header: 'Actions',
+      tdClassName: 'text-right',
+      thClassName: 'text-right',
+      cell: (r) => (
+        <span className="inline-flex items-center justify-end gap-1">
+          <button
+            onClick={() => (r.isHidden ? unhideMutation.mutate(r._id) : hideMutation.mutate(r._id))}
+            aria-label={r.isHidden ? 'Unhide review' : 'Hide review'}
+            title={r.isHidden ? 'Unhide' : 'Hide'}
+            className="grid place-items-center w-8 h-8 rounded-[6px] border border-ed-rule bg-ed-canvas text-ed-ink-soft/70 hover:border-ed-ink/30 hover:text-ed-ink transition-colors"
+          >
+            {r.isHidden ? <Eye size={14} /> : <EyeOff size={14} />}
+          </button>
+          <button
+            onClick={() => setDeleteId(r._id)}
+            aria-label="Delete review"
+            title="Delete"
+            className="grid place-items-center w-8 h-8 rounded-[6px] border border-ed-rule bg-ed-canvas text-ed-ink-soft/60 hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition-colors"
+          >
+            <Trash2 size={14} />
+          </button>
+        </span>
+      ),
+    },
+  ];
+
+  return (
+    <Motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-ed-rule pb-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium text-ed-wine">Guest feedback</p>
+          <h1 className="font-editorial text-2xl sm:text-[28px] font-semibold text-ed-ink leading-tight mt-0.5">
+            Reviews
+          </h1>
+        </div>
+        <p className="text-[12px] text-ed-ink-soft/60 tabular-nums">
+          {isLoading ? '—' : `${reviews.length} on this page`}
+        </p>
       </div>
+
+      <QueueTabs
+        label="Filter reviews by rating"
+        value={ratingFilter}
+        onChange={(v) => { setRatingFilter(v); setPage(1); }}
+        options={RATING_TABS}
+      />
 
       {isLoading ? (
         <TableSkeleton rows={5} cols={5} />
       ) : reviews.length === 0 ? (
-        <EmptyState icon={Star} title="No reviews found" />
+        <EmptyState icon={Star} title="No reviews found" description="No reviews match this rating filter." />
       ) : (
         <>
-          <div className="hidden md:block bg-white/5 backdrop-blur-lg rounded-[30px] border border-white/10 overflow-x-auto">
-            <table className="w-full min-w-[640px]">
-              <thead>
-                <tr className="bg-white/5 border-b border-white/5">
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Customer</th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Driver</th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Rating</th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Review</th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Status</th>
-                  <th className="text-right px-6 py-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {reviews.map((r) => (
-                  <tr key={r._id} className="border-b border-white/5 hover:bg-white/5 transition">
-                    <td className="px-6 py-4 text-sm text-white">{r.customer?.name || 'N/A'}</td>
-                    <td className="px-6 py-4 text-sm text-gray-300">{r.driver?.user?.name || 'N/A'}</td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-1">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star key={i} size={14} className={i < r.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-600'} />
-                        ))}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-300 max-w-[200px] truncate">{r.review || 'N/A'}</td>
-                    <td className="px-6 py-4">
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${r.isHidden ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}`}>
-                        {r.isHidden ? 'Hidden' : 'Visible'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          onClick={() => r.isHidden ? unhideMutation.mutate(r._id) : hideMutation.mutate(r._id)}
-                          className="p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-xl"
-                          title={r.isHidden ? 'Unhide' : 'Hide'}
-                        >
-                          {r.isHidden ? <Eye size={16} className="text-emerald-400" /> : <EyeOff size={16} className="text-amber-400" />}
-                        </button>
-                        <button onClick={() => setDeleteId(r._id)} className="p-1.5 text-gray-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl" title="Delete">
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="hidden md:block">
+            <GlassTable
+              columns={columns}
+              rows={reviews}
+              rowKey={(r) => r._id}
+              density="compact"
+              minWidth="760px"
+            />
           </div>
 
           {/* Mobile cards — stacked layout where the table cannot fit */}
-          <div className="md:hidden space-y-3">
+          <div className="md:hidden space-y-2.5">
             {reviews.map((r) => (
-              <div key={r._id} className="bg-white/5 backdrop-blur-lg rounded-[30px] border border-white/10 p-4 min-w-0">
-                <div className="flex items-start justify-between gap-2 mb-2 min-w-0">
-                  <div className="flex items-center gap-1 shrink-0">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} size={13} className={i < r.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-600'} />
-                    ))}
-                  </div>
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium shrink-0 ${r.isHidden ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}`}>
-                    {r.isHidden ? 'Hidden' : 'Visible'}
-                  </span>
+              <div key={r._id} className="rounded-[10px] border border-ed-rule bg-ed-canvas p-3.5 min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-2 min-w-0">
+                  <Stars rating={r.rating} size={13} />
+                  <VisibilityPill hidden={r.isHidden} />
                 </div>
-                <p className="text-sm font-medium text-white truncate">{r.customer?.name || 'N/A'}</p>
-                <p className="text-xs text-gray-500 mb-1">Driver: {r.driver?.user?.name || 'N/A'}</p>
-                {r.review && <p className="text-sm text-gray-300 mb-3 break-words">{r.review}</p>}
+                <p className="text-[13px] font-semibold text-ed-ink truncate">{r.customer?.name || 'N/A'}</p>
+                <p className="text-[11px] text-ed-ink-soft/60 truncate mb-1">Driver: {r.driver?.user?.name || 'N/A'}</p>
+                {r.review && <p className="text-[13px] text-ed-ink-soft/80 mb-2.5 break-words">{r.review}</p>}
                 <div className="flex gap-2">
                   <button
-                    onClick={() => r.isHidden ? unhideMutation.mutate(r._id) : hideMutation.mutate(r._id)}
-                    className="flex-1 py-2 bg-white/5 text-gray-300 border border-white/10 rounded-xl text-xs font-medium hover:bg-white/10 transition"
+                    onClick={() => (r.isHidden ? unhideMutation.mutate(r._id) : hideMutation.mutate(r._id))}
+                    className="flex-1 rounded-[6px] border border-ed-rule bg-ed-parchment py-2 text-[12px] font-semibold text-ed-ink-soft/80 hover:text-ed-ink transition-colors"
                   >
                     {r.isHidden ? 'Unhide' : 'Hide'}
                   </button>
-                  <button onClick={() => setDeleteId(r._id)} aria-label="Delete review" className="py-2 px-3 bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl hover:bg-red-500/30 transition">
+                  <button
+                    onClick={() => setDeleteId(r._id)}
+                    aria-label="Delete review"
+                    className="grid place-items-center w-9 rounded-[6px] border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition-colors"
+                  >
                     <Trash2 size={14} />
                   </button>
                 </div>

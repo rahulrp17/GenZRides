@@ -1,5 +1,12 @@
 import { motion as Motion, useScroll, useSpring } from "framer-motion";
 
+/**
+ * Scroll progress rule.
+ *
+ * The whole app — public site, auth screens and all three dashboards — renders
+ * the editorial paper palette, so there is one treatment: a thin wine rule.
+ * (It used to switch to a neon green glow on dark routes; that palette is gone.)
+ */
 const ScrollProgress = () => {
   const { scrollYProgress } = useScroll();
 
@@ -11,47 +18,10 @@ const ScrollProgress = () => {
   });
 
   return (
-    <>
-      {/* Main Progress Bar */}
-      <Motion.div
-        style={{ scaleX: progress }}
-        className="
-          fixed
-          top-0
-          left-0
-          right-0
-          h-[5px]
-          origin-left
-          z-[9999]
-          rounded-r-full
-          bg-gradient-to-r
-          from-[#3af016]
-          via-[#83fc4b]
-          to-[#58e72c]
-          shadow-[0_0_25px_rgba(22,163,74,0.55)]
-        "
-      />
-
-      {/* Glow Layer */}
-      <Motion.div
-        style={{ scaleX: progress }}
-        className="
-          fixed
-          top-0
-          left-0
-          right-0
-          h-[10px]
-          origin-left
-          z-[9998]
-          rounded-r-full
-          bg-gradient-to-r
-          from-blue-400/30
-          via-indigo-400/40
-          to-purple-400/30
-          blur-md
-        "
-      />
-    </>
+    <Motion.div
+      style={{ scaleX: progress }}
+      className="fixed top-0 left-0 right-0 h-[3px] origin-left z-[9999] bg-ed-wine"
+    />
   );
 };
 

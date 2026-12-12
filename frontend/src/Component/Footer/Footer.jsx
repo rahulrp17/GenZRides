@@ -1,91 +1,215 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import {
-  FaPhoneAlt,
-  FaEnvelope,
-  FaFacebookF,
-  FaInstagram,
-  FaLinkedinIn,
-  FaTwitter
-} from "react-icons/fa";
+  Phone,
+  Mail,
+  MapPin,
+  Facebook,
+  Instagram,
+  Linkedin,
+  Twitter,
+} from "lucide-react";
+import GenZRides from "../../assets/images/GenZRides.png";
 
-import { PiMapPinFill } from "react-icons/pi";
-import GenZRides from "../../assets/images/GenZRides.png"; // update path as needed
- // replace with your logo path
+const ROUTE_LINKS = [
+  { to: "/routes/chennai-to-bangalore", label: "Chennai to Bangalore" },
+  { to: "/routes/chennai-to-madurai", label: "Chennai to Madurai" },
+  { to: "/routes/madurai-to-rameshwaram", label: "Madurai to Rameshwaram" },
+  { to: "/routes/coimbatore-to-salem", label: "Coimbatore to Salem" },
+  { to: "/routes/trichy-to-chennai", label: "Trichy to Chennai" },
+];
 
-const Footer = () => {
+const AIRPORT_LINKS = [
+  { to: "/airport/chennai", label: "Chennai Airport Taxi" },
+  { to: "/airport/bangalore", label: "Bangalore Airport Taxi" },
+  { to: "/airport/coimbatore", label: "Coimbatore Airport Taxi" },
+  { to: "/airport/trichy", label: "Trichy Airport Taxi" },
+  { to: "/airport/madurai", label: "Madurai Airport Taxi" },
+];
+
+const INFO_LINKS = [
+  { to: "/info/terms", label: "Terms of Use" },
+  { to: "/info/privacy", label: "Privacy Policy" },
+  { to: "/info/cancellation", label: "Cancellation Policy" },
+  { to: "/info/disclaimer", label: "Disclaimer" },
+  { to: "/info/faqs", label: "FAQs" },
+];
+
+const SOCIALS = [
+  { icon: Facebook, label: "Facebook" },
+  { icon: Twitter, label: "Twitter" },
+  { icon: Linkedin, label: "LinkedIn" },
+  { icon: Instagram, label: "Instagram" },
+];
+
+const Footer = ({ variant = "dark" }) => {
+  const ed = variant === "editorial";
+
+  const shellCls = ed
+    ? "relative overflow-hidden border-t border-ed-rule bg-white py-16 text-ed-ink"
+    : "relative overflow-hidden border-t border-white/10 bg-black py-14 text-white";
+
+  const headingCls = ed
+    ? "mb-4 font-editorial-mono text-[10px] font-medium uppercase tracking-[0.24em] text-ed-wine"
+    : "mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-green-400";
+
+  const linkCls = ed
+    ? "transition-colors duration-200 hover:text-ed-wine"
+    : "transition-colors hover:text-white";
+
+  const mutedCls = ed ? "text-ed-ink-soft/70" : "text-gray-400";
+
+  const socialCls = ed
+    ? "flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-ed-rule bg-white text-ed-ink-soft transition-colors duration-200 hover:border-ed-wine hover:text-ed-wine"
+    : "flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-gray-300 transition-all hover:border-green-500/50 hover:text-green-400 hover:shadow-[0_0_15px_rgba(34,197,94,0.4)] cursor-pointer";
+
   return (
-    <footer className="relative bg-black border-t border-white/10 text-white py-14 px-6 md:px-16 overflow-hidden">
-      {/* Ambient glow */}
-      <div aria-hidden className="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 bg-green-500/10 blur-[120px] rounded-full" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-24 right-1/4 w-96 h-96 bg-blue-500/10 blur-[120px] rounded-full" />
+    <footer className={shellCls}>
+      {!ed && (
+        <>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-green-500/10 blur-[120px]"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -bottom-24 right-1/4 h-96 w-96 rounded-full bg-blue-500/10 blur-[120px]"
+          />
+        </>
+      )}
 
-      <div className="relative grid grid-cols-1 md:grid-cols-4 gap-10 mb-8 max-w-7xl mx-auto">
-
-        {/* Logo & Contact */}
-        <div>
-          <img src={GenZRides} alt="GenZRides cab service logo" className="w-30 h-10 mb-4  rounded-[10px] object-fill ring-1 ring-green-500/40" />
-          {/* <p className="font-display text-lg font-bold text-white tracking-tight mb-3">
-            GenZRides
-          </p> */}
-          <div className="text-sm leading-relaxed text-gray-400">
+      <div className="relative mx-auto grid max-w-[1280px] grid-cols-1 gap-10 px-6 md:grid-cols-2 lg:grid-cols-12">
+        {/* Brand & contact */}
+        <div className="lg:col-span-4">
+          {ed ? (
+            <div className="leading-none">
+              <p className="font-editorial text-2xl font-bold tracking-[-0.02em] text-ed-ink">
+                GenZRides
+              </p>
+              <p className="mt-1.5 font-editorial-mono text-[9px] uppercase tracking-[0.24em] text-ed-wine">
+                Regional &amp; City Dispatch
+              </p>
+            </div>
+          ) : (
+            <img
+              src={GenZRides}
+              alt="GenZRides cab service logo"
+              className="mb-4 h-10 w-30 rounded-[10px] object-fill ring-1 ring-green-500/40"
+            />
+          )}
+          <p
+            className={`mt-5 max-w-[34ch] font-editorial-body text-sm leading-[1.7] ${mutedCls}`}
+          >
+            Punctual city transfers, verified outstation chauffeurs and
+            transparent per-km billing across Tamil Nadu.
+          </p>
+          <div
+            className={`mt-5 space-y-3 font-editorial-body text-sm leading-relaxed ${mutedCls}`}
+          >
             <p className="flex items-start gap-2">
-              <PiMapPinFill className="mt-1 text-green-400 shrink-0" />
-              1/86 AMBALAKARA STREET, NEHRU PLAY GROUND,<br />
-              VENGAIMANDALAM, TRICHY, Tamil Nadu - 621005
+              <MapPin
+                size={15}
+                className={`mt-0.5 shrink-0 ${ed ? "text-ed-navy" : "text-green-400"}`}
+              />
+              <span>
+                1/86 AMBALAKARA STREET, NEHRU PLAY GROUND,
+                <br />
+                VENGAIMANDALAM, TRICHY, Tamil Nadu - 621005
+              </span>
             </p>
-            <p className="flex items-center gap-2 mt-3 text-green-400"><FaPhoneAlt /> +91 934830199</p>
-            <p className="flex items-center gap-2 mt-1 text-green-400"><FaEnvelope /> support@genzrides.com</p>
+            <p
+              className={`flex items-center gap-2 ${
+                ed ? "text-ed-ink" : "text-green-400"
+              }`}
+            >
+              <Phone size={15} /> +91 934830199
+            </p>
+            <p
+              className={`flex items-center gap-2 ${
+                ed ? "text-ed-ink" : "text-green-400"
+              }`}
+            >
+              <Mail size={15} /> support@genzrides.com
+            </p>
           </div>
         </div>
 
-        {/* Quick Links */}
-        <div>
-          <h3 className="text-sm font-semibold mb-4 text-green-400 uppercase tracking-[0.2em]">Popular Routes</h3>
-          <ul className="space-y-2 text-sm text-gray-400">
-            <li><Link to="/routes/chennai-to-bangalore" className="hover:text-white transition-colors">Chennai to Bangalore</Link></li>
-            <li><Link to="/routes/chennai-to-madurai" className="hover:text-white transition-colors">Chennai to Madurai</Link></li>
-            <li><Link to="/routes/madurai-to-rameshwaram" className="hover:text-white transition-colors">Madurai to Rameshwaram</Link></li>
-            <li><Link to="/routes/coimbatore-to-salem" className="hover:text-white transition-colors">Coimbatore to Salem</Link></li>
-            <li><Link to="/routes/trichy-to-chennai" className="hover:text-white transition-colors">Trichy to Chennai</Link></li>
+        {/* Popular Routes */}
+        <div className="lg:col-span-3">
+          <h3 className={headingCls}>Popular Routes</h3>
+          <ul className={`space-y-2.5 font-editorial-body text-sm ${mutedCls}`}>
+            {ROUTE_LINKS.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className={linkCls}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
-        {/* Airport Services */}
-        <div>
-          <h3 className="text-sm font-semibold mb-4 text-green-400 uppercase tracking-[0.2em]">Airport Transfers</h3>
-          <ul className="space-y-2 text-sm text-gray-400">
-            <li><Link to="/airport/chennai" className="hover:text-white transition-colors">Chennai Airport Taxi</Link></li>
-            <li><Link to="/airport/bangalore" className="hover:text-white transition-colors">Bangalore Airport Taxi</Link></li>
-            <li><Link to="/airport/coimbatore" className="hover:text-white transition-colors">Coimbatore Airport Taxi</Link></li>
-            <li><Link to="/airport/trichy" className="hover:text-white transition-colors">Trichy Airport Taxi</Link></li>
-            <li><Link to="/airport/madurai" className="hover:text-white transition-colors">Madurai Airport Taxi</Link></li>
+        {/* Airport Transfers */}
+        <div className="lg:col-span-3">
+          <h3 className={headingCls}>Airport Transfers</h3>
+          <ul className={`space-y-2.5 font-editorial-body text-sm ${mutedCls}`}>
+            {AIRPORT_LINKS.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className={linkCls}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
-        {/* Policies and Social */}
-        <div>
-          <h3 className="text-sm font-semibold mb-4 text-green-400 uppercase tracking-[0.2em]">Information</h3>
-          <ul className="space-y-2 text-sm text-gray-400">
-            <li><Link to="/info/terms" className="hover:text-white transition-colors">Terms of Use</Link></li>
-            <li><Link to="/info/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-            <li><Link to="/info/cancellation" className="hover:text-white transition-colors">Cancellation Policy</Link></li>
-            <li><Link to="/info/disclaimer" className="hover:text-white transition-colors">Disclaimer</Link></li>
-            <li><Link to="/info/faqs" className="hover:text-white transition-colors">FAQs</Link></li>
+        {/* Information & social */}
+        <div className="lg:col-span-2">
+          <h3 className={headingCls}>Information</h3>
+          <ul className={`space-y-2.5 font-editorial-body text-sm ${mutedCls}`}>
+            {INFO_LINKS.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className={linkCls}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
           </ul>
-          <div className="flex gap-3 mt-5 text-gray-300 text-lg">
-            <span className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:border-green-500/50 hover:text-green-400 hover:shadow-[0_0_15px_rgba(34,197,94,0.4)] cursor-pointer transition-all"><FaFacebookF size={15} /></span>
-            <span className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:border-green-500/50 hover:text-green-400 hover:shadow-[0_0_15px_rgba(34,197,94,0.4)] cursor-pointer transition-all"><FaTwitter size={15} /></span>
-            <span className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:border-green-500/50 hover:text-green-400 hover:shadow-[0_0_15px_rgba(34,197,94,0.4)] cursor-pointer transition-all"><FaLinkedinIn size={15} /></span>
-            <span className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:border-green-500/50 hover:text-green-400 hover:shadow-[0_0_15px_rgba(34,197,94,0.4)] cursor-pointer transition-all"><FaInstagram size={15} /></span>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {SOCIALS.map((s) => (
+              <span key={s.label} className={socialCls} aria-label={s.label}>
+                <s.icon size={15} />
+              </span>
+            ))}
           </div>
         </div>
-
       </div>
 
-      {/* Bottom Copyright */}
-      <div className="relative border-t border-white/10 pt-5 text-sm text-center font-semibold text-gray-500 max-w-7xl mx-auto">
-        &copy; 2025 <span className="text-green-400 font-medium">GENZRIDES INDIA PVT LTD</span>. All Rights Reserved.
+      {/* Bottom copyright */}
+      <div
+        className={`relative mx-auto mt-12 flex max-w-[1280px] flex-col gap-3 border-t px-6 pt-6 font-editorial-body text-sm sm:flex-row sm:items-center sm:justify-between ${
+          ed ? "border-ed-rule text-ed-ink-soft/70" : "border-white/10 text-gray-500"
+        }`}
+      >
+        <p>
+          &copy; 2026{" "}
+          <span
+            className={`font-bold ${ed ? "text-ed-ink" : "text-green-400"}`}
+          >
+            GENZRIDES INDIA PVT LTD
+          </span>
+          . All Rights Reserved.
+        </p>
+        <div className="flex items-center gap-4">
+          <Link to="/info/privacy" className={linkCls}>
+            Privacy Policy
+          </Link>
+          <span aria-hidden className={ed ? "text-ed-rule" : "text-white/20"}>
+            /
+          </span>
+          <Link to="/info/terms" className={linkCls}>
+            Terms of Service
+          </Link>
+        </div>
       </div>
     </footer>
   );

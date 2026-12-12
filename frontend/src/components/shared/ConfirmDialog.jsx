@@ -5,27 +5,27 @@ const ConfirmDialog = ({ isOpen, onClose, onConfirm, title, message, confirmText
   if (!isOpen) return null;
 
   const btnColors = {
-    danger: 'bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30',
-    warning: 'bg-amber-500/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30',
-    success: 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30',
+    danger: 'bg-red-700 text-white hover:bg-red-800',
+    warning: 'bg-amber-600 text-white hover:bg-amber-700',
+    success: 'bg-emerald-700 text-white hover:bg-emerald-800',
   };
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm cursor-pointer" onClick={onClose} />
-      <div className="relative bg-gray-900 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/10 w-full max-w-sm p-6">
-        <h3 className="text-lg font-semibold text-white mb-2">{title}</h3>
-        <p className="text-gray-400 mb-6">{message}</p>
-        <div className="flex gap-3 justify-end">
+      <div className="absolute inset-0 cursor-pointer bg-ed-ink/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-sm rounded-[8px] border border-ed-rule bg-white p-6 font-editorial-body text-ed-ink shadow-[0_24px_70px_rgba(26,26,26,0.22)]">
+        <h3 className="mb-2 font-editorial text-lg font-bold text-ed-ink">{title}</h3>
+        <p className="mb-6 text-sm leading-[1.7] text-ed-ink-soft">{message}</p>
+        <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-400 bg-white/5 rounded-lg hover:bg-white/10 transition border border-white/10"
+            className="rounded-[6px] border border-ed-rule bg-white px-4 py-2 text-sm font-semibold text-ed-ink transition-colors hover:bg-ed-parchment"
           >
             Cancel
           </button>
           <button
             onClick={() => { onConfirm(); onClose(); }}
-            className={`px-4 py-2 text-sm font-medium rounded-lg transition ${btnColors[variant]}`}
+            className={`rounded-[6px] px-4 py-2 text-sm font-semibold transition-colors ${btnColors[variant] || btnColors.danger}`}
           >
             {confirmText}
           </button>

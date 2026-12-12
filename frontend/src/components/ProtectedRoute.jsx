@@ -15,8 +15,8 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500" />
+      <div className="flex min-h-screen items-center justify-center bg-ed-canvas">
+        <div className="h-12 w-12 animate-spin rounded-full border-2 border-ed-rule border-b-ed-wine" />
       </div>
     );
   }

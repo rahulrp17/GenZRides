@@ -11,7 +11,34 @@ import SearchBar from '../../components/shared/SearchBar';
 import useDebounce from '../../hooks/useDebounce';
 import Modal from '../../components/shared/Modal';
 import ConfirmDialog from '../../components/shared/ConfirmDialog';
+import GlassTable from '../../components/shared/GlassTable';
+import Badge from '../../components/shared/Badge';
 import { motion as Motion } from 'framer-motion';
+
+const AVATAR_FALLBACK =
+  'grid place-items-center w-8 h-8 rounded-full border border-ed-rule bg-ed-parchment text-ed-ink-soft/70 font-semibold text-[12px] shrink-0';
+
+const ActionBtn = ({ onClick, label, icon: Icon, tone = 'neutral', disabled = false }) => {
+  const tones = {
+    neutral:
+      'border-ed-rule bg-ed-canvas text-ed-ink-soft/70 hover:border-ed-ink/30 hover:text-ed-ink',
+    danger:
+      'border-ed-rule bg-ed-canvas text-ed-ink-soft/60 hover:border-red-300 hover:bg-red-50 hover:text-red-700',
+    warm: 'border-ed-rule bg-ed-canvas text-amber-700 hover:border-amber-300 hover:bg-amber-50',
+    good: 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+  };
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      className={`grid place-items-center w-8 h-8 rounded-[6px] border transition-colors disabled:opacity-40 ${tones[tone]}`}
+    >
+      {Icon && <Icon size={14} />}
+    </button>
+  );
+};
 
 const ManageCustomers = () => {
   const [page, setPage] = useState(1);
@@ -69,12 +96,33 @@ const ManageCustomers = () => {
     else if (actionDialog.action === 'delete') deleteMutation.mutate(actionDialog.id);
   };
 
+  const activeCount = customers.filter((c) => !c.isBlocked).length;
+  const blockedCount = customers.length - activeCount;
+
+  const Avatar = ({ c }) =>
+    c.profileImage ? (
+      <img src={c.profileImage} alt={c.name} className="w-8 h-8 rounded-full object-cover border border-ed-rule shrink-0" />
+    ) : (
+      <span className={AVATAR_FALLBACK}>{c.name?.charAt(0)?.toUpperCase() || 'C'}</span>
+    );
+
   return (
-    <Motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <h1 className="font-display text-2xl font-bold text-white tracking-tight">Manage Customers</h1>
+    <Motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="space-y-4">
+      {/* Masthead */}
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-ed-rule pb-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium text-ed-wine">Rider base</p>
+          <h1 className="font-editorial text-2xl sm:text-[28px] font-semibold text-ed-ink leading-tight mt-0.5">
+            Customers
+          </h1>
+          <p className="text-[12px] text-ed-ink-soft/70 mt-1 tabular-nums">
+            {pagination.total != null ? `${pagination.total} accounts` : `${customers.length} on this page`}
+            {' · '}
+            {activeCount} active, {blockedCount} blocked
+          </p>
+        </div>
         <div className="w-full sm:w-72">
-          <SearchBar value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Search customers..." />
+          <SearchBar value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Search customers…" />
         </div>
       </div>
 
@@ -84,110 +132,189 @@ const ManageCustomers = () => {
         <EmptyState icon={Users} title="No customers found" description="No customers match your search." />
       ) : (
         <>
-          <div className="hidden md:block bg-white/5 backdrop-blur-lg rounded-[30px] border border-white/10 overflow-x-auto">
-            <table className="w-full min-w-[640px]">
-              <thead>
-                <tr className="bg-white/5 border-b border-white/5">
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Name</th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Email</th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Phone</th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Status</th>
-                  <th className="text-right px-6 py-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {customers.map((c) => (
-                  <tr key={c._id} className="border-b border-white/5 hover:bg-white/5 transition">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        {c.profileImage ? (
-                          <img src={c.profileImage} alt={c.name} className="w-9 h-9 rounded-full object-cover border border-green-500/30" />
-                        ) : (
-                          <div className="w-9 h-9 rounded-full bg-green-500/20 border border-green-500/30 flex items-center justify-center">
-                            <span className="text-green-400 font-semibold text-sm">{c.name?.charAt(0)?.toUpperCase()}</span>
-                          </div>
-                        )}
-                        <span className="text-sm font-medium text-white">{c.name}</span>
+          {/* Desktop ledger */}
+          <div className="hidden md:block">
+            <GlassTable
+              minWidth="720px"
+              rowKey={(c) => c._id}
+              columns={[
+                {
+                  header: 'Customer',
+                  cell: (c) => (
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Avatar c={c} />
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-semibold text-ed-ink truncate">{c.name}</p>
+                        <p className="text-[11px] text-ed-ink-soft/60 truncate">{c.email}</p>
                       </div>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-300">{c.email}</td>
-                    <td className="px-6 py-4 text-sm text-gray-300">{c.phone}</td>
-                    <td className="px-6 py-4">
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${c.isBlocked ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}`}>
-                        {c.isBlocked ? 'Blocked' : 'Active'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center justify-end gap-1">
-                        <button onClick={() => setSelectedCustomer(c)} className="p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-xl" title="View">
-                          <Eye size={16} />
-                        </button>
-                        <button
-                          onClick={() => handleAction(c.isBlocked ? 'unblock' : 'block', c._id)}
-                          className="p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-xl"
-                          title={c.isBlocked ? 'Unblock' : 'Block'}
-                        >
-                          {c.isBlocked ? <CheckCircle size={16} className="text-emerald-400" /> : <Ban size={16} className="text-amber-400" />}
-                        </button>
-                        <button onClick={() => handleAction('delete', c._id)} className="p-1.5 text-gray-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl" title="Delete">
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+                  ),
+                },
+                {
+                  header: 'Phone',
+                  cell: (c) => (
+                    <span className="text-[13px] tabular-nums text-ed-ink-soft/80">{c.phone || '—'}</span>
+                  ),
+                },
+                {
+                  header: 'Joined',
+                  cell: (c) => (
+                    <span className="text-[12px] tabular-nums text-ed-ink-soft/70">
+                      {c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-IN') : '—'}
+                    </span>
+                  ),
+                },
+                {
+                  header: 'Status',
+                  cell: (c) => (
+                    <Badge variant={c.isBlocked ? 'danger' : 'success'}>
+                      {c.isBlocked ? 'Blocked' : 'Active'}
+                    </Badge>
+                  ),
+                },
+                {
+                  header: 'Actions',
+                  tdClassName: 'text-right',
+                  thClassName: 'text-right',
+                  cell: (c) => (
+                    <span className="inline-flex items-center justify-end gap-1">
+                      <ActionBtn onClick={() => setSelectedCustomer(c)} label="View details" icon={Eye} />
+                      <ActionBtn
+                        onClick={() => handleAction(c.isBlocked ? 'unblock' : 'block', c._id)}
+                        label={c.isBlocked ? 'Unblock customer' : 'Block customer'}
+                        icon={c.isBlocked ? CheckCircle : Ban}
+                        tone={c.isBlocked ? 'good' : 'warm'}
+                      />
+                      <ActionBtn
+                        onClick={() => handleAction('delete', c._id)}
+                        label="Delete customer"
+                        icon={Trash2}
+                        tone="danger"
+                      />
+                    </span>
+                  ),
+                },
+              ]}
+              rows={customers}
+            />
           </div>
 
-          {/* Mobile */}
-          <div className="md:hidden space-y-3">
+          {/* Mobile cards */}
+          <div className="md:hidden space-y-2.5">
             {customers.map((c) => (
-              <div key={c._id} className="bg-white/5 backdrop-blur-lg rounded-[30px] border border-white/10 p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    {c.profileImage ? (
-                      <img src={c.profileImage} alt={c.name} className="w-8 h-8 rounded-full object-cover border border-green-500/30" />
-                    ) : (
-                      <div className="w-8 h-8 rounded-full bg-green-500/20 border border-green-500/30 flex items-center justify-center">
-                        <span className="text-green-400 font-semibold text-xs">{c.name?.charAt(0)?.toUpperCase()}</span>
-                      </div>
-                    )}
-                    <span className="font-medium text-white">{c.name}</span>
+              <div key={c._id} className="rounded-[10px] border border-ed-rule bg-ed-canvas p-3.5 min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-2 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Avatar c={c} />
+                    <span className="font-semibold text-[13px] text-ed-ink truncate">{c.name}</span>
                   </div>
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${c.isBlocked ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}`}>
+                  <Badge variant={c.isBlocked ? 'danger' : 'success'}>
                     {c.isBlocked ? 'Blocked' : 'Active'}
-                  </span>
+                  </Badge>
                 </div>
-                <p className="text-sm text-gray-400 truncate mb-1">{c.email}</p>
-                <p className="text-xs text-gray-500 mb-3">{c.phone || '—'}</p>
-                <button onClick={() => setSelectedCustomer(c)} className="w-full mb-2 py-2 bg-white/5 text-gray-300 border border-white/10 rounded-xl text-sm font-medium flex items-center justify-center gap-2 hover:bg-white/10 transition">
-                  <Eye size={14} /> View Details
+                <p className="text-[12px] text-ed-ink-soft/80 mb-0.5 truncate">{c.email}</p>
+                <p className="text-[11px] text-ed-ink-soft/60 tabular-nums">
+                  {c.phone || '—'}
+                  {c.createdAt ? ` · joined ${new Date(c.createdAt).toLocaleDateString('en-IN')}` : ''}
+                </p>
+                <button
+                  onClick={() => setSelectedCustomer(c)}
+                  className="w-full mt-2.5 rounded-[6px] border border-ed-rule bg-ed-canvas py-2 text-[12px] font-semibold text-ed-ink-soft/80 flex items-center justify-center gap-2 hover:border-ed-ink/30 hover:text-ed-ink transition-colors"
+                >
+                  <Eye size={13} /> View details
                 </button>
-                <div className="flex gap-2">
-                  <button onClick={() => handleAction(c.isBlocked ? 'unblock' : 'block', c._id)} className="flex-1 py-2 text-sm bg-white/5 text-gray-300 border border-white/10 rounded-xl hover:bg-white/10 transition">
+                <div className="flex gap-2 mt-2">
+                  <button
+                    onClick={() => handleAction(c.isBlocked ? 'unblock' : 'block', c._id)}
+                    className={`flex-1 rounded-[6px] border py-2 text-[12px] font-semibold ${
+                      c.isBlocked
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        : 'border-amber-200 bg-amber-50 text-amber-800'
+                    }`}
+                  >
                     {c.isBlocked ? 'Unblock' : 'Block'}
                   </button>
-                  <button onClick={() => handleAction('delete', c._id)} aria-label="Delete customer" className="py-2 px-3 bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl hover:bg-red-500/30 transition">
-                    <Trash2 size={14} />
+                  <button
+                    onClick={() => handleAction('delete', c._id)}
+                    aria-label="Delete customer"
+                    className="grid place-items-center w-10 rounded-[6px] border border-red-200 bg-red-50 text-red-700"
+                  >
+                    <Trash2 size={13} />
                   </button>
                 </div>
               </div>
             ))}
           </div>
 
-          <Pagination page={pagination.page || 1} totalPages={pagination.totalPages || 1} onPageChange={setPage} />
+          <div className="pt-1">
+            <Pagination page={pagination.page || 1} totalPages={pagination.totalPages || 1} onPageChange={setPage} />
+          </div>
         </>
       )}
 
       <Modal isOpen={!!selectedCustomer} onClose={() => setSelectedCustomer(null)} title="Customer Details">
         {selectedCustomer && (
-          <div className="space-y-3">
-            <div className="bg-white/5 rounded-xl p-3"><p className="text-xs text-gray-500">Name</p><p className="font-medium text-white">{selectedCustomer.name}</p></div>
-            <div className="bg-white/5 rounded-xl p-3"><p className="text-xs text-gray-500">Email</p><p className="font-medium text-white">{selectedCustomer.email}</p></div>
-            <div className="bg-white/5 rounded-xl p-3"><p className="text-xs text-gray-500">Phone</p><p className="font-medium text-white">{selectedCustomer.phone}</p></div>
-            <div className="bg-white/5 rounded-xl p-3"><p className="text-xs text-gray-500">Status</p><p className="font-medium text-white">{selectedCustomer.isBlocked ? 'Blocked' : 'Active'}</p></div>
-            <div className="bg-white/5 rounded-xl p-3"><p className="text-xs text-gray-500">Joined</p><p className="font-medium text-white">{new Date(selectedCustomer.createdAt).toLocaleDateString('en-IN')}</p></div>
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              {selectedCustomer.profileImage ? (
+                <img
+                  src={selectedCustomer.profileImage}
+                  alt={selectedCustomer.name}
+                  className="w-14 h-14 rounded-full object-cover border border-ed-rule"
+                />
+              ) : (
+                <span className="grid place-items-center w-14 h-14 rounded-full border border-ed-rule bg-ed-parchment text-ed-wine font-semibold text-lg">
+                  {selectedCustomer.name?.charAt(0)?.toUpperCase() || 'C'}
+                </span>
+              )}
+              <div className="min-w-0">
+                <p className="font-editorial text-lg font-semibold text-ed-ink truncate">{selectedCustomer.name}</p>
+                <Badge variant={selectedCustomer.isBlocked ? 'danger' : 'success'}>
+                  {selectedCustomer.isBlocked ? 'Blocked' : 'Active'}
+                </Badge>
+              </div>
+            </div>
+
+            <dl className="border border-ed-rule">
+              {[
+                { label: 'Email', value: selectedCustomer.email || '—' },
+                { label: 'Phone', value: selectedCustomer.phone || '—' },
+                {
+                  label: 'Joined',
+                  value: selectedCustomer.createdAt
+                    ? new Date(selectedCustomer.createdAt).toLocaleDateString('en-IN')
+                    : '—',
+                },
+              ].map((row, i) => (
+                <div
+                  key={row.label}
+                  className={`flex flex-col sm:flex-row gap-1 sm:gap-5 px-4 py-3 sm:items-baseline ${
+                    i > 0 ? 'border-t border-ed-rule' : ''
+                  }`}
+                >
+                  <dt className="text-[10px] uppercase tracking-[0.16em] text-ed-ink-soft/70 sm:w-24 shrink-0">
+                    {row.label}
+                  </dt>
+                  <dd className="text-sm text-ed-ink break-words">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="flex gap-2 pt-1">
+              <button
+                onClick={() => { setSelectedCustomer(null); handleAction(selectedCustomer.isBlocked ? 'unblock' : 'block', selectedCustomer._id); }}
+                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 min-h-[44px] border border-ed-rule text-ed-ink-soft text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-ed-parchment transition-colors"
+              >
+                {selectedCustomer.isBlocked ? <CheckCircle size={14} /> : <Ban size={14} />}
+                {selectedCustomer.isBlocked ? 'Unblock' : 'Block'}
+              </button>
+              <button
+                onClick={() => { setSelectedCustomer(null); handleAction('delete', selectedCustomer._id); }}
+                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 min-h-[44px] bg-ed-wine text-ed-canvas text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-ed-ink transition-colors"
+              >
+                <Trash2 size={14} /> Delete
+              </button>
+            </div>
           </div>
         )}
       </Modal>

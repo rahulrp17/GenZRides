@@ -7,14 +7,14 @@ const EmptyState = ({ icon: Icon, title, description, action }) => (
       <Motion.div
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
-        className="w-20 h-20 rounded-full bg-white/10 flex items-center justify-center mb-6"
+        className="mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-ed-rule bg-ed-parchment"
       >
-        <Icon className="text-slate-400" size={32} />
+        <Icon className="text-ed-ink-soft/70" size={32} />
       </Motion.div>
     )}
-    <h3 className="text-lg font-semibold text-white mb-2">{title}</h3>
+    <h3 className="mb-2 font-editorial text-lg font-bold text-ed-ink">{title}</h3>
     {description && (
-      <p className="text-gray-400 mb-6 max-w-sm">{description}</p>
+      <p className="mb-6 max-w-sm font-editorial-body text-sm leading-[1.7] text-ed-ink-soft">{description}</p>
     )}
     {action}
   </div>

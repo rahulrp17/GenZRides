@@ -30,13 +30,13 @@ const VehicleCard = React.memo(({ v, onEdit, onToggle, onDelete }) => (
         </div>
       )}
       <div className="absolute top-3 left-3">
-        <span className={`px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide backdrop-blur-md ${v.isActive ? 'bg-emerald-800 text-emerald-300 border border-emerald-400/30' : 'bg-red-500/25 text-red-300 border border-red-400/30'}`}>
+        <span className={`px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide backdrop-blur-md border ${v.isActive ? 'bg-emerald-700 text-ed-canvas border-emerald-600' : 'bg-ed-ink/85 text-ed-canvas border-white/25'}`}>
           {v.isActive ? 'ACTIVE' : 'INACTIVE'}
         </span>
       </div>
       {v.isAC && (
         <div className="absolute top-3 right-3">
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-500/20 text-blue-900 border border-blue-400/25 backdrop-blur-md flex items-center gap-1">
+          <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/90 text-blue-900 border border-white/60 backdrop-blur-md flex items-center gap-1">
             <Snowflake size={11} /> AC
           </span>
         </div>
@@ -383,25 +383,25 @@ const ManageVehicles = () => {
       <Modal isOpen={showModal} onClose={closeModal} title={editing ? 'Edit Vehicle' : 'Add Vehicle'} maxWidth="max-w-xl">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-1">Vehicle Image</label>
+            <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Vehicle Image</label>
             {imagePreview ? (
-              <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-white/5">
+              <div className="relative rounded-[6px] overflow-hidden border border-ed-rule bg-ed-parchment">
                 <img src={imagePreview} alt="Vehicle preview" className="w-full h-40 object-cover" />
                 <button
                   type="button"
                   onClick={handleImageRemove}
                   title={imageFile ? 'Cancel new image' : 'Remove image'}
                   aria-label={imageFile ? 'Cancel new image' : 'Remove image'}
-                  className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/70 border border-white/15 text-gray-300 hover:text-red-400 hover:border-red-500/50 flex items-center justify-center transition"
+                  className="ed-dark absolute top-2 right-2 w-8 h-8 rounded-full bg-black/70 border border-white/20 text-gray-200 hover:text-red-400 hover:border-red-500/50 flex items-center justify-center transition"
                 >
                   <X size={15} />
                 </button>
-                <span className="absolute bottom-2 left-2 px-2.5 py-1 rounded-full bg-black/70 border border-white/10 text-[11px] text-gray-300">
+                <span className="ed-dark absolute bottom-2 left-2 px-2.5 py-1 rounded-full bg-black/70 border border-white/10 text-[11px] text-gray-200">
                   {imageFile ? 'New image — applies on save' : 'Current image'}
                 </span>
               </div>
             ) : (
-              <label className="flex items-center justify-center gap-2 w-full px-4 py-6 bg-white/5 border border-dashed border-white/15 rounded-2xl text-sm text-gray-400 hover:border-emerald-500/50 hover:text-emerald-300 cursor-pointer transition">
+              <label className="flex items-center justify-center gap-2 w-full px-4 py-6 bg-ed-parchment border border-dashed border-ed-rule rounded-[6px] text-sm text-ed-ink-soft/70 hover:border-ed-wine/40 hover:text-ed-wine cursor-pointer transition-colors">
                 <ImagePlus size={18} />
                 {imageRemoved && editing ? 'Image removed — pick a replacement or save' : 'Click to upload an image'}
                 <input
@@ -413,7 +413,7 @@ const ManageVehicles = () => {
               </label>
             )}
             {imagePreview && !imageFile && (
-              <label className="mt-2 inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-emerald-300 cursor-pointer transition">
+              <label className="mt-2 inline-flex items-center gap-1.5 text-xs text-ed-ink-soft/70 hover:text-ed-wine cursor-pointer transition-colors">
                 <ImagePlus size={13} /> Replace image
                 <input
                   type="file"
@@ -423,99 +423,99 @@ const ManageVehicles = () => {
                 />
               </label>
             )}
-            <p className="text-[11px] text-gray-500 mt-1.5">JPG, PNG or WEBP up to 5MB.</p>
+            <p className="text-[11px] text-ed-ink-soft/60 mt-1.5">JPG, PNG or WEBP up to 5MB.</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-1">Name</label>
-            <input {...register('name', { required: 'Required' })} placeholder="e.g. Sedan" className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none [color-scheme:dark]" />
-            {errors.name && <p className="text-red-400 text-xs mt-1">{errors.name.message}</p>}
+            <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Name</label>
+            <input {...register('name', { required: 'Required' })} placeholder="e.g. Sedan" className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine rounded-[6px] outline-none" />
+            {errors.name && <p className="text-red-600 text-xs mt-1">{errors.name.message}</p>}
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Seats</label>
-              <input type="number" min="1" max="20" {...register('seats', { required: 'Required' })} className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none [color-scheme:dark]" />
+              <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Seats</label>
+              <input type="number" min="1" max="20" {...register('seats', { required: 'Required' })} className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine rounded-[6px] outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Luggage</label>
-              <input type="number" min="0" {...register('luggage')} className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none [color-scheme:dark]" />
+              <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Luggage</label>
+              <input type="number" min="0" {...register('luggage')} className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine rounded-[6px] outline-none" />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">One-Way Base Fare (₹)</label>
-              <input type="number" step="0.01" min="0" {...register('oneWayBaseFare', { required: 'Required' })} className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none [color-scheme:dark]" />
+              <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">One-Way Base Fare (₹)</label>
+              <input type="number" step="0.01" min="0" {...register('oneWayBaseFare', { required: 'Required' })} className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine rounded-[6px] outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">One-Way per Km (₹)</label>
-              <input type="number" step="0.01" min="0" {...register('oneWayPerKm', { required: 'Required' })} className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none [color-scheme:dark]" />
+              <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">One-Way per Km (₹)</label>
+              <input type="number" step="0.01" min="0" {...register('oneWayPerKm', { required: 'Required' })} className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine rounded-[6px] outline-none" />
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-1">One-Way Base KM</label>
+            <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">One-Way Base KM</label>
             <input
               type="number"
               min="0"
               step="1"
               placeholder="0 = full distance is charged"
               {...register('oneWayBaseKm', { min: { value: 0, message: 'Must be 0 or more' } })}
-              className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none [color-scheme:dark]"
+              className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine rounded-[6px] outline-none"
             />
-            <p className="text-[11px] text-gray-500 mt-1.5">Kilometers covered by the one-way base fare. Distance beyond this is charged at the per-km rate.</p>
+            <p className="text-[11px] text-ed-ink-soft/60 mt-1.5">Kilometers covered by the one-way base fare. Distance beyond this is charged at the per-km rate.</p>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Round-Trip Base Fare (₹)</label>
-              <input type="number" step="0.01" min="0" {...register('roundTripBaseFare', { required: 'Required' })} className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none [color-scheme:dark]" />
+              <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Round-Trip Base Fare (₹)</label>
+              <input type="number" step="0.01" min="0" {...register('roundTripBaseFare', { required: 'Required' })} className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine rounded-[6px] outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Round-Trip per Km (₹)</label>
-              <input type="number" step="0.01" min="0" {...register('roundTripPerKm', { required: 'Required' })} className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none [color-scheme:dark]" />
+              <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Round-Trip per Km (₹)</label>
+              <input type="number" step="0.01" min="0" {...register('roundTripPerKm', { required: 'Required' })} className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine rounded-[6px] outline-none" />
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-1">Round-Trip Base KM</label>
+            <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Round-Trip Base KM</label>
             <input
               type="number"
               min="0"
               step="1"
               placeholder="0 = full distance is charged"
               {...register('roundTripBaseKm', { min: { value: 0, message: 'Must be 0 or more' } })}
-              className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none [color-scheme:dark]"
+              className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine rounded-[6px] outline-none"
             />
-            <p className="text-[11px] text-gray-500 mt-1.5">Kilometers covered by the round-trip base fare. Distance beyond this is charged at the per-km rate.</p>
+            <p className="text-[11px] text-ed-ink-soft/60 mt-1.5">Kilometers covered by the round-trip base fare. Distance beyond this is charged at the per-km rate.</p>
           </div>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Waiting/min (₹)</label>
-              <input type="number" step="0.01" min="0" {...register('waitingChargePerMinute')} className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none [color-scheme:dark]" />
+              <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Waiting/min (₹)</label>
+              <input type="number" step="0.01" min="0" {...register('waitingChargePerMinute')} className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine rounded-[6px] outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Driver Allowance (₹)</label>
-              <input type="number" step="0.01" min="0" {...register('driverAllowance')} className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none [color-scheme:dark]" />
+              <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Driver Allowance (₹)</label>
+              <input type="number" step="0.01" min="0" {...register('driverAllowance')} className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine rounded-[6px] outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Night Charge (₹)</label>
-              <input type="number" step="0.01" min="0" {...register('nightCharge')} className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none [color-scheme:dark]" />
+              <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Night Charge (₹)</label>
+              <input type="number" step="0.01" min="0" {...register('nightCharge')} className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine rounded-[6px] outline-none" />
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-1">Driver Bata — Above 400km (₹/day)</label>
+            <label className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-ed-ink-soft/70 mb-1">Driver Bata — Above 400km (₹/day)</label>
             <input
               type="number"
               step="0.01"
               min="0"
               placeholder="Leave blank to use policy default (₹600/day)"
               {...register('driverBataHighDistance', { min: { value: 0, message: 'Must be 0 or more' } })}
-              className="w-full px-4 py-2.5 bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:ring-2 focus:ring-green-500/30 rounded-xl outline-none [color-scheme:dark]"
+              className="w-full px-3.5 py-2.5 bg-ed-canvas border border-ed-rule text-ed-ink placeholder:text-ed-ink-soft/40 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine rounded-[6px] outline-none"
             />
-            {errors.driverBataHighDistance && <p className="text-red-400 text-xs mt-1">{errors.driverBataHighDistance.message}</p>}
-            <p className="text-[11px] text-gray-500 mt-1.5">Only applies to trips exceeding the high-distance threshold. Leave empty to use the platform default.</p>
+            {errors.driverBataHighDistance && <p className="text-red-600 text-xs mt-1">{errors.driverBataHighDistance.message}</p>}
+            <p className="text-[11px] text-ed-ink-soft/60 mt-1.5">Only applies to trips exceeding the high-distance threshold. Leave empty to use the platform default.</p>
           </div>
           <div className="flex items-center gap-2">
-            <input type="checkbox" id="isAC" {...register('isAC')} defaultChecked className="rounded bg-white/5 border-white/10 text-white [color-scheme:dark]" />
-            <label htmlFor="isAC" className="text-sm text-gray-400">AC Vehicle</label>
+            <input type="checkbox" id="isAC" {...register('isAC')} defaultChecked className="w-4 h-4 rounded border-ed-rule accent-[#800000]" />
+            <label htmlFor="isAC" className="text-sm text-ed-ink-soft/80">AC Vehicle</label>
           </div>
-          <button type="submit" disabled={createMutation.isPending || updateMutation.isPending || uploading} className="w-full py-2.5 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-2xl font-semibold hover:shadow-[0_0_25px_rgba(34,197,94,0.5)] transition-all disabled:opacity-50 flex items-center justify-center gap-2">
+          <button type="submit" disabled={createMutation.isPending || updateMutation.isPending || uploading} className="w-full py-2.5 min-h-[44px] bg-ed-wine text-ed-canvas rounded-[6px] font-semibold text-sm hover:bg-ed-wine/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
             {uploading ? (<><Loader2 size={16} className="animate-spin" /> Uploading image…</>) : (<>{editing ? 'Update' : 'Create'} Vehicle</>)}
           </button>
         </form>

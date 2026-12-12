@@ -401,19 +401,35 @@ export default function LocationPicker({
   return (
     <div className="w-full max-w-full min-w-0 relative" ref={dropdownRef}>
       {/* Location Inputs Card */}
-      <div className="bg-white/5 rounded-2xl shadow-sm border border-white/10 max-w-full overflow-visible">
-        <div className="p-4 pb-3">
+      <div className="overflow-visible rounded-[8px] border border-ed-rule bg-ed-canvas">
+        <header className="flex items-center justify-between gap-2 border-b border-ed-rule px-4 py-2.5">
+          <h2 className="font-editorial text-[15px] font-bold tracking-[-0.01em] text-ed-ink">
+            Route
+          </h2>
+          <span className="font-editorial-mono text-[10px] uppercase tracking-[0.16em] text-ed-ink-soft/40">
+            01
+          </span>
+        </header>
+
+        <div className="p-4">
           <div className="relative flex items-start gap-3 min-w-0">
-            {/* Dot indicators */}
-            <div className="flex flex-col items-center pt-3 gap-1">
-              <div className="w-3 h-3 rounded-full bg-emerald-500 border-2 border-emerald-500/30 flex-shrink-0" />
-              <div className="w-0.5 h-6 bg-white/10" />
-              <div className="w-3 h-3 rounded-full bg-red-500 border-2 border-red-500/30 flex-shrink-0" />
+            {/* Stop markers */}
+            <div className="flex flex-col items-center pt-5 gap-1">
+              <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-emerald-300 bg-emerald-50 font-editorial-mono text-[9px] font-bold text-emerald-800">
+                A
+              </span>
+              <span className="h-9 w-px bg-ed-rule" />
+              <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-red-300 bg-red-50 font-editorial-mono text-[9px] font-bold text-red-700">
+                B
+              </span>
             </div>
 
-            <div className="flex-1 min-w-0 flex flex-col gap-2">
+            <div className="flex-1 min-w-0 flex flex-col gap-3">
               {/* Pickup Input - IS the search field */}
               <div className="relative">
+                <label className="mb-1 block text-[9px] font-semibold uppercase tracking-[0.16em] text-ed-ink-soft/60">
+                  Pickup
+                </label>
                 <input
                   ref={pickupInputRef}
                   type="text"
@@ -424,12 +440,12 @@ export default function LocationPicker({
                   onPointerDown={handlePickupFocus}
                   autoComplete="off"
                   inputMode="text"
-                  className={`w-full min-w-0 px-3 py-3 rounded-xl border transition-all duration-150 text-base font-medium outline-none ${
+                  className={`w-full min-w-0 rounded-[6px] border px-3 py-2.5 text-[15px] font-medium outline-none transition-all duration-150 ${
                     isPickupActive
-                      ? "border-emerald-400/70 bg-emerald-500/10 text-white ring-2 ring-emerald-500/20 placeholder-gray-400"
+                      ? "border-ed-wine bg-ed-canvas text-ed-ink ring-2 ring-ed-wine/15 placeholder:text-ed-ink-soft/40"
                       : pickupAddress
-                      ? "border-white/10 bg-white/5 text-white cursor-text"
-                      : "border-white/10 bg-white/5 hover:bg-white/10 text-slate-200 cursor-text"
+                      ? "border-ed-rule bg-ed-parchment/40 text-ed-ink cursor-text"
+                      : "border-ed-rule bg-ed-canvas text-ed-ink-soft hover:border-ed-ink/25 cursor-text placeholder:text-ed-ink-soft/40"
                   }`}
                 />
                 {isPickupActive && pickupInputValue && (
@@ -440,9 +456,9 @@ export default function LocationPicker({
                       setPredictions([]);
                       pickupInputRef.current?.focus();
                     }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-white/10 transition"
+                    className="absolute bottom-2 right-2 grid h-7 w-7 place-items-center rounded-full text-ed-ink-soft/60 hover:bg-ed-parchment hover:text-ed-ink transition-colors"
                   >
-                    <X size={14} className="text-gray-400" />
+                    <X size={14} />
                   </button>
                 )}
                 {isPickupActive && (
@@ -452,45 +468,45 @@ export default function LocationPicker({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -6, scale: 0.98 }}
                       transition={{ duration: 0.14 }}
-                      className="absolute left-0 right-0 top-full mt-2 bg-gray-900 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/10 overflow-hidden max-h-[45dvh] sm:max-h-[50vh] overflow-y-auto overscroll-contain z-50"
+                      className="absolute left-0 right-0 top-full mt-2 z-50 max-h-[45dvh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[8px] border border-ed-rule bg-ed-canvas shadow-2xl sm:max-h-[50vh]"
                     >
                       {pickupInputValue && pickupInputValue.length >= 2 ? (
                         <div className="py-1">
                           {searching ? (
-                            <div className="flex items-center justify-center py-6"><Loader2 size={20} className="text-indigo-500 animate-spin" /></div>
+                            <div className="flex items-center justify-center py-6"><Loader2 size={20} className="text-ed-wine animate-spin" /></div>
                           ) : predictions.length === 0 ? (
-                            <div className="px-4 py-6 text-center"><p className="text-sm text-gray-400">No results found.</p></div>
+                            <div className="px-4 py-6 text-center"><p className="text-[13px] text-ed-ink-soft/60">No results found.</p></div>
                           ) : (
                             predictions.map((p) => (
-                              <button key={p.placeId} type="button" onClick={() => handleSelectPrediction(p)} className="flex items-center gap-3 w-full px-4 py-3 hover:bg-white/5 text-left">
-                                <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0"><MapPin size={16} className="text-gray-400" /></div>
-                                <p className="text-sm font-medium text-white truncate">{p.text}</p>
+                              <button key={p.placeId} type="button" onClick={() => handleSelectPrediction(p)} className="flex items-center gap-3 w-full px-4 py-2.5 text-left transition-colors hover:bg-ed-parchment">
+                                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ed-rule bg-ed-parchment"><MapPin size={15} className="text-ed-wine" /></span>
+                                <p className="text-[13px] font-medium text-ed-ink truncate">{p.text}</p>
                               </button>
                             ))
                           )}
                         </div>
                       ) : (
                         <div className="py-1">
-                          <button type="button" onClick={handleCurrentLocation} disabled={locationLoading} className="flex items-center gap-3 w-full px-4 py-3 hover:bg-white/5 text-left">
-                            <div className="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center shrink-0">{locationLoading ? <Loader2 size={18} className="text-blue-600 animate-spin" /> : <Navigation size={18} className="text-blue-600" />}</div>
-                            <p className="text-sm font-medium text-white">Use current location</p>
+                          <button type="button" onClick={handleCurrentLocation} disabled={locationLoading} className="flex items-center gap-3 w-full px-4 py-2.5 text-left transition-colors hover:bg-ed-parchment">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ed-rule bg-ed-parchment">{locationLoading ? <Loader2 size={16} className="text-ed-wine animate-spin" /> : <Navigation size={16} className="text-ed-wine" />}</span>
+                            <p className="text-[13px] font-medium text-ed-ink">Use current location</p>
                           </button>
-                          <button type="button" onClick={handleSetOnMap} className="flex items-center gap-3 w-full px-4 py-3 hover:bg-white/5 text-left">
-                            <div className="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0"><Crosshair size={18} className="text-emerald-600" /></div>
-                            <p className="text-sm font-medium text-white">Set pickup on map</p>
+                          <button type="button" onClick={handleSetOnMap} className="flex items-center gap-3 w-full px-4 py-2.5 text-left transition-colors hover:bg-ed-parchment">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ed-rule bg-ed-parchment"><Crosshair size={16} className="text-ed-wine" /></span>
+                            <p className="text-[13px] font-medium text-ed-ink">Set pickup on map</p>
                           </button>
-                          <div className="border-t border-white/10 py-1">
-                            <div className="px-4 py-2"><h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Saved places</h3></div>
-                            <SavedPlaceButton type="home" icon={<Home size={18} className="text-gray-600" />} place={savedPlaces.home} onSelect={() => handleSelectSavedPlace("home")} onEdit={() => handleEditSavedPlace("home")} onRemove={() => handleRemoveSavedPlace("home")} onSave={handleSaveSavedPlace} isEditing={activeSavedPlaceEdit === "home"} onStartEdit={() => setActiveSavedPlaceEdit("home")} onCancelEdit={() => setActiveSavedPlaceEdit(null)} />
-                            <SavedPlaceButton type="work" icon={<Building2 size={18} className="text-gray-600" />} place={savedPlaces.work} onSelect={() => handleSelectSavedPlace("work")} onEdit={() => handleEditSavedPlace("work")} onRemove={() => handleRemoveSavedPlace("work")} onSave={handleSaveSavedPlace} isEditing={activeSavedPlaceEdit === "work"} onStartEdit={() => setActiveSavedPlaceEdit("work")} onCancelEdit={() => setActiveSavedPlaceEdit(null)} />
+                          <div className="border-t border-ed-rule py-1">
+                            <div className="px-4 py-1.5"><h3 className="text-[9px] font-semibold uppercase tracking-[0.16em] text-ed-ink-soft/60">Saved places</h3></div>
+                            <SavedPlaceButton type="home" icon={<Home size={17} className="text-ed-wine" />} place={savedPlaces.home} onSelect={() => handleSelectSavedPlace("home")} onEdit={() => handleEditSavedPlace("home")} onRemove={() => handleRemoveSavedPlace("home")} onSave={handleSaveSavedPlace} isEditing={activeSavedPlaceEdit === "home"} onStartEdit={() => setActiveSavedPlaceEdit("home")} onCancelEdit={() => setActiveSavedPlaceEdit(null)} />
+                            <SavedPlaceButton type="work" icon={<Building2 size={17} className="text-ed-wine" />} place={savedPlaces.work} onSelect={() => handleSelectSavedPlace("work")} onEdit={() => handleEditSavedPlace("work")} onRemove={() => handleRemoveSavedPlace("work")} onSave={handleSaveSavedPlace} isEditing={activeSavedPlaceEdit === "work"} onStartEdit={() => setActiveSavedPlaceEdit("work")} onCancelEdit={() => setActiveSavedPlaceEdit(null)} />
                           </div>
                           {recentSearches.length > 0 && (
-                            <div className="border-t border-white/10 py-1">
-                              <div className="px-4 py-2 flex items-center justify-between"><h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Recent searches</h3><button type="button" onClick={handleClearRecent} className="text-xs text-gray-400 hover:text-gray-600">Clear all</button></div>
+                            <div className="border-t border-ed-rule py-1">
+                              <div className="px-4 py-1.5 flex items-center justify-between"><h3 className="text-[9px] font-semibold uppercase tracking-[0.16em] text-ed-ink-soft/60">Recent searches</h3><button type="button" onClick={handleClearRecent} className="text-[11px] text-ed-ink-soft/60 hover:text-ed-wine transition-colors">Clear all</button></div>
                               {recentSearches.map((s,i)=>(
-                                <button key={(s.place_id||s.formatted_address)+i} type="button" onClick={()=>handleSelectRecent(s)} className="flex items-center gap-3 w-full px-4 py-3 hover:bg-white/5 text-left">
-                                  <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0"><Clock size={16} className="text-gray-400" /></div>
-                                  <div className="flex-1 min-w-0"><p className="text-sm font-medium text-white truncate">{s.name||s.formatted_address}</p><p className="text-xs text-gray-400 truncate">{s.formatted_address}</p></div>
+                                <button key={(s.place_id||s.formatted_address)+i} type="button" onClick={()=>handleSelectRecent(s)} className="flex items-center gap-3 w-full px-4 py-2.5 text-left transition-colors hover:bg-ed-parchment">
+                                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ed-rule bg-ed-parchment"><Clock size={15} className="text-ed-ink-soft/60" /></span>
+                                  <div className="flex-1 min-w-0"><p className="text-[13px] font-medium text-ed-ink truncate">{s.name||s.formatted_address}</p><p className="text-[11px] text-ed-ink-soft/60 truncate">{s.formatted_address}</p></div>
                                 </button>
                               ))}
                             </div>
@@ -504,6 +520,9 @@ export default function LocationPicker({
 
               {/* Drop Input - IS the search field */}
               <div className="relative">
+                <label className="mb-1 block text-[9px] font-semibold uppercase tracking-[0.16em] text-ed-ink-soft/60">
+                  Drop
+                </label>
                 <input
                   ref={dropInputRef}
                   type="text"
@@ -514,12 +533,12 @@ export default function LocationPicker({
                   onPointerDown={handleDropFocus}
                   autoComplete="off"
                   inputMode="text"
-                  className={`w-full min-w-0 px-3 py-3 rounded-xl border transition-all duration-150 text-base font-medium outline-none ${
+                  className={`w-full min-w-0 rounded-[6px] border px-3 py-2.5 text-[15px] font-medium outline-none transition-all duration-150 ${
                     isDropActive
-                      ? "border-red-400/70 bg-red-500/10 text-white ring-2 ring-red-500/20 placeholder-gray-400"
+                      ? "border-ed-wine bg-ed-canvas text-ed-ink ring-2 ring-ed-wine/15 placeholder:text-ed-ink-soft/40"
                       : dropAddress
-                      ? "border-white/10 bg-white/5 text-white cursor-text"
-                      : "border-white/10 bg-white/5 hover:bg-white/10 text-slate-200 cursor-text"
+                      ? "border-ed-rule bg-ed-parchment/40 text-ed-ink cursor-text"
+                      : "border-ed-rule bg-ed-canvas text-ed-ink-soft hover:border-ed-ink/25 cursor-text placeholder:text-ed-ink-soft/40"
                   }`}
                 />
                 {isDropActive && dropInputValue && (
@@ -530,9 +549,9 @@ export default function LocationPicker({
                       setPredictions([]);
                       dropInputRef.current?.focus();
                     }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-white/10 transition"
+                    className="absolute bottom-2 right-2 grid h-7 w-7 place-items-center rounded-full text-ed-ink-soft/60 hover:bg-ed-parchment hover:text-ed-ink transition-colors"
                   >
-                    <X size={14} className="text-gray-400" />
+                    <X size={14} />
                   </button>
                 )}
                 {isDropActive && (
@@ -542,45 +561,45 @@ export default function LocationPicker({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -6, scale: 0.98 }}
                       transition={{ duration: 0.14 }}
-                      className="absolute left-0 right-0 top-full mt-2 bg-gray-900 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/10 overflow-hidden max-h-[45dvh] sm:max-h-[50vh] overflow-y-auto overscroll-contain z-50"
+                      className="absolute left-0 right-0 top-full mt-2 z-50 max-h-[45dvh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[8px] border border-ed-rule bg-ed-canvas shadow-2xl sm:max-h-[50vh]"
                     >
                       {dropInputValue && dropInputValue.length >= 2 ? (
                         <div className="py-1">
                           {searching ? (
-                            <div className="flex items-center justify-center py-6"><Loader2 size={20} className="text-indigo-500 animate-spin" /></div>
+                            <div className="flex items-center justify-center py-6"><Loader2 size={20} className="text-ed-wine animate-spin" /></div>
                           ) : predictions.length === 0 ? (
-                            <div className="px-4 py-6 text-center"><p className="text-sm text-gray-400">No results found.</p></div>
+                            <div className="px-4 py-6 text-center"><p className="text-[13px] text-ed-ink-soft/60">No results found.</p></div>
                           ) : (
                             predictions.map((p) => (
-                              <button key={p.placeId} type="button" onClick={() => handleSelectPrediction(p)} className="flex items-center gap-3 w-full px-4 py-3 hover:bg-white/5 text-left">
-                                <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0"><MapPin size={16} className="text-gray-400" /></div>
-                                <p className="text-sm font-medium text-white truncate">{p.text}</p>
+                              <button key={p.placeId} type="button" onClick={() => handleSelectPrediction(p)} className="flex items-center gap-3 w-full px-4 py-2.5 text-left transition-colors hover:bg-ed-parchment">
+                                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ed-rule bg-ed-parchment"><MapPin size={15} className="text-ed-wine" /></span>
+                                <p className="text-[13px] font-medium text-ed-ink truncate">{p.text}</p>
                               </button>
                             ))
                           )}
                         </div>
                       ) : (
                         <div className="py-1">
-                          <button type="button" onClick={handleSelectAirport} className="flex items-center gap-3 w-full px-4 py-3 hover:bg-white/5 text-left">
-                            <div className="w-10 h-10 rounded-full bg-sky-500/10 flex items-center justify-center shrink-0"><Plane size={18} className="text-sky-600" /></div>
-                            <div className="flex-1 min-w-0"><p className="text-sm font-medium text-white">Chennai International Airport</p><p className="text-xs text-gray-400">MAA - Chennai</p></div>
+                          <button type="button" onClick={handleSelectAirport} className="flex items-center gap-3 w-full px-4 py-2.5 text-left transition-colors hover:bg-ed-parchment">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ed-rule bg-ed-parchment"><Plane size={16} className="text-ed-wine" /></span>
+                            <div className="flex-1 min-w-0"><p className="text-[13px] font-medium text-ed-ink">Chennai International Airport</p><p className="text-[11px] text-ed-ink-soft/60">MAA - Chennai</p></div>
                           </button>
-                          <button type="button" onClick={handleSetOnMap} className="flex items-center gap-3 w-full px-4 py-3 hover:bg-white/5 text-left">
-                            <div className="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0"><Crosshair size={18} className="text-emerald-600" /></div>
-                            <p className="text-sm font-medium text-white">Set drop-off on map</p>
+                          <button type="button" onClick={handleSetOnMap} className="flex items-center gap-3 w-full px-4 py-2.5 text-left transition-colors hover:bg-ed-parchment">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ed-rule bg-ed-parchment"><Crosshair size={16} className="text-ed-wine" /></span>
+                            <p className="text-[13px] font-medium text-ed-ink">Set drop-off on map</p>
                           </button>
-                          <div className="border-t border-white/10 py-1">
-                            <div className="px-4 py-2"><h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Saved places</h3></div>
-                            <SavedPlaceButton type="home" icon={<Home size={18} className="text-gray-600" />} place={savedPlaces.home} onSelect={() => handleSelectSavedPlace("home")} onEdit={() => handleEditSavedPlace("home")} onRemove={() => handleRemoveSavedPlace("home")} onSave={handleSaveSavedPlace} isEditing={activeSavedPlaceEdit === "home"} onStartEdit={() => setActiveSavedPlaceEdit("home")} onCancelEdit={() => setActiveSavedPlaceEdit(null)} />
-                            <SavedPlaceButton type="work" icon={<Building2 size={18} className="text-gray-600" />} place={savedPlaces.work} onSelect={() => handleSelectSavedPlace("work")} onEdit={() => handleEditSavedPlace("work")} onRemove={() => handleRemoveSavedPlace("work")} onSave={handleSaveSavedPlace} isEditing={activeSavedPlaceEdit === "work"} onStartEdit={() => setActiveSavedPlaceEdit("work")} onCancelEdit={() => setActiveSavedPlaceEdit(null)} />
+                          <div className="border-t border-ed-rule py-1">
+                            <div className="px-4 py-1.5"><h3 className="text-[9px] font-semibold uppercase tracking-[0.16em] text-ed-ink-soft/60">Saved places</h3></div>
+                            <SavedPlaceButton type="home" icon={<Home size={17} className="text-ed-wine" />} place={savedPlaces.home} onSelect={() => handleSelectSavedPlace("home")} onEdit={() => handleEditSavedPlace("home")} onRemove={() => handleRemoveSavedPlace("home")} onSave={handleSaveSavedPlace} isEditing={activeSavedPlaceEdit === "home"} onStartEdit={() => setActiveSavedPlaceEdit("home")} onCancelEdit={() => setActiveSavedPlaceEdit(null)} />
+                            <SavedPlaceButton type="work" icon={<Building2 size={17} className="text-ed-wine" />} place={savedPlaces.work} onSelect={() => handleSelectSavedPlace("work")} onEdit={() => handleEditSavedPlace("work")} onRemove={() => handleRemoveSavedPlace("work")} onSave={handleSaveSavedPlace} isEditing={activeSavedPlaceEdit === "work"} onStartEdit={() => setActiveSavedPlaceEdit("work")} onCancelEdit={() => setActiveSavedPlaceEdit(null)} />
                           </div>
                           {recentSearches.length > 0 && (
-                            <div className="border-t border-white/10 py-1">
-                              <div className="px-4 py-2 flex items-center justify-between"><h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Recent searches</h3><button type="button" onClick={handleClearRecent} className="text-xs text-gray-400 hover:text-gray-600">Clear all</button></div>
+                            <div className="border-t border-ed-rule py-1">
+                              <div className="px-4 py-1.5 flex items-center justify-between"><h3 className="text-[9px] font-semibold uppercase tracking-[0.16em] text-ed-ink-soft/60">Recent searches</h3><button type="button" onClick={handleClearRecent} className="text-[11px] text-ed-ink-soft/60 hover:text-ed-wine transition-colors">Clear all</button></div>
                               {recentSearches.map((s,i)=>(
-                                <button key={(s.place_id||s.formatted_address)+i} type="button" onClick={()=>handleSelectRecent(s)} className="flex items-center gap-3 w-full px-4 py-3 hover:bg-white/5 text-left">
-                                  <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0"><Clock size={16} className="text-gray-400" /></div>
-                                  <div className="flex-1 min-w-0"><p className="text-sm font-medium text-white truncate">{s.name||s.formatted_address}</p><p className="text-xs text-gray-400 truncate">{s.formatted_address}</p></div>
+                                <button key={(s.place_id||s.formatted_address)+i} type="button" onClick={()=>handleSelectRecent(s)} className="flex items-center gap-3 w-full px-4 py-2.5 text-left transition-colors hover:bg-ed-parchment">
+                                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ed-rule bg-ed-parchment"><Clock size={15} className="text-ed-ink-soft/60" /></span>
+                                  <div className="flex-1 min-w-0"><p className="text-[13px] font-medium text-ed-ink truncate">{s.name||s.formatted_address}</p><p className="text-[11px] text-ed-ink-soft/60 truncate">{s.formatted_address}</p></div>
                                 </button>
                               ))}
                             </div>
@@ -598,18 +617,15 @@ export default function LocationPicker({
               <button
                 type="button"
                 onClick={handleSwap}
-                className="mt-2 p-1.5 rounded-full bg-white/5 border border-white/10 shadow-sm hover:bg-white/10 hover:shadow-md transition-all duration-150 active:scale-95 flex-shrink-0"
+                className="mt-5 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-ed-rule bg-ed-canvas text-ed-ink-soft transition-colors hover:border-ed-wine/40 hover:text-ed-wine active:scale-95"
                 title="Swap locations"
               >
-                <ArrowUpDown size={14} className="text-gray-400" />
+                <ArrowUpDown size={14} />
               </button>
             )}
           </div>
         </div>
       </div>
-
-
-
     </div>
   );
 }
@@ -696,8 +712,8 @@ function SavedPlaceButton({
 
   if (isEditing) {
     return (
-      <div className="px-4 py-2 border-b border-white/5">
-        <p className="text-xs font-medium text-gray-400 mb-1.5">
+      <div className="border-b border-ed-rule px-4 py-2.5 last:border-b-0">
+        <p className="mb-1.5 text-[11px] font-semibold text-ed-ink-soft/70">
           {place ? "Edit" : "Add"} {type === "home" ? "Home" : "Work"} address
         </p>
         <div className="relative">
@@ -707,31 +723,31 @@ function SavedPlaceButton({
             onChange={(e) => handleEditChange(e.target.value)}
             placeholder={`Search ${type === "home" ? "home" : "work"} address...`}
             autoFocus
-            className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-white placeholder-gray-500 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none"
+            className="w-full rounded-[6px] border border-ed-rule bg-ed-canvas px-3 py-2 text-[13px] text-ed-ink outline-none transition placeholder:text-ed-ink-soft/40 focus:border-ed-wine focus:ring-2 focus:ring-ed-wine/15"
           />
           {editSearching && (
-            <Loader2 size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 animate-spin" />
+            <Loader2 size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-ed-wine animate-spin" />
           )}
         </div>
         {editPredictions.length > 0 && (
-          <div className="mt-1 max-h-[150px] overflow-y-auto rounded-lg border border-white/10 bg-gray-900">
+          <div className="mt-1 max-h-[150px] overflow-y-auto rounded-[6px] border border-ed-rule bg-ed-canvas">
             {editPredictions.map((p) => (
               <button
                 key={p.placeId}
                 type="button"
                 onClick={() => handleEditSelect(p)}
-                className="flex items-center gap-2 w-full px-3 py-2 hover:bg-white/5 text-left"
+                className="flex w-full items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-ed-parchment"
               >
-                <MapPin size={12} className="text-gray-400 flex-shrink-0" />
-                <span className="text-xs text-gray-300 truncate">{p.text}</span>
+                <MapPin size={12} className="flex-shrink-0 text-ed-wine" />
+                <span className="truncate text-[12px] text-ed-ink">{p.text}</span>
               </button>
             ))}
           </div>
         )}
-        <div className="flex gap-2 mt-2">
-          <button type="button" onClick={handleEditSaveManual} className="px-3 py-1.5 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg hover:bg-emerald-500/20 transition">Save</button>
-          {place && <button type="button" onClick={onRemove} className="px-3 py-1.5 text-xs font-medium text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg hover:bg-red-500/20 transition">Remove</button>}
-          <button type="button" onClick={onCancelEdit} className="px-3 py-1.5 text-xs font-medium text-gray-400 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition">Cancel</button>
+        <div className="mt-2 flex gap-2">
+          <button type="button" onClick={handleEditSaveManual} className="rounded-[4px] border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 transition-colors hover:bg-emerald-100">Save</button>
+          {place && <button type="button" onClick={onRemove} className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] font-semibold text-red-700 transition-colors hover:bg-red-100">Remove</button>}
+          <button type="button" onClick={onCancelEdit} className="rounded-[4px] border border-ed-rule bg-ed-canvas px-3 py-1.5 text-[11px] font-semibold text-ed-ink-soft transition-colors hover:bg-ed-parchment">Cancel</button>
         </div>
       </div>
     );
@@ -742,21 +758,21 @@ function SavedPlaceButton({
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); place ? onSelect() : onStartEdit(); }}
-        className="flex items-center gap-3 w-full px-4 py-3 hover:bg-white/5 transition-colors duration-100 text-left"
+        className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-100 hover:bg-ed-parchment"
       >
-        <div className="flex items-center justify-center w-10 h-10 rounded-full bg-white/10 flex-shrink-0">
+        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-ed-rule bg-ed-parchment">
           {icon}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-white">
+          <p className="text-[13px] font-semibold text-ed-ink">
             {type === "home" ? "Home" : "Work"}
           </p>
           {place ? (
-            <p className="text-xs text-gray-400 truncate">
+            <p className="truncate text-[11px] text-ed-ink-soft/60">
               {place.formatted_address}
             </p>
           ) : (
-            <p className="text-xs text-gray-400">
+            <p className="text-[11px] text-ed-ink-soft/60">
               Add {type === "home" ? "Home" : "Work"}
             </p>
           )}
@@ -768,13 +784,13 @@ function SavedPlaceButton({
               e.stopPropagation();
               onStartEdit();
             }}
-            className="p-1.5 rounded-full hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100"
+            className="rounded-full px-2 py-1 text-[11px] font-semibold text-ed-ink-soft/70 transition-colors hover:bg-ed-canvas hover:text-ed-wine"
             title={`Edit ${type} address`}
           >
-            <span className="text-xs text-gray-400">Edit</span>
+            Edit
           </button>
         ) : (
-          <Plus size={16} className="text-gray-400" />
+          <Plus size={16} className="text-ed-ink-soft/60" />
         )}
       </button>
     </div>

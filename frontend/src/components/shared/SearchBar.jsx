@@ -6,11 +6,11 @@ const SearchBar = ({ value, onChange, placeholder = 'Search...' }) => {
 
   return (
     <div
-      className={`flex items-center gap-2 bg-white/5 border-white/10 rounded-xl px-4 py-2.5 transition-all ${
-        focused ? 'border-indigo-400 ring-2 ring-green-500/30' : 'border-white/10'
+      className={`flex items-center gap-2 rounded-[6px] border bg-white px-4 py-2.5 transition-all ${
+        focused ? 'border-ed-wine ring-2 ring-ed-wine/15' : 'border-ed-rule'
       }`}
     >
-      <Search size={18} className="text-gray-500 shrink-0" />
+      <Search size={18} className="shrink-0 text-ed-ink-soft/60" />
       <input
         type="text"
         value={value}
@@ -18,10 +18,14 @@ const SearchBar = ({ value, onChange, placeholder = 'Search...' }) => {
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         placeholder={placeholder}
-        className="flex-1 outline-none text-sm text-white placeholder:text-gray-500 bg-transparent"
+        className="flex-1 bg-transparent font-editorial-body text-sm text-ed-ink outline-none placeholder:text-ed-ink-soft/50"
       />
       {value && (
-        <button onClick={() => onChange('')} className="text-gray-500 hover:text-gray-300">
+        <button
+          onClick={() => onChange('')}
+          aria-label="Clear search"
+          className="text-ed-ink-soft/60 transition-colors hover:text-ed-wine"
+        >
           <X size={16} />
         </button>
       )}
