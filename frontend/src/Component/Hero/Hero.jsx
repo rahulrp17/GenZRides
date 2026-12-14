@@ -52,14 +52,6 @@ const PROMISES = [
   { icon: Headphones, label: "24×7 human support" },
 ];
 
-// Mirrors the published rate card in Component/FarePricing/FarePricing.jsx.
-const FARE_ROWS = [
-  { label: "One-way sedan", rate: "₹15/km" },
-  { label: "Round trip sedan", rate: "₹14/km" },
-  { label: "SUV one-way", rate: "₹20/km" },
-  { label: "Driver bata", rate: "₹400" },
-];
-
 const slugOf = (from, to) => `${from.toLowerCase()}-to-${to.toLowerCase()}`;
 
 const Hero = () => {
@@ -294,31 +286,6 @@ const Hero = () => {
         </div>
         <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-ed-parchment to-transparent sm:w-24" />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-ed-parchment to-transparent sm:w-24" />
-      </div>
-
-      {/* Fare card — published rates, doubles as the section divider */}
-      <div className="relative border-t border-ed-rule bg-ed-ink text-white">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-x-7 gap-y-2 px-6 py-3.5">
-          <span className="inline-flex items-center gap-1.5 font-editorial-mono text-[10px] font-medium uppercase tracking-[0.2em] text-white/45">
-            <IndianRupee size={12} />
-            Fare card
-          </span>
-          {FARE_ROWS.map((row) => (
-            <span key={row.label} className="text-[12px] text-white/65">
-              {row.label}
-              <span className="ml-1.5 font-editorial-mono font-semibold text-white">
-                {row.rate}
-              </span>
-            </span>
-          ))}
-          <Link
-            to="/tariff"
-            className="ml-auto inline-flex items-center gap-1.5 font-editorial-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ed-gold transition-colors duration-200 hover:text-white"
-          >
-            Full tariff
-            <ArrowRight size={12} />
-          </Link>
-        </div>
       </div>
     </section>
   );
