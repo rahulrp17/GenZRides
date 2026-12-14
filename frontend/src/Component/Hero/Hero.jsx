@@ -272,6 +272,30 @@ const Hero = () => {
         </div>
       </div>
 
+      {/* Route ticker — published corridors scroll as the hero's closing band */}
+      <div
+        aria-hidden
+        className="relative overflow-hidden border-t border-ed-rule bg-ed-parchment"
+      >
+        <div className="hero-marquee flex w-max items-center py-3">
+          {[...POPULAR_ROUTES, ...POPULAR_ROUTES].map((route, i) => (
+            <span
+              key={`${route.from}-${route.to}-${i}`}
+              className="flex shrink-0 items-center whitespace-nowrap font-editorial-mono text-[9.5px] font-medium uppercase tracking-[0.22em] text-ed-ink-soft/80 sm:text-[10.5px]"
+            >
+              <span>{route.from}</span>
+              <span className="mx-2 text-[13px] leading-none text-ed-wine">
+                →
+              </span>
+              <span>{route.to}</span>
+              <span className="mx-6 text-ed-wine/45 sm:mx-8">/</span>
+            </span>
+          ))}
+        </div>
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-ed-parchment to-transparent sm:w-24" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-ed-parchment to-transparent sm:w-24" />
+      </div>
+
       {/* Fare card — published rates, doubles as the section divider */}
       <div className="relative border-t border-ed-rule bg-ed-ink text-white">
         <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-x-7 gap-y-2 px-6 py-3.5">
