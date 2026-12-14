@@ -16,96 +16,12 @@ import {
   Eye,
   Wallet,
 } from "lucide-react";
-import {
-  ChennaiBangalore,
-  TrichyChennai,
-  CoimbatoreOoty,
-  ChennaiMadurai,
-  ChennaiRameshwaram,
-  ChennaiCoimbatore,
-  MaduraiRameshwaram,
-  CoimbatoreSalem,
-} from "../../assets/images";
+import { ROUTES } from "./routesData";
 import { Reveal, SectionHeading, GlowBlobs } from "./Reveal";
 import { cardHover } from "./motion";
 import FareNotes from "../../components/shared/FareNotes";
 
 const slugOf = (from, to) => `${from.toLowerCase()}-to-${to.toLowerCase()}`;
-
-const ROUTES = [
-  {
-    from: "Chennai",
-    to: "Bangalore",
-    tag: "Most Booked",
-    img: ChennaiBangalore,
-    note: "One-way & round-trip cabs on NH-48",
-    distance: "≈ 354 km",
-    fare: "≈ ₹5,719",
-  },
-  {
-    from: "Chennai",
-    to: "Madurai",
-    tag: "Temple Trail",
-    img: ChennaiMadurai,
-    note: "Comfortable long-distance cruising",
-    distance: "≈ 451 km",
-    fare: "≈ ₹7,361",
-  },
-  {
-    from: "Coimbatore",
-    to: "Ooty",
-    tag: "Hill Escape",
-    img: CoimbatoreOoty,
-    note: "Ghat-ready cars with expert drivers",
-    distance: "≈ 90 km",
-    fare: "≈ ₹2,350",
-  },
-  {
-    from: "Trichy",
-    to: "Chennai",
-    tag: "Business Run",
-    img: TrichyChennai,
-    note: "On-time airport & city transfers",
-    distance: "≈ 326 km",
-    fare: "≈ ₹5,289",
-  },
-  {
-    from: "Chennai",
-    to: "Rameshwaram",
-    tag: "Pilgrim Special",
-    img: ChennaiRameshwaram,
-    note: "Temple-run comfort all the way",
-    distance: "≈ 554 km",
-    fare: "≈ ₹8,908",
-  },
-  {
-    from: "Chennai",
-    to: "Coimbatore",
-    tag: "Cross-State",
-    img: ChennaiCoimbatore,
-    note: "Ghat-aware drivers with refreshment stops",
-    distance: "≈ 503 km",
-    fare: "≈ ₹8,149",
-  },
-  {
-    from: "Madurai",
-    to: "Rameshwaram",
-    tag: "Coastal Run",
-    img: MaduraiRameshwaram,
-    note: "Temple trail through the Pamban bridge",
-    distance: "≈ 173 km",
-    fare: "≈ ₹2,989",
-  },
-  {
-    from: "Coimbatore",
-    to: "Salem",
-    tag: "Quick Hop",
-    img: CoimbatoreSalem,
-    note: "Brisk highway sprints, day and night",
-    distance: "≈ 166 km",
-    fare: "≈ ₹2,896",
-  },
-];
 
 export const PopularRoutes = () => (
   <section

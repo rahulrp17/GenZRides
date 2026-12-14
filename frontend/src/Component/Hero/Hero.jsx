@@ -1,8 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion as Motion, useInView, animate } from "framer-motion";
-import { ArrowRight, Star, ShieldCheck, Route } from "lucide-react";
+import {
+  ArrowRight,
+  CarFront,
+  Headphones,
+  IndianRupee,
+  MapPin,
+  Navigation,
+  ShieldCheck,
+  Star,
+} from "lucide-react";
 import GuestBookingForm from "../../Pages/guest/GuestBookingForm";
-import { about2 } from "../../assets/images";
+import { ROUTES as POPULAR_ROUTES } from "../Landing/routesData";
 
 const Counter = ({
   to,
@@ -34,208 +44,257 @@ const Counter = ({
   );
 };
 
-const ROUTE_TICKER = [
-  "Chennai → Bangalore",
-  "Trichy → Chennai",
-  "Madurai → Rameshwaram",
-  "Coimbatore → Salem",
-  "Chennai → Madurai",
-  "Madurai → Trichy",
+// Compact trust marks shown under the booking panel.
+const PROMISES = [
+  { icon: ShieldCheck, label: "Verified chauffeurs" },
+  { icon: IndianRupee, label: "Upfront fares" },
+  { icon: Navigation, label: "Live trip tracking" },
+  { icon: Headphones, label: "24×7 human support" },
 ];
 
-// Masked line reveal — editorial motion primitive.
-const RevealLine = ({ children, delay = 0, className = "" }) => (
-  <span className={`block overflow-hidden ${className}`}>
-    <Motion.span
-      className="block"
-      initial={{ y: "110%" }}
-      animate={{ y: "0%" }}
-      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </Motion.span>
-  </span>
-);
+// Mirrors the published rate card in Component/FarePricing/FarePricing.jsx.
+const FARE_ROWS = [
+  { label: "One-way sedan", rate: "₹15/km" },
+  { label: "Round trip sedan", rate: "₹14/km" },
+  { label: "SUV one-way", rate: "₹20/km" },
+  { label: "Driver bata", rate: "₹400" },
+];
+
+const slugOf = (from, to) => `${from.toLowerCase()}-to-${to.toLowerCase()}`;
 
 const Hero = () => {
   return (
-    <section className="relative flex min-h-[100svh] flex-col overflow-x-clip bg-white text-ed-ink">
-      
-      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-6 pb-6 pt-24 lg:pt-16">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-10 lg:gap-y-6">
-          {/* LEFT — editorial story (7 columns) */}
+    <section className="relative overflow-hidden border-b border-ed-rule bg-white font-editorial-body text-ed-ink">
+      {/* Backdrop: faint dispatch grid + warm glow */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div
+          className="absolute inset-0 opacity-70"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, #ecece4 1px, transparent 1px), linear-gradient(to bottom, #ecece4 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+            maskImage:
+              "radial-gradient(115% 88% at 14% -6%, #000 26%, transparent 72%)",
+            WebkitMaskImage:
+              "radial-gradient(115% 88% at 14% -6%, #000 26%, transparent 72%)",
+          }}
+        />
+        <div className="absolute -right-40 -top-32 h-[34rem] w-[34rem] rounded-full bg-ed-parchment/80 blur-[130px]" />
+        <div className="absolute bottom-0 left-1/4 h-[22rem] w-[22rem] rounded-full bg-ed-wine/[0.05] blur-[120px]" />
+      </div>
+
+      <div className="relative mx-auto w-full max-w-[1280px] px-6 pb-8 pt-[88px] lg:pt-24">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-12">
+          {/* Copy — proposition + primary actions */}
           <div className="lg:col-span-7">
             <Motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             >
               <div className="flex items-center gap-3">
-                <span aria-hidden className="h-px w-10 bg-ed-wine" />
-                <span className="font-editorial-mono text-[11px] font-medium uppercase tracking-[0.28em] text-ed-wine">
-                  Issue 01 — Regional &amp; City Dispatch
+                <span aria-hidden className="h-px w-10 shrink-0 bg-ed-wine" />
+                <span className="font-editorial-mono text-[10px] font-medium uppercase tracking-[0.2em] text-ed-wine sm:text-[11px] sm:tracking-[0.28em]">
+                  24×7 dispatch · Tamil Nadu · Puducherry · Bangalore
                 </span>
               </div>
 
-              <h1 className="font-editorial mt-4 text-[clamp(2.3rem,4.4vw,3.5rem)] font-bold leading-[1.08] tracking-[-0.02em] text-ed-ink">
-                <RevealLine delay={0.05}>Every mile,</RevealLine>
-                <RevealLine delay={0.14}>
-                  <span className="italic text-ed-wine">properly arranged.</span>
-                </RevealLine>
+              <h1 className="mt-5 font-editorial text-[clamp(1.8rem,5vw,3.15rem)] font-bold leading-[1.1] tracking-[-0.015em] text-ed-ink">
+                City rides, airport runs{" "}
+                <span className="mt-1 block text-ed-wine">
+                  &amp; outstation cabs.
+                </span>
               </h1>
 
-              <p className="mt-4 max-w-[56ch] font-editorial-body text-[15.5px] leading-[1.65] text-ed-ink-soft">
-                Punctual city transfers, verified outstation chauffeurs and
-                transparent per-km billing — dispatched across Tamil Nadu,
-                Puducherry and Bangalore. No surge games, no guesswork at the
-                meter.
+              <p className="mt-5 max-w-[56ch] text-[15.5px] leading-[1.65] text-ed-ink-soft">
+                Upfront per-km fares, verified chauffeurs and live trip tracking
+                — one booking flow for airport transfers, city drops and
+                outstation trips. No account needed.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
-                  href="#fleet"
-                  className="group inline-flex items-center gap-2 font-editorial-body text-sm font-bold text-ed-ink underline decoration-ed-rule decoration-1 underline-offset-[6px] transition-colors duration-200 hover:text-ed-wine hover:decoration-ed-wine"
+                  href="#book-ride"
+                  className="group inline-flex items-center gap-2 rounded-[8px] bg-ed-wine px-6 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_-12px_rgba(128,0,0,0.8)] transition-colors duration-200 hover:bg-[#690000]"
                 >
-                  Explore fleet &amp; fares
+                  Book a ride
                   <ArrowRight
                     size={16}
                     className="transition-transform duration-200 group-hover:translate-x-1"
                   />
                 </a>
-                <span className="inline-flex items-center gap-2 font-editorial-mono text-[10px] uppercase tracking-[0.18em] text-ed-ink-soft/70">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ed-live opacity-60" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-ed-live" />
-                  </span>
-                  Dispatch live · 24/7
-                </span>
+                <Link
+                  to="/tariff"
+                  className="inline-flex items-center gap-2 rounded-[8px] border border-ed-ink/15 bg-white px-5 py-3.5 text-sm font-bold text-ed-ink transition-colors duration-200 hover:border-ed-wine/50 hover:text-ed-wine"
+                >
+                  View fare chart
+                </Link>
               </div>
             </Motion.div>
           </div>
 
-          {/* RIGHT — distinct utility booking panel (5 columns, spans 2 rows) */}
+          {/* Booking panel — first thing after the pitch on mobile */}
           <Motion.div
             id="book-ride"
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.42, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             className="scroll-mt-28 lg:col-span-5 lg:row-span-2"
           >
-            <div className="relative overflow-hidden rounded-[8px] border-[1.5px] border-ed-ink-soft bg-white shadow-[0_12px_32px_rgba(26,26,26,0.10)]">
-              <div aria-hidden className="h-1.5 w-full bg-ed-wine" />
-              <div className="p-5 sm:p-6">
-                <div className="flex items-start justify-between gap-4 pb-4">
+            <div className="overflow-hidden rounded-[10px] border border-ed-ink/15 bg-white shadow-[0_28px_70px_-30px_rgba(26,26,26,0.5)]">
+              <div className="flex items-center justify-between gap-3 border-b border-ed-rule bg-ed-parchment/50 px-5 py-3 sm:px-6">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ed-wine text-white">
+                    <CarFront size={16} />
+                  </span>
                   <div>
-                    <h2 className="font-editorial text-xl font-bold tracking-[-0.01em] text-ed-ink">
-                      Reserve your ride
+                    <h2 className="font-editorial text-[17px] font-bold leading-tight text-ed-ink">
+                      Book your ride
                     </h2>
-                    <p className="mt-1 font-editorial-body text-xs text-ed-ink-soft/70">
-                      One-way &amp; round-trip · no login needed
+                    <p className="text-[11px] text-ed-ink-soft/70">
+                      One-way &amp; round-trip
+                      <span className="hidden sm:inline"> · guest checkout</span>
                     </p>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ed-live/40 bg-ed-live/10 px-3 py-1.5 font-editorial-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#1f7a2e]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-ed-live" />
-                    Live
-                  </span>
                 </div>
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ed-live/40 bg-ed-live/10 px-2.5 py-1 font-editorial-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#1f7a2e]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-ed-live" />
+                  Live
+                </span>
+              </div>
+
+              <div className="p-4 sm:p-6">
                 <GuestBookingForm variant="editorial" />
               </div>
             </div>
-            <p className="mt-3 flex items-center gap-2 font-editorial-mono text-[10px] uppercase tracking-[0.16em] text-ed-ink-soft/60">
-              <ShieldCheck size={13} /> Verified chauffeurs · transparent
-              billing
-            </p>
+
+            <div className="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-2">
+              {PROMISES.map((promise) => (
+                <div
+                  key={promise.label}
+                  className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ed-ink-soft"
+                >
+                  <promise.icon size={13} className="shrink-0 text-ed-wine" />
+                  {promise.label}
+                </div>
+              ))}
+            </div>
           </Motion.div>
 
-          {/* LEFT — framed travel visual + stats (7 columns, second row) */}
+          {/* Routes + proof — fills the left column's second row on desktop */}
           <div className="lg:col-span-7">
             <Motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                duration: 0.5,
+                delay: 0.1,
+                ease: [0.22, 1, 0.36, 1],
+              }}
             >
-              <div className="relative">
-                <div
-                  aria-hidden
-                  className="absolute -left-2 -top-2 h-full w-full rounded-[8px] border border-ed-rule"
-                />
-                <div className="relative overflow-hidden rounded-[8px] border-[1.5px] border-ed-ink-soft bg-ed-parchment">
-                  <img
-                    src={about2}
-                    alt="A cab travelling an open highway in Tamil Nadu"
-                    className="h-[220px] w-full object-cover sm:h-[280px] lg:h-[clamp(150px,21vh,210px)]"
-                    fetchPriority="high"
-                    decoding="async"
-                    loading="eager"
-                    width={1920}
-                    height={1080}
-                    sizes="(min-width: 1024px) 56vw, 100vw"
+              <div className="flex items-center justify-between gap-4">
+                <span className="inline-flex items-center gap-2 font-editorial-mono text-[10px] font-medium uppercase tracking-[0.2em] text-ed-ink-soft/70">
+                  <MapPin size={12} className="text-ed-wine" />
+                  Popular routes
+                </span>
+                <Link
+                  to="/popular-routes"
+                  className="group inline-flex items-center gap-1 text-[12px] font-bold text-ed-wine underline-offset-4 hover:underline"
+                >
+                  All routes
+                  <ArrowRight
+                    size={13}
+                    className="transition-transform duration-200 group-hover:translate-x-0.5"
                   />
-                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-ed-ink/80 via-ed-ink/20 to-transparent p-4">
-                    <p className="font-editorial-mono text-[10px] uppercase tracking-[0.2em] text-white/90">
-                      NH-48 · Chennai → Bangalore
-                    </p>
-                    <span className="inline-flex items-center gap-1.5 font-editorial-mono text-[10px] uppercase tracking-[0.2em] text-ed-gold">
-                      <Route size={12} /> Est. 2019
-                    </span>
-                  </div>
-                </div>
+                </Link>
               </div>
 
-              {/* Editorial stat row */}
-              <div className="mt-4 grid grid-cols-3 gap-4 border-y border-ed-rule py-3">
-                <div>
-                  <p className="font-editorial text-3xl font-bold text-ed-ink">
-                    <Counter to={50} suffix="K+" />
-                  </p>
-                  <p className="mt-1 font-editorial-mono text-[10px] uppercase tracking-[0.18em] text-ed-ink-soft/60">
-                    Happy riders
-                  </p>
-                </div>
-                <div className="border-l border-ed-rule pl-4">
-                  <p className="font-editorial text-3xl font-bold text-ed-ink">
-                    24×7
-                  </p>
-                  <p className="mt-1 font-editorial-mono text-[10px] uppercase tracking-[0.18em] text-ed-ink-soft/60">
-                    Human dispatch
-                  </p>
-                </div>
-                <div className="border-l border-ed-rule pl-4">
-                  <p className="flex items-center gap-1.5 font-editorial text-3xl font-bold text-ed-ink">
-                    <Counter to={4.9} decimals={1} />
-                    <Star size={18} className="text-ed-gold" fill="currentColor" />
-                  </p>
-                  <p className="mt-1 font-editorial-mono text-[10px] uppercase tracking-[0.18em] text-ed-ink-soft/60">
-                    Avg rating
-                  </p>
-                </div>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {POPULAR_ROUTES.slice(0, 4).map((route) => (
+                  <Link
+                    key={`${route.from}-${route.to}`}
+                    to={`/routes/${slugOf(route.from, route.to)}`}
+                    className="group flex items-center justify-between gap-3 rounded-[8px] border border-ed-rule bg-white/90 px-3.5 py-2.5 transition-colors duration-200 hover:border-ed-wine/50 hover:bg-ed-parchment/50"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <MapPin size={13} className="shrink-0 text-ed-wine" />
+                      <span className="truncate text-[13px] font-semibold text-ed-ink">
+                        {route.from}
+                        <span className="mx-1 text-ed-ink-soft/40">→</span>
+                        {route.to}
+                      </span>
+                    </span>
+                    <span className="shrink-0 font-editorial-mono text-[11px] tabular-nums text-ed-ink-soft">
+                      {route.fare}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </Motion.div>
+
+            <Motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.5,
+                delay: 0.18,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="mt-6 grid max-w-[30rem] grid-cols-3 border-y border-ed-rule py-3.5"
+            >
+              <div className="pr-4">
+                <p className="font-editorial text-[1.7rem] font-bold leading-none tracking-tight text-ed-ink">
+                  <Counter to={50} suffix="K+" />
+                </p>
+                <p className="mt-1.5 font-editorial-mono text-[9.5px] font-medium uppercase tracking-[0.16em] text-ed-ink-soft/70">
+                  Happy riders
+                </p>
+              </div>
+              <div className="border-l border-ed-rule px-4">
+                <p className="font-editorial text-[1.7rem] font-bold leading-none tracking-tight text-ed-ink">
+                  24×7
+                </p>
+                <p className="mt-1.5 font-editorial-mono text-[9.5px] font-medium uppercase tracking-[0.16em] text-ed-ink-soft/70">
+                  Human dispatch
+                </p>
+              </div>
+              <div className="border-l border-ed-rule pl-4">
+                <p className="flex items-center gap-1.5 font-editorial text-[1.7rem] font-bold leading-none tracking-tight text-ed-ink">
+                  <Counter to={4.9} decimals={1} />
+                  <Star size={15} className="text-ed-gold" fill="currentColor" />
+                </p>
+                <p className="mt-1.5 font-editorial-mono text-[9.5px] uppercase tracking-[0.16em] text-ed-ink-soft/60">
+                  Avg rating
+                </p>
               </div>
             </Motion.div>
           </div>
         </div>
       </div>
 
-      {/* Route ticker — parchment editorial band, pinned to the hero foot */}
-      <div className="relative mt-auto overflow-hidden border-y border-ed-rule bg-orange-100">
-        <div className="ed-marquee flex w-max items-center gap-10 py-2.5">
-          {[...ROUTE_TICKER, ...ROUTE_TICKER].map((route, i) => (
-            <span
-              key={i}
-              className="flex items-center gap-10 whitespace-nowrap font-editorial-mono text-[11px] uppercase tracking-[0.18em] text-ed-ink-soft/80"
-            >
-              {route}
-              <span className="text-ed-wine">/</span>
+      {/* Fare card — published rates, doubles as the section divider */}
+      <div className="relative border-t border-ed-rule bg-ed-ink text-white">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-x-7 gap-y-2 px-6 py-3.5">
+          <span className="inline-flex items-center gap-1.5 font-editorial-mono text-[10px] font-medium uppercase tracking-[0.2em] text-white/45">
+            <IndianRupee size={12} />
+            Fare card
+          </span>
+          {FARE_ROWS.map((row) => (
+            <span key={row.label} className="text-[12px] text-white/65">
+              {row.label}
+              <span className="ml-1.5 font-editorial-mono font-semibold text-white">
+                {row.rate}
+              </span>
             </span>
           ))}
+          <Link
+            to="/tariff"
+            className="ml-auto inline-flex items-center gap-1.5 font-editorial-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ed-gold transition-colors duration-200 hover:text-white"
+          >
+            Full tariff
+            <ArrowRight size={12} />
+          </Link>
         </div>
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-ed-parchment to-transparent"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-ed-parchment to-transparent"
-        />
       </div>
     </section>
   );
