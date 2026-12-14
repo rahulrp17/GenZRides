@@ -17,7 +17,7 @@ export const getConfig = () => ({
     .replace(/\/+$/, ""),
 });
 
-// Meta requires full international format (digits only, e.g. 91934830199).
+// Meta requires full international format (digits only, e.g. 919342830199).
 // A bare 10-digit Indian mobile is the common misconfiguration —
 // normalize it instead of letting every alert fail.
 export const normalizeRecipient = (raw) => {
@@ -361,7 +361,7 @@ export const notifyAdminOfBooking = async (booking, sender = null) => {
     if (!/^\d{11,15}$/.test(to)) {
       console.error(
         `[whatsapp] booking ${ref}: invalid admin number format (${maskPhone(to)}). ` +
-          `Set WHATSAPP_BUSINESS_NUMBER to full international digits, e.g. 91934830199.`
+          `Set WHATSAPP_BUSINESS_NUMBER to full international digits, e.g. 919342830199.`
       );
       await recordWhatsappFailure(booking._id, to || "invalid", "Invalid admin WhatsApp number format");
       return { sent: false, skipped: "send-failed" };

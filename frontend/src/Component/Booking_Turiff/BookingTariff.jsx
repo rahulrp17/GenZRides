@@ -142,10 +142,10 @@ const BookingTariff = () => {
             formula — round-trip just skips extras.{" "}
             <span className="hidden sm:inline">Need an estimate? </span>
             <a
-              href="tel:9342830199"
+              href="tel:+919342830199"
               className="inline-flex items-center gap-1.5 font-bold text-ed-wine transition-colors duration-200 hover:text-ed-ink"
             >
-              <Phone size={14} /> 9342830199
+              <Phone size={14} /> +91 93428 30199
             </a>
           </p>
           <div aria-hidden className="mt-6 h-px w-full bg-ed-rule" />

@@ -6,7 +6,7 @@ const FloatingIcons = () => {
   return (
     <>
       <Motion.a
-        href="https://wa.me/919943691718"
+        href="https://wa.me/919342830199"
         target="_blank"
         rel="noopener noreferrer"
         initial={{ y: 0 }}
@@ -18,7 +18,7 @@ const FloatingIcons = () => {
       </Motion.a>
 
       <Motion.a
-        href="tel:+919943691718"
+        href="tel:+919342830199"
         initial={{ y: 0 }}
         animate={{ y: [0, -10, 0] }}
         transition={{ repeat: Infinity, duration: 1.5 }}

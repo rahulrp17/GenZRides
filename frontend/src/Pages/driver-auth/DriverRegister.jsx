@@ -46,8 +46,19 @@ const DriverRegister = () => {
     trigger,
     watch,
     setError,
+    setFocus,
     formState: { errors },
   } = useForm({ mode: 'onBlur' });
+
+  // Field order per step — used to focus the first empty field when the
+  // user tries to advance without completing the step.
+  const STEP_FIELDS = {
+    1: ['name', 'email', 'phone', 'password'],
+    2: [
+      'aadhaarNumber', 'licenseNumber', 'vehicleType', 'vehicleBrand',
+      'vehicleModel', 'vehicleColor', 'vehicleYear', 'vehicleNumber', 'seats',
+    ],
+  };
 
   // Map backend uniqueness/validation failures onto the exact form field
   // and jump back to the step that owns it — backend messages already use
@@ -102,6 +113,16 @@ const DriverRegister = () => {
     return <Navigate to="/customer" replace />;
   }
 
+  // Keep keyboard/cursor focus predictable: after advancing or going back,
+  // land on the first field of the new step; when validation fails, jump to
+  // the first offending field so the user sees the caret and the error.
+  const focusFirstField = (targetStep) => {
+    const first = STEP_FIELDS[targetStep]?.[0];
+    if (first) {
+      requestAnimationFrame(() => setFocus(first, { shouldSelect: false }));
+    }
+  };
+
   const validateStep = async () => {
     if (step === 1) {
       return await trigger(['name', 'email', 'phone', 'password']);
@@ -128,10 +149,21 @@ const DriverRegister = () => {
 
   const handleNext = async () => {
     const valid = await validateStep();
-    if (valid) setStep((s) => s + 1);
+    if (valid) {
+      const next = step + 1;
+      setStep(next);
+      focusFirstField(next);
+      return;
+    }
+    const firstInvalid = STEP_FIELDS[step]?.find((field) => errors[field]);
+    if (firstInvalid) setFocus(firstInvalid);
   };
 
-  const handleBack = () => setStep((s) => s - 1);
+  const handleBack = () => {
+    const prev = step - 1;
+    setStep(prev);
+    focusFirstField(prev);
+  };
 
   const handleFileChange = (key, fileList) => {
     const file = fileList?.[0] || null;
@@ -330,41 +362,44 @@ const DriverRegister = () => {
   };
 
   const inputClass = (field) =>
-    `w-full px-4 py-3 bg-white border rounded-[6px] font-editorial-body text-ed-ink placeholder-ed-ink-soft/50 focus:ring-2 focus:ring-ed-wine/20 focus:border-ed-wine outline-none transition-all ${
-      errors[field] ? 'border-red-400' : 'border-ed-rule'
+    `w-full px-4 py-3 bg-white border rounded-[6px] font-editorial-body text-ed-ink caret-ed-wine placeholder-ed-ink-soft/50 outline-none transition-all duration-150 focus:bg-white focus:border-ed-wine focus:ring-2 focus:ring-ed-wine/30 focus:shadow-[0_0_0_3px_rgba(128,0,0,0.08)] ${
+      errors[field] ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20' : 'border-ed-rule'
     }`;
 
   const labelClass = 'font-editorial-body text-sm font-semibold text-ed-ink mb-1.5 block';
 
   const renderStepIndicator = () => (
-    <div className="flex items-center justify-center gap-3 mb-8">
+    <ol className="flex items-center justify-center gap-3 mb-8" aria-label="Registration progress">
       {[1, 2, 3, 4].map((s) => (
         <React.Fragment key={s}>
-          <div
-            className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all ${
+          <li
+            aria-current={step === s ? 'step' : undefined}
+            className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
               step === s
-                ? 'bg-ed-wine text-ed-canvas'
+                ? 'bg-ed-wine text-ed-canvas shadow-[0_0_0_4px_rgba(128,0,0,0.12)]'
                 : step > s
-                ? 'bg-ed-wine/10 text-ed-wine border border-ed-wine/30'
-                : 'bg-ed-parchment/60 text-ed-ink-soft border border-ed-rule'
+                ? 'bg-ed-wine/10 text-ed-wine border border-ed-wine/40'
+                : 'bg-white text-ed-ink-soft border border-ed-rule'
             }`}
           >
             {step > s ? '✓' : s}
-          </div>
+          </li>
           {s < 4 && (
-            <div className={`w-8 sm:w-12 h-0.5 ${step > s ? 'bg-ed-wine' : 'bg-ed-rule'}`} />
+            <li aria-hidden className={`w-8 sm:w-12 h-0.5 ${step > s ? 'bg-ed-wine' : 'bg-ed-rule'}`} />
           )}
         </React.Fragment>
       ))}
-    </div>
+    </ol>
   );
 
   const renderAccountStep = () => (
     <div className="space-y-5">
       <div>
-        <label className={labelClass}>Full Name</label>
+        <label htmlFor="driver-name" className={labelClass}>Full Name</label>
         <input
+          id="driver-name"
           type="text"
+          autoComplete="name"
           placeholder="John Doe"
           className={inputClass('name')}
           {...register('name', {
@@ -377,9 +412,11 @@ const DriverRegister = () => {
       </div>
 
       <div>
-        <label className={labelClass}>Email</label>
+        <label htmlFor="driver-email" className={labelClass}>Email</label>
         <input
+          id="driver-email"
           type="email"
+          autoComplete="email"
           placeholder="you@example.com"
           className={inputClass('email')}
           {...register('email', {
@@ -394,10 +431,12 @@ const DriverRegister = () => {
       </div>
 
       <div>
-        <label className={labelClass}>Phone Number</label>
+        <label htmlFor="driver-phone" className={labelClass}>Phone Number</label>
         <input
+          id="driver-phone"
           type="tel"
-          placeholder="9876543210"
+          inputMode="numeric"
+          autoComplete="tel"
           className={inputClass('phone')}
           {...register('phone', {
             required: 'Phone number is required',
@@ -407,14 +446,17 @@ const DriverRegister = () => {
             },
           })}
         />
+        <p className="font-editorial-body text-xs text-ed-ink-soft/70 mt-1">10-digit mobile number (without +91)</p>
         {errors.phone && <p className="text-red-400 text-xs mt-1">{errors.phone.message}</p>}
       </div>
 
       <div>
-        <label className={labelClass}>Password</label>
+        <label htmlFor="driver-password" className={labelClass}>Password</label>
         <div className="relative">
           <input
+            id="driver-password"
             type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
             placeholder="••••••••"
             className={`${inputClass('password')} pr-10`}
             {...register('password', {
@@ -429,6 +471,7 @@ const DriverRegister = () => {
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-ed-ink-soft/70 hover:text-ed-wine transition-colors"
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -442,9 +485,11 @@ const DriverRegister = () => {
   const renderVehicleStep = () => (
     <div className="space-y-5">
       <div>
-        <label className={labelClass}>Aadhaar Number</label>
+        <label htmlFor="driver-aadhaar" className={labelClass}>Aadhaar Number</label>
         <input
+          id="driver-aadhaar"
           type="text"
+          inputMode="numeric"
           placeholder="123456789012"
           maxLength={12}
           className={inputClass('aadhaarNumber')}
@@ -460,8 +505,9 @@ const DriverRegister = () => {
       </div>
 
       <div>
-        <label className={labelClass}>Driving License Number</label>
+        <label htmlFor="driver-license" className={labelClass}>Driving License Number</label>
         <input
+          id="driver-license"
           type="text"
           placeholder="TN38 20190001234"
           className={inputClass('licenseNumber')}
@@ -480,8 +526,9 @@ const DriverRegister = () => {
       </div>
 
       <div>
-        <label className={labelClass}>Vehicle Type</label>
+        <label htmlFor="driver-vehicle-type" className={labelClass}>Vehicle Type</label>
         <select
+          id="driver-vehicle-type"
           className={inputClass('vehicleType')}
           {...register('vehicleType', { required: 'Select a vehicle type' })}
         >
@@ -497,8 +544,9 @@ const DriverRegister = () => {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className={labelClass}>Brand</label>
+          <label htmlFor="driver-brand" className={labelClass}>Brand</label>
           <input
+            id="driver-brand"
             type="text"
             placeholder="Maruti"
             className={inputClass('vehicleBrand')}
@@ -507,8 +555,9 @@ const DriverRegister = () => {
           {errors.vehicleBrand && <p className="text-red-400 text-xs mt-1">{errors.vehicleBrand.message}</p>}
         </div>
         <div>
-          <label className={labelClass}>Model</label>
+          <label htmlFor="driver-model" className={labelClass}>Model</label>
           <input
+            id="driver-model"
             type="text"
             placeholder="Swift"
             className={inputClass('vehicleModel')}
@@ -520,8 +569,9 @@ const DriverRegister = () => {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className={labelClass}>Color</label>
+          <label htmlFor="driver-color" className={labelClass}>Color</label>
           <input
+            id="driver-color"
             type="text"
             placeholder="White"
             className={inputClass('vehicleColor')}
@@ -530,9 +580,11 @@ const DriverRegister = () => {
           {errors.vehicleColor && <p className="text-red-400 text-xs mt-1">{errors.vehicleColor.message}</p>}
         </div>
         <div>
-          <label className={labelClass}>Year</label>
+          <label htmlFor="driver-year" className={labelClass}>Year</label>
           <input
+            id="driver-year"
             type="number"
+            inputMode="numeric"
             placeholder="2022"
             className={inputClass('vehicleYear')}
             {...register('vehicleYear', {
@@ -547,8 +599,9 @@ const DriverRegister = () => {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className={labelClass}>Vehicle Number</label>
+          <label htmlFor="driver-vehicle-number" className={labelClass}>Vehicle Number</label>
           <input
+            id="driver-vehicle-number"
             type="text"
             placeholder="TN01AB1234"
             className={inputClass('vehicleNumber')}
@@ -566,9 +619,11 @@ const DriverRegister = () => {
           {errors.vehicleNumber && <p className="text-red-400 text-xs mt-1">{errors.vehicleNumber.message}</p>}
         </div>
         <div>
-          <label className={labelClass}>Seats</label>
+          <label htmlFor="driver-seats" className={labelClass}>Seats</label>
           <input
+            id="driver-seats"
             type="number"
+            inputMode="numeric"
             placeholder="4"
             className={inputClass('seats')}
             {...register('seats', {

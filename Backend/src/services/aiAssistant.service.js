@@ -78,7 +78,7 @@ const KNOWLEDGE = `GenZRides service facts:
 - Cancellation: free any time before the ride starts. Started trips pay for distance covered. Driver cancels → priority reassignment with instant notification. Online-payment refunds reach the source in 5–7 working days.
 - Payments: Cash to driver (pay after you arrive), or Online via Razorpay (UPI, cards, net banking). Failed online payments: check the Payments page — a failed charge is auto-voided by the bank; a deducted-but-unconfirmed payment refunds in 5–7 working days.
 - Scheduled rides: yes — pick any future pickup date and time while booking (guest and logged-in). Advance booking recommended for airport and early-morning trips.
-- Support 24×7: call +91 93483 0199, email support@genzrides.com. Office: 1/86 Ambalakara Street, Nehru Play Ground, Vengaimandalam, Trichy 621005, Tamil Nadu.
+- Support 24×7: call +91 93428 30199, email support@genzrides.com. Office: 1/86 Ambalakara Street, Nehru Play Ground, Vengaimandalam, Trichy 621005, Tamil Nadu.
 - Lost something in the cab? Call support with your booking ID — the team traces it with the driver.
 - Every ride: verified chauffeurs, GPS live tracking shared with the trip, 24×7 human support.`;
 
@@ -366,7 +366,7 @@ async function fallbackChat(message, userId) {
   // 5. Payment problems (failed / deducted / charged-but-incomplete) —
   // checked BEFORE generic methods so "my payment failed" troubleshoots.
   if (/payment failed|failed.*payment|charg(ed|es).*(but|without|not)|deduct|money.*(gone|deduct|taken)|paid.*(not|failed)|transaction (failed|failure)|refund.*(not|pending|delay|status)/i.test(lower)) {
-    return "**Payment trouble? Here's what happens:**\n• A **failed** online payment is auto-voided by your bank — nothing is deducted\n• **Deducted but booking unconfirmed?** It auto-refunds to source in **5–7 working days**\n• Check the final status on the **Payments** page first\n• Still stuck? Call **+91 93483 0199** with your booking ID and payment reference";
+    return "**Payment trouble? Here's what happens:**\n• A **failed** online payment is auto-voided by your bank — nothing is deducted\n• **Deducted but booking unconfirmed?** It auto-refunds to source in **5–7 working days**\n• Check the final status on the **Payments** page first\n• Still stuck? Call **+91 93428 30199** with your booking ID and payment reference";
   }
 
   // 6. Payment methods (pay after arrival included)
@@ -376,12 +376,12 @@ async function fallbackChat(message, userId) {
 
   // 7. Report a problem (ride issues, lost items, overcharging)
   if (/\breport\b|complaint|problem|issue|bad (ride|driver|trip|experience)|driver.*(rude|rash|drunk|late|unprofessional|misbehav)|wrong.*(fare|charge|amount|bill)|overcharg|scam|lost.*(phone|bag|belonging|item|luggage)|left.*(in|inside).*(cab|car|taxi)/i.test(lower)) {
-    return "**Sorry about that — let's fix it:**\n• 📞 Call **+91 93483 0199** (24×7) with your **booking ID**\n• 📧 Or write to **support@genzrides.com**\n• Lost something in the cab? Share the booking ID — the team traces it with the driver right away\n• Fare dispute? Keep the invoice from **Ride History** handy";
+    return "**Sorry about that — let's fix it:**\n• 📞 Call **+91 93428 30199** (24×7) with your **booking ID**\n• 📧 Or write to **support@genzrides.com**\n• Lost something in the cab? Share the booking ID — the team traces it with the driver right away\n• Fare dispute? Keep the invoice from **Ride History** handy";
   }
 
   // 6. Contact / human support
   if (/\b(contact|support|phone|number|call (us|me)?|human|agent|email|address|office|timing|working hours|helpline|complaint|help me|talk to)\b/i.test(lower)) {
-    return "**Reach us 24×7:**\n• 📞 Call: **+91 93483 0199**\n• 📧 Email: **support@genzrides.com**\n• 📍 1/86 Ambalakara Street, Nehru Play Ground, Vengaimandalam, Trichy 621005\n\nOur support team replies within minutes.";
+    return "**Reach us 24×7:**\n• 📞 Call: **+91 93428 30199**\n• 📧 Email: **support@genzrides.com**\n• 📍 1/86 Ambalakara Street, Nehru Play Ground, Vengaimandalam, Trichy 621005\n\nOur support team replies within minutes.";
   }
 
   // 8. Real fare estimate — needs both places (computed, never guessed)
@@ -450,7 +450,7 @@ async function fallbackChat(message, userId) {
       const needMatch = lower.match(/(\d+)\s*-?\s*seater|(\d+)\s+people/);
       const need = needMatch ? parseInt(needMatch[1] || needMatch[2], 10) : 0;
       const fits = need > 0 ? vehicles.filter((v) => (v.seats || 0) >= need) : [...vehicles].sort((a, b) => (b.seats || 0) - (a.seats || 0));
-      if (!fits.length) return `No cab in our fleet seats ${need}. The largest available is **${[...vehicles].sort((a, b) => (b.seats || 0) - (a.seats || 0))[0].name}** (${[...vehicles].sort((a, b) => (b.seats || 0) - (a.seats || 0))[0].seats} seats). For bigger groups, book two cabs or call **+91 93483 0199**.`;
+      if (!fits.length) return `No cab in our fleet seats ${need}. The largest available is **${[...vehicles].sort((a, b) => (b.seats || 0) - (a.seats || 0))[0].name}** (${[...vehicles].sort((a, b) => (b.seats || 0) - (a.seats || 0))[0].seats} seats). For bigger groups, book two cabs or call **+91 93428 30199**.`;
       const lines = fits.map((v) => `• **${v.name}** — ${v.seats} seats${v.luggage ? `, luggage for ~${v.luggage}` : ""}, AC: ${v.isAC ? "Yes" : "No"}`);
       const head = need > 0 ? `**Cabs fitting ${need}+ people:**` : "**Our roomiest cabs:**";
       return `${head}\n${lines.join("\n")}\n\nTell me your route and I'll price them for you.`;

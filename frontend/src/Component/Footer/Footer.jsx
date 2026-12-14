@@ -122,7 +122,7 @@ const Footer = ({ variant = "dark" }) => {
                 ed ? "text-ed-ink" : "text-green-400"
               }`}
             >
-              <Phone size={15} /> +91 934830199
+              <Phone size={15} /> +91 93428 30199
             </p>
             <p
               className={`flex items-center gap-2 ${

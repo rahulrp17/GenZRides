@@ -98,7 +98,7 @@ const FAQS = [
   },
   {
     q: "Who do I contact for support?",
-    a: "Call +91 93483 0199 any time — our support team works 24×7, including holidays.",
+    a: "Call +91 93428 30199 any time — our support team works 24×7, including holidays.",
   },
 ];
 
@@ -284,10 +284,10 @@ const InfoDetail = () => {
                   Book your ride <ArrowRight size={16} />
                 </Link>
                 <a
-                  href="tel:+91934830199"
+                  href="tel:+919342830199"
                   className="inline-flex items-center justify-center gap-2 rounded-[6px] border border-ed-ink-soft px-7 py-3.5 text-sm font-bold text-ed-ink transition-colors duration-200 hover:bg-ed-parchment"
                 >
-                  <Phone size={16} /> +91 93483 0199
+                  <Phone size={16} /> +91 93428 30199
                 </a>
               </div>
             </Reveal>

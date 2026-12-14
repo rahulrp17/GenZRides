@@ -40,7 +40,7 @@ describe("AI assistant knows the project (fallback router)", () => {
 
   it("contact gives the real helpline", async () => {
     const reply = await chat("how do I contact support");
-    expect(reply).toMatch(/\+91 93483 0199/);
+    expect(reply).toMatch(/\+91 93428 30199/);
     expect(reply).toMatch(/support@genzrides\.com/);
   });
 
@@ -94,7 +94,7 @@ describe("AI assistant knows the project (fallback router)", () => {
 
   it("problem report routes to support", async () => {
     const reply = await chat("I want to report a problem with my ride");
-    expect(reply).toMatch(/\+91 93483 0199/);
+    expect(reply).toMatch(/\+91 93428 30199/);
   });
 
   it("lost item asks for booking ID", async () => {

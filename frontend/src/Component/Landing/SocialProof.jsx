@@ -219,10 +219,10 @@ export const FinalCTA = () => {
                 Book your ride <ArrowRight size={17} />
               </button>
               <a
-                href="tel:+91934830199"
+                href="tel:+919342830199"
                 className="inline-flex items-center gap-2 rounded-[8px] border border-white/30 px-6 py-3.5 font-editorial-body text-sm font-bold text-ed-parchment transition-colors duration-200 hover:border-ed-gold hover:text-ed-gold"
               >
-                <Phone size={16} /> +91 93483 0199
+                <Phone size={16} /> +91 93428 30199
               </a>
             </div>
           </div>

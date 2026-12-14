@@ -14,7 +14,7 @@ const StickyMobileCTA = () => {
     <div className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div className="flex gap-2 bg-zinc-950/95 backdrop-blur-xl border border-white/10 rounded-2xl p-2 shadow-[0_10px_40px_rgba(0,0,0,0.6)]">
         <a
-          href="tel:+91934830199"
+          href="tel:+919342830199"
           aria-label="Call GenZRides support"
           className="flex items-center justify-center w-12 rounded-xl bg-white/5 border border-white/15 text-green-400 shrink-0"
         >

@@ -404,8 +404,8 @@ const WaitingPage = () => {
               </Link>
             </div>
 
-            <a href="tel:+91934830199" className="mt-6 inline-flex items-center gap-1.5 font-editorial-body text-sm text-ed-ink-soft/70 transition-colors hover:text-ed-wine">
-              <Phone size={15} /> Need help? +91 93483 0199
+            <a href="tel:+919342830199" className="mt-6 inline-flex items-center gap-1.5 font-editorial-body text-sm text-ed-ink-soft/70 transition-colors hover:text-ed-wine">
+              <Phone size={15} /> Need help? +91 93428 30199
             </a>
           </Reveal>
         </div>

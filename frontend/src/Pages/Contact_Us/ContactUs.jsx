@@ -71,7 +71,7 @@ const ContactUs = () => {
     <main className="overflow-x-clip bg-white font-editorial-body text-ed-ink">
       <SEO
         title="Contact Us — 24/7 Cab Support"
-        description="Contact GenZRides support anytime: +91 934830199, support@genzrides.com. Coimbatore, Tamil Nadu. Bookings, pricing and trip help."
+        description="Contact GenZRides support anytime: +91 93428 30199, support@genzrides.com. Coimbatore, Tamil Nadu. Bookings, pricing and trip help."
         keywords="cab booking support, taxi helpline Tamil Nadu, contact cab service"
         path="/contact"
         jsonLd={localBusinessJsonLd}
