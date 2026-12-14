@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { PRODUCTION_ORIGIN } from "../utils/StructuredData";
 
 const SITE_NAME = "GenZRides";
-const DEFAULT_IMAGE = "/logo5.png";
+const DEFAULT_IMAGE = "/og-image.jpg";
 const DEFAULT_DESCRIPTION =
   "Book airport taxis, city rides and outstation cabs across Tamil Nadu, Puducherry & Bangalore with verified drivers, transparent fares and 24/7 support.";
 
@@ -92,6 +92,7 @@ const SEO = ({
     upsertMeta("property", "og:site_name", SITE_NAME);
     upsertMeta("property", "og:locale", "en_IN");
     upsertMeta("property", "og:image", `${origin}${image}`);
+    upsertMeta("property", "og:image:type", image.endsWith(".png") ? "image/png" : "image/jpeg");
     upsertMeta("property", "og:image:width", "1200");
     upsertMeta("property", "og:image:height", "630");
     upsertMeta("property", "og:image:alt", title || SITE_NAME);
