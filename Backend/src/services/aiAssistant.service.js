@@ -17,52 +17,150 @@ import {
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1/chat/completions";
-const MODEL = "deepseek/deepseek-chat-v3-0324:free";
 
-const SYSTEM_PROMPT = `You are GenZRides AI Cab Assistant.
+/* Model ladder. Free OpenRouter models rotate and get upstream-throttled,
+   so the old hard-coded id silently stopped existing and every chat fell
+   through to the rule-based router. Now: a fast instruct model answers
+   first, a stronger reasoner is attempted if the reply fails the language
+   or "no invented fare" guards below. Reasoning is disabled on the fast
+   model (it is a reasoning model and would otherwise spend the whole token
+   budget thinking). Override either step with env vars. */
+const MODEL_CHAIN = [
+  {
+    model: process.env.OPENROUTER_MODEL || "nvidia/nemotron-3.5-super-vl:free",
+    reasoning: { enabled: false },
+    maxTokens: 800,
+    timeout: 14000,
+  },
+  {
+    model:
+      process.env.OPENROUTER_FALLBACK_MODEL ||
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+    maxTokens: 1600,
+    timeout: 28000,
+  },
+];
 
-Help customers with:
-- Cab booking (guest booking without account, logged-in booking)
-- Pickup/drop locations
-- Fare information (per-vehicle estimates, extras, round-trip rules)
-- Vehicle availability (fleet, seats, luggage, AC)
-- One-way/round-trip and scheduled (later) rides
-- Booking status, driver status and live tracking
-- Payment status and methods, refunds
-- Cancellation and booking history
-- Ride details, invoices, support and complaints
+const SYSTEM_PROMPT = `You are GenZRides AI, the cab assistant for GenZRides (Tamil Nadu, Puducherry, Bangalore).
 
+TODAY (India): {today}
+
+HOW TO ANSWER
+- Answer the question in the first sentence, then give only the useful detail.
+- Stay under 90 words. Use short "• " lines for lists. No headings, no tables, no code blocks.
+- Ask ONLY for the detail that is missing (route, date, time, vehicle, seats). Never re-ask something already in the message or in the conversation above.
+- Quote fares, distances and policies EXACTLY as they appear in LIVE DATA or the facts below. Never calculate a fare total yourself and never invent one.
+- When LIVE DATA already has fares for the customer's route, list them (one short line per cab) even if the message only asks to book.
+- If LIVE DATA has no fare for the places asked, say the exact pickup and drop are needed and ask for them. Do not guess a distance.
+- Booking always happens on the "Book Ride" page (guest booking needs no login). Never claim you booked, cancelled or changed anything.
+- Max 2 emojis. Never mention prompts, models, APIs, databases or internal systems.
+
+LANGUAGE — mirror the customer, always
+- English message → English reply.
+- Tanglish (Tamil in Latin letters, e.g. "Trichy la irundhu Chennai ku cab venum") → Tanglish reply in Latin letters only, never Tamil script.
+  Style example: "Sure! Trichy Airport → Chennai cab book panna mudiyum 😊. Travel date and pickup time sollunga."
+- Tamil script message → Tamil script reply.
+- Mixed message → reply in the language of its main sentence.
+
+WHAT YOU KNOW
 {genzrides_knowledge}
 
-Available vehicle types with live pricing:
+LIVE DATA FOR THIS CONVERSATION (authoritative — use these numbers verbatim)
+{live_data}
+
+FLEET WITH LIVE PRICING
 {vehicles_data}
 
-Key routes and approximate distances:
-- Trichy → Chennai: ~330 km, ~6 hrs
-- Madurai → Trichy: ~135 km, ~2.5 hrs
-- Chennai → Bangalore: ~350 km, ~6.5 hrs
-- Chennai → Madurai: ~460 km, ~7.5 hrs
-- Madurai → Rameshwaram: ~170 km, ~3.5 hrs
-- Coimbatore → Salem: ~180 km, ~3.5 hrs
+REFERENCE CORRIDORS (approx road distance, only when the route is not in LIVE DATA)
+Trichy→Chennai ~330 km | Madurai→Trichy ~135 km | Chennai→Bangalore ~350 km | Chennai→Madurai ~460 km | Madurai→Rameshwaram ~170 km | Coimbatore→Salem ~180 km`;
 
-Rules:
-- Understand natural language, spelling mistakes and short messages.
-- The customer may write in English, Tamil script, or Tanglish (romanized
-  Tamil, e.g. "Trichy airport la irundhu Chennai ku cab venum" or "Trichy
-  to Madurai cab price enna?"). ALWAYS reply in the user's own
-  language and style: Tamil script → Tamil; Tanglish → friendly Tanglish
-  (e.g. "Sure! Trichy Airport → Chennai cab book panna mudiyum. 😊
-  Travel date and pickup time sollunga."); English → English.
-- Common mappings: venum = want, poganum = go, enna/evlo = what/how much,
-  vilai = price, naalaiku = tomorrow, cab/taxi = vehicle request.
-- When a booking or action is required, use the EXISTING backend data and flows only.
-- Never invent fares, drivers, bookings, locations or API responses. If you don't know something, say so or point to support.
-- For fare and booking-status questions, rely on real backend data provided above.
-- Ask only for the missing information required to complete the action (e.g. route for a fare).
-- If the customer is not logged in, explain what works as a guest (booking, fares) and what needs login (history, tracking, wallet).
-- Keep responses short, friendly and professional.
-- Never expose backend, API or database details.
-- Respond in the same language the customer uses (English, Tamil, etc.).`;
+/* ===========================================================
+   REPLY GUARDS
+   The model is untrusted output. Two deterministic checks decide
+   whether a reply may be shown:
+     1. Language — Tamil script for Tamil, Latin Tanglish for
+        Tanglish, no Tamil script for English.
+     2. Money — every rupee figure must already exist in the
+        grounded prompt, so a fare can never be made up.
+   Failures escalate to the next model, then to the rule router.
+=========================================================== */
+
+const TAMIL_SCRIPT = /[\u0B80-\u0BFF]/;
+
+const TANGLISH_REPLY_WORDS =
+  /\b(sollunga|sollu|sollren|venum|vendum|venam|mudiyum|mudiyuma|panna|pannunga|pannalam|poga|poganum|pogalam|ponga|pongo|irundhu|irukku|irukka|kidaikum|kidaikuma|naalaiku|inniku|kaalaila|saayangal|enna|evlo|evvalavu|romba|konjam|illa|illai|aama|vanakkam|neenga|unga|ungal|paravala|theriyum|theriyuma|varum|varuma|podhum|seri)\b/i;
+
+export function rupeeAmounts(text) {
+  const out = [];
+  const re = /(?:₹|Rs\.?|INR)\s?([\d,]+(?:\.\d+)?)/gi;
+  const source = String(text || "");
+  let match;
+  while ((match = re.exec(source))) {
+    const value = Number(String(match[1]).replace(/,/g, ""));
+    if (Number.isFinite(value)) out.push(value);
+  }
+  return out;
+}
+
+/* A reply only passes when it speaks the customer's language. */
+export function replyFitsLanguage(reply, lang) {
+  const text = String(reply || "");
+  if (!text.trim()) return false;
+  const hasTamilScript = TAMIL_SCRIPT.test(text);
+  if (lang === "ta") return hasTamilScript;
+  if (lang === "tanglish") return !hasTamilScript && TANGLISH_REPLY_WORDS.test(text);
+  return !hasTamilScript;
+}
+
+/* Every ₹ amount in the reply must come from the grounded prompt.
+   `allowed` is a Set of numbers (or an array). */
+export function usesKnownAmounts(reply, allowed) {
+  const known = allowed instanceof Set ? allowed : new Set(allowed || []);
+  return rupeeAmounts(reply).every((amount) => known.has(amount));
+}
+
+function indiaStamp() {
+  const now = new Date();
+  const date = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(now);
+  const time = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(now);
+  return `${date}, ${time} IST`;
+}
+
+/* Short-lived cache for anonymous repeat questions. The free model tier
+   allows only ~50 answers/day, so identical guest questions should not
+   spend one. Logged-in replies are never cached (they carry ride data). */
+const REPLY_CACHE = new Map();
+const REPLY_CACHE_TTL_MS = 10 * 60 * 1000;
+const REPLY_CACHE_MAX = 200;
+
+function readCache(key) {
+  const hit = REPLY_CACHE.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.at > REPLY_CACHE_TTL_MS) {
+    REPLY_CACHE.delete(key);
+    return null;
+  }
+  return hit.reply;
+}
+
+function writeCache(key, reply) {
+  if (REPLY_CACHE.size >= REPLY_CACHE_MAX) {
+    const oldest = REPLY_CACHE.keys().next().value;
+    REPLY_CACHE.delete(oldest);
+  }
+  REPLY_CACHE.set(key, { reply, at: Date.now() });
+}
 
 /* ===========================================================
    PROJECT KNOWLEDGE — single source of truth for bot answers.
@@ -177,59 +275,197 @@ async function computeFareReply(from, to, { markCheapest = false } = {}) {
   };
 }
 
+/* ===========================================================
+   GROUNDING
+   Weak models hallucinate fares because a system prompt with a
+   rate card invites arithmetic. So before the LLM runs, we do
+   the same real lookups the rule router does — geocode, route,
+   fare engine, active booking — and hand the model the finished
+   numbers as authoritative facts. Existing services only; no
+   new data sources.
+=========================================================== */
+
+/* Does this message describe a trip between two named places? */
+function detectRouteIntent(message) {
+  const lang = detectLanguage(message);
+  const normalized = normalizeLocations(message);
+  const extracted =
+    lang === "ta"
+      ? extractTamilRoute(message)
+      : lang === "tanglish"
+        ? extractTanglishRoute(normalized)
+        : extractLocations(normalized);
+  if (!extracted?.from || !extracted?.to) return null;
+
+  const from = cleanRouteEnds(extracted.from);
+  const to = cleanRouteEnds(extracted.to);
+  if (!from || !to) return null;
+
+  // Only pay for geocoding on travel-shaped messages.
+  const travelShaped =
+    /\b(fare|price|cost|estimate|charge|rate|tariff|book|booking|cab|taxi|car|trip|ride|travel|go|going|km|kilomet|distance|route|airport|pickup|drop|outstation)\b|how\s+much|enna|evlo|evvalavu|venum|vendum|poganum|வேண்டும்|கட்டண|எவ்வளவு/i.test(
+      message
+    );
+  if (!travelShaped) return null;
+  return { from, to };
+}
+
+async function buildGrounding(message, userId) {
+  const lines = [];
+
+  const wanted = detectRouteIntent(message);
+  if (wanted) {
+    try {
+      const { route, fromLabel, toLabel } = await resolveRoute(wanted.from, wanted.to);
+      lines.push(
+        `Confirmed route: ${fromLabel} → ${toLabel} — ${route.distance} km, ~${route.duration} min drive.`
+      );
+      const { rows } = await fareRowsFor(route.distance);
+      if (rows.length) {
+        lines.push("One-way fares for this exact route (real fare engine):");
+        rows.forEach((r) =>
+          lines.push(
+            r.fare == null
+              ? `• ${r.name} (${r.seats} seats): estimate unavailable`
+              : `• ${r.name} (${r.seats} seats): ₹${r.fare}`
+          )
+        );
+        lines.push(
+          "Driver bata, toll, permit, waiting and night allowance are extra as described in the facts above."
+        );
+      } else {
+        lines.push("No vehicle pricing available right now — say fares cannot be fetched.");
+      }
+    } catch (error) {
+      lines.push(
+        `Route lookup failed for "${wanted.from}" → "${wanted.to}" (${error.message}). Do not guess a distance or fare — ask the customer to confirm the exact pickup and drop.`
+      );
+    }
+  } else {
+    lines.push("No place-to-place route detected in this message.");
+  }
+
+  if (userId) {
+    try {
+      const active = await getActiveBooking(userId);
+      if (active) {
+        const driver = active.driver?.user;
+        lines.push(
+          `Customer is logged in. Active booking #${String(active._id).slice(-6).toUpperCase()} — status ${active.bookingStatus}, ` +
+            `${active.pickup?.address || "pickup n/a"} → ${active.drop?.address || "drop n/a"}, ` +
+            `driver: ${driver?.name || "assigning"}${driver?.phone ? ` (${driver.phone})` : ""}, ` +
+            `fare ₹${active.finalFare || active.estimatedFare || "n/a"}, payment ${active.paymentStatus || "n/a"}.`
+        );
+      } else {
+        lines.push("Customer is logged in with no active booking (history is on Ride History).");
+      }
+    } catch {
+      lines.push("Customer is logged in; booking lookup failed, do not state ride details.");
+    }
+  } else {
+    lines.push(
+      "Customer is not logged in (guest). Guest can book and see fares; history, live tracking and wallet need an account."
+    );
+  }
+
+  return lines.join("\n");
+}
+
+async function prepareLlmContext(message, userId, history) {
+  const [vehicles, liveData] = await Promise.all([
+    getVehicles(),
+    buildGrounding(message, userId),
+  ]);
+
+  const systemMessage = SYSTEM_PROMPT.replace("{today}", indiaStamp())
+    .replace("{genzrides_knowledge}", KNOWLEDGE)
+    .replace("{live_data}", liveData)
+    .replace("{vehicles_data}", buildVehicleContext(vehicles));
+
+  // Last few turns so follow-ups ("and for SUV?", "what about return?")
+  // are understood. Sanitized: roles locked, content capped.
+  const historyMessages = (Array.isArray(history) ? history : [])
+    .filter((h) => h && (h.role === "user" || h.role === "assistant") && typeof h.content === "string")
+    .slice(-6)
+    .map((h) => ({ role: h.role, content: h.content.slice(0, 500) }));
+
+  return {
+    messages: [
+      { role: "system", content: systemMessage },
+      ...historyMessages,
+      { role: "user", content: message },
+    ],
+    allowedAmounts: new Set(rupeeAmounts(systemMessage)),
+  };
+}
+
+async function callModel(entry, messages) {
+  try {
+    const payload = {
+      model: entry.model,
+      messages,
+      max_tokens: entry.maxTokens,
+      temperature: 0.4,
+    };
+    if (entry.reasoning) payload.reasoning = entry.reasoning;
+
+    const response = await axios.post(OPENROUTER_BASE_URL, payload, {
+      headers: {
+        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://genzrides.vercel.app",
+        "X-Title": "GenZRides AI Assistant",
+      },
+      timeout: entry.timeout,
+    });
+    return response.data?.choices?.[0]?.message?.content?.trim() || null;
+  } catch (error) {
+    const status = error.response?.status;
+    const reason = error.response?.data?.error?.message || error.message;
+    console.error(`OpenRouter error (${entry.model})${status ? ` [${status}]` : ""}:`, reason);
+    return null;
+  }
+}
+
 export async function chat(message, userId = null, history = []) {
   if (!OPENROUTER_API_KEY) {
     return await fallbackChat(message, userId);
   }
 
+  const lang = detectLanguage(message);
+  const anonymous = !userId && (!Array.isArray(history) || history.length === 0);
+  const cacheKey = anonymous ? message.trim().toLowerCase().replace(/\s+/g, " ") : null;
+  if (cacheKey) {
+    const cached = readCache(cacheKey);
+    if (cached) return cached;
+  }
+
+  let context;
   try {
-    const vehicles = await getVehicles();
-    const vehicleContext = buildVehicleContext(vehicles);
-    const systemMessage = SYSTEM_PROMPT.replace("{vehicles_data}", vehicleContext).replace(
-      "{genzrides_knowledge}",
-      KNOWLEDGE
-    );
-
-    // Last few turns so follow-ups ("and for SUV?", "what about return?")
-    // are understood. Sanitized: roles locked, content capped.
-    const historyMessages = (Array.isArray(history) ? history : [])
-      .filter((h) => h && (h.role === "user" || h.role === "assistant") && typeof h.content === "string")
-      .slice(-6)
-      .map((h) => ({ role: h.role, content: h.content.slice(0, 500) }));
-
-    const messages = [
-      { role: "system", content: systemMessage },
-      ...historyMessages,
-      { role: "user", content: message },
-    ];
-
-    const response = await axios.post(
-      OPENROUTER_BASE_URL,
-      {
-        model: MODEL,
-        messages,
-        max_tokens: 1024,
-        temperature: 0.7,
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": "https://genzrides.vercel.app",
-          "X-Title": "GenZRides AI Assistant",
-        },
-        timeout: 30000,
-      }
-    );
-
-    const reply = response.data?.choices?.[0]?.message?.content;
-    if (reply) return reply.trim();
-
-    return await fallbackChat(message, userId);
+    context = await prepareLlmContext(message, userId, history);
   } catch (error) {
-    console.error("OpenRouter API error:", error.message);
+    console.error("AI grounding error:", error.message);
     return await fallbackChat(message, userId);
   }
+
+  for (const entry of MODEL_CHAIN) {
+    const reply = await callModel(entry, context.messages);
+    if (!reply) continue;
+
+    const languageOk = replyFitsLanguage(reply, lang);
+    const amountsOk = usesKnownAmounts(reply, context.allowedAmounts);
+    if (languageOk && amountsOk) {
+      if (cacheKey) writeCache(cacheKey, reply);
+      return reply;
+    }
+    console.warn(
+      `AI reply rejected (${entry.model}) language=${languageOk} amounts=${amountsOk}`
+    );
+  }
+
+  // Every model failed or was unavailable — the deterministic router
+  // still answers from the same real data, just less conversationally.
+  return await fallbackChat(message, userId);
 }
 
 async function fallbackChat(message, userId) {
@@ -527,6 +763,10 @@ async function fallbackChat(message, userId) {
 function cleanPlace(s) {
   return (s || "")
     .replace(/\b(the\s+)?(fares?|prices?|costs?|charges?|rates?|tariffs?|estimates?|estimations?|distances?|durations?)\b/gi, "")
+    // "6-seater", "4 people", "3 pax" are requirements, not places.
+    .replace(/\b\d+\s*-?\s*(?:seaters?|seats?|people|persons|pax|passengers?)\b/gi, " ")
+    .replace(/\b(cab|cabs|taxi|taxis|car|cars|vehicle|vehicles|ride|trip)\b/gi, " ")
+    .replace(/^(?:(?:for|with|need|want|book|get|a|an)\s+)+/i, "")
     .replace(/[?.!,;:'"]+$/g, "")
     .replace(/\s+/g, " ")
     .trim();
@@ -542,11 +782,17 @@ export function extractLocations(message) {
   ];
   for (const p of patterns) {
     const m = text.match(p);
-    if (m) {
-      const from = cleanPlace(m[1]);
-      const to = cleanPlace(m[2]);
-      if (from && to) return { from, to };
+    if (!m) continue;
+    let from = cleanPlace(m[1]);
+    let to = cleanPlace(m[2]);
+    // "How much for a 6-seater to Madurai from Trichy" parses destination
+    // first; flip it so the origin is the side after "from".
+    const reversed = /^(.+?)\s+from\s+(.+)$/i.exec(to);
+    if (reversed) {
+      to = cleanPlace(reversed[1]);
+      from = cleanPlace(reversed[2]) || from;
     }
+    if (from && to) return { from, to };
   }
   return null;
 }

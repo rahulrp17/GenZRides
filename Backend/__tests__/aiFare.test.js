@@ -135,6 +135,20 @@ describe("extractLocations", () => {
       to: "Bangalore",
     });
   });
+
+  it("reads destination-first phrasing and drops seat counts", () => {
+    expect(extractLocations("How much for a 6 seater to Madurai from Trichy?")).toEqual({
+      from: "Trichy",
+      to: "Madurai",
+    });
+  });
+
+  it("drops 'cab'/'taxi' filler from place names", () => {
+    expect(extractLocations("cab fare from Chennai airport to Mahabalipuram")).toEqual({
+      from: "Chennai airport",
+      to: "Mahabalipuram",
+    });
+  });
 });
 
 describe("AI fare fallback (no OpenRouter key in tests)", () => {
