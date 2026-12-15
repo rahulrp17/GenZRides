@@ -3,6 +3,19 @@ import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 
 // A key must exist at import time for the LLM path to be exercised.
+// Only OpenRouter is configured here so the provider chain is deterministic.
+for (const name of [
+  "XAI_API_KEY",
+  "GROK_API_KEY",
+  "GEMINI_API_KEY",
+  "GOOGLE_GENERATIVE_AI_API_KEY",
+  "GOOGLE_AI_API_KEY",
+  "NVIDIA_API_KEY",
+  "NVIDIA_NIM_API_KEY",
+  "AI_PROVIDER_ORDER",
+]) {
+  delete process.env[name];
+}
 process.env.OPENROUTER_API_KEY = "test-openrouter-key";
 
 const mockPost = jest.fn();

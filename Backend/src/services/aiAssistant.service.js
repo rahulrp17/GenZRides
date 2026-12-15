@@ -1,8 +1,8 @@
-import axios from "axios";
 import { getVehicles } from "./vehicle.service.js";
 import { calculateFare } from "./fare.service.js";
 import { getRoute, geocodeAddress } from "./googleMaps.service.js";
 import { getMyBookings } from "./booking.service.js";
+import { buildProviderChain, callProvider } from "./aiProviders.js";
 import {
   detectLanguage,
   normalizeLocations,
@@ -15,31 +15,10 @@ import {
   T,
 } from "./tamilLanguage.js";
 
-const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
-const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1/chat/completions";
-
-/* Model ladder. Free OpenRouter models rotate and get upstream-throttled,
-   so the old hard-coded id silently stopped existing and every chat fell
-   through to the rule-based router. Now: a fast instruct model answers
-   first, a stronger reasoner is attempted if the reply fails the language
-   or "no invented fare" guards below. Reasoning is disabled on the fast
-   model (it is a reasoning model and would otherwise spend the whole token
-   budget thinking). Override either step with env vars. */
-const MODEL_CHAIN = [
-  {
-    model: process.env.OPENROUTER_MODEL || "nvidia/nemotron-3.5-super-vl:free",
-    reasoning: { enabled: false },
-    maxTokens: 800,
-    timeout: 14000,
-  },
-  {
-    model:
-      process.env.OPENROUTER_FALLBACK_MODEL ||
-      "nvidia/nemotron-3-ultra-550b-a55b:free",
-    maxTokens: 1600,
-    timeout: 28000,
-  },
-];
+/* Provider chain (Grok → Gemini → NVIDIA → OpenRouter, whichever keys
+   exist). Free model ids rotate and get throttled, so each provider
+   contributes its own fallback model list; the reply guards below decide
+   whether an answer may be shown. See aiProviders.js for configuration. */
 
 const SYSTEM_PROMPT = `You are GenZRides AI, the cab assistant for GenZRides (Tamil Nadu, Puducherry, Bangalore).
 
@@ -399,36 +378,9 @@ async function prepareLlmContext(message, userId, history) {
   };
 }
 
-async function callModel(entry, messages) {
-  try {
-    const payload = {
-      model: entry.model,
-      messages,
-      max_tokens: entry.maxTokens,
-      temperature: 0.4,
-    };
-    if (entry.reasoning) payload.reasoning = entry.reasoning;
-
-    const response = await axios.post(OPENROUTER_BASE_URL, payload, {
-      headers: {
-        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": "https://genzrides.vercel.app",
-        "X-Title": "GenZRides AI Assistant",
-      },
-      timeout: entry.timeout,
-    });
-    return response.data?.choices?.[0]?.message?.content?.trim() || null;
-  } catch (error) {
-    const status = error.response?.status;
-    const reason = error.response?.data?.error?.message || error.message;
-    console.error(`OpenRouter error (${entry.model})${status ? ` [${status}]` : ""}:`, reason);
-    return null;
-  }
-}
-
 export async function chat(message, userId = null, history = []) {
-  if (!OPENROUTER_API_KEY) {
+  const chain = buildProviderChain();
+  if (!chain.length) {
     return await fallbackChat(message, userId);
   }
 
@@ -448,10 +400,21 @@ export async function chat(message, userId = null, history = []) {
     return await fallbackChat(message, userId);
   }
 
-  for (const entry of MODEL_CHAIN) {
-    const reply = await callModel(entry, context.messages);
-    if (!reply) continue;
+  // Providers whose key/quota is dead are skipped for the rest of the
+  // turn, but their next model id is still tried on a bad-model error.
+  const blocked = new Set();
 
+  for (const attempt of chain) {
+    if (blocked.has(attempt.provider)) continue;
+
+    const result = await callProvider(attempt, context.messages);
+    if (!result.text) {
+      if (result.error) console.error("AI provider error:", result.error);
+      if (result.fatal) blocked.add(attempt.provider);
+      continue;
+    }
+
+    const reply = result.text;
     const languageOk = replyFitsLanguage(reply, lang);
     const amountsOk = usesKnownAmounts(reply, context.allowedAmounts);
     if (languageOk && amountsOk) {
@@ -459,11 +422,11 @@ export async function chat(message, userId = null, history = []) {
       return reply;
     }
     console.warn(
-      `AI reply rejected (${entry.model}) language=${languageOk} amounts=${amountsOk}`
+      `AI reply rejected (${attempt.provider}/${attempt.model}) language=${languageOk} amounts=${amountsOk}`
     );
   }
 
-  // Every model failed or was unavailable — the deterministic router
+  // Every provider failed or was unavailable — the deterministic router
   // still answers from the same real data, just less conversationally.
   return await fallbackChat(message, userId);
 }
