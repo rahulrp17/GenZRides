@@ -9,26 +9,39 @@ import axios from "axios";
    answering even when one vendor is down or throttled.
 
    Providers (first key found wins per provider):
-     grok     XAI_API_KEY / GROK_API_KEY
+     groq     GROQ_API_KEY                (Groq Cloud — fast free Llama/Qwen hosting)
      gemini   GEMINI_API_KEY / GOOGLE_GENERATIVE_AI_API_KEY
      nvidia   NVIDIA_API_KEY / NVIDIA_NIM_API_KEY
+     grok     XAI_API_KEY / GROK_API_KEY   (xAI Grok — not the same as Groq)
      openrouter OPENROUTER_API_KEY
 
-   Order is `AI_PROVIDER_ORDER` (default: grok,gemini,nvidia,openrouter).
-   Per-provider model overrides: GROK_MODEL, GEMINI_MODEL, NVIDIA_MODEL
-   (comma separated to list fallbacks).
+   Order is `AI_PROVIDER_ORDER` (default: gemini,groq,nvidia,grok,openrouter).
+   Per-provider model overrides: GROQ_MODEL, GEMINI_MODEL, NVIDIA_MODEL,
+   GROK_MODEL (comma separated to list fallbacks).
 =========================================================== */
 
 const XAI_ENDPOINT = "https://api.x.ai/v1/chat/completions";
+const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const NVIDIA_ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions";
 const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
 const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 
-const DEFAULT_ORDER = ["grok", "gemini", "nvidia", "openrouter"];
+const DEFAULT_ORDER = ["gemini", "groq", "nvidia", "grok", "openrouter"];
 
 /* Candidate models per provider. Newest ids first; the runner moves to
    the next id when a vendor answers "model not found". */
 const PROVIDERS = {
+  groq: {
+    id: "groq",
+    label: "Groq",
+    style: "openai",
+    keyEnvs: ["GROQ_API_KEY"],
+    endpoint: GROQ_ENDPOINT,
+    modelEnv: "GROQ_MODEL",
+    models: ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+    timeout: 20000,
+    maxTokens: 800,
+  },
   grok: {
     id: "grok",
     label: "xAI Grok",
@@ -59,8 +72,10 @@ const PROVIDERS = {
     endpoint: NVIDIA_ENDPOINT,
     modelEnv: "NVIDIA_MODEL",
     models: [
-      "meta/llama-3.3-70b-instruct",
-      "nvidia/llama-3.3-nemotron-super-49b-v1",
+      "qwen/qwen4-35b-a3b",
+      // Second id only needs to exist and answer fast; glm-5.3-flash and
+      // llama-3.3 either took >100 s or reached end of life upstream.
+      "minimaxai/minimax-m3.1-flash",
     ],
     timeout: 20000,
     maxTokens: 800,

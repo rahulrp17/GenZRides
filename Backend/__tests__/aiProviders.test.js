@@ -11,6 +11,7 @@ const { buildProviderChain, callProvider, extractText, describeChain } =
   await import("../src/services/aiProviders.js");
 
 const KEYS = {
+  GROQ_API_KEY: "groq-test",
   XAI_API_KEY: "xai-test",
   GEMINI_API_KEY: "gemini-test",
   NVIDIA_API_KEY: "nvidia-test",
@@ -25,11 +26,11 @@ describe("buildProviderChain", () => {
     expect(describeChain([])).toMatch(/no AI provider keys/i);
   });
 
-  it("orders providers grok → gemini → nvidia → openrouter by default", () => {
+  it("orders providers gemini → groq → nvidia → grok → openrouter by default", () => {
     const chain = buildProviderChain(envWith());
-    expect(chain[0].provider).toBe("grok");
+    expect(chain[0].provider).toBe("gemini");
     const order = [...new Set(chain.map((c) => c.provider))];
-    expect(order).toEqual(["grok", "gemini", "nvidia", "openrouter"]);
+    expect(order).toEqual(["gemini", "groq", "nvidia", "grok", "openrouter"]);
   });
 
   it("honours AI_PROVIDER_ORDER and skips providers without keys", () => {
@@ -46,10 +47,20 @@ describe("buildProviderChain", () => {
       NVIDIA_NIM_API_KEY: "alias-nvidia",
     });
     expect([...new Set(chain.map((c) => c.provider))]).toEqual([
-      "grok",
       "gemini",
       "nvidia",
+      "grok",
     ]);
+  });
+
+  it("uses Groq Cloud's OpenAI-compatible endpoint and models", () => {
+    const chain = buildProviderChain({ GROQ_API_KEY: "gk", AI_PROVIDER_ORDER: "groq" });
+    expect(chain[0]).toMatchObject({
+      provider: "groq",
+      model: "qwen/qwen3.8-27b",
+      endpoint: "https://api.groq.com/openai/v1/chat/completions",
+      style: "openai",
+    });
   });
 
   it("lets env override which models are tried", () => {
@@ -130,7 +141,7 @@ describe("callProvider request shapes", () => {
     const [url, body, config] = mockPost.mock.calls[0];
     expect(url).toBe("https://integrate.api.nvidia.com/v1/chat/completions");
     expect(config.headers.Authorization).toBe("Bearer nk");
-    expect(body.model).toBe("meta/llama-3.3-70b-instruct");
+    expect(body.model).toBe("qwen/qwen4-35b-a3b");
     expect(body.messages).toBe(messages);
   });
 
