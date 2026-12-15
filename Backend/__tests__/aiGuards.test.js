@@ -152,4 +152,103 @@ describe("LLM path with real routing + guard escalation", () => {
     expect(reply).toMatch(/Pickup enga|sollunga/i);
     expect(reply).not.toMatch(/^Please share your pickup/);
   });
+
+  it("rejects a base + per-km rate card when the asked route has real fares", async () => {
+    const Vehicle = (await import("../src/models/Vehicle.js")).default;
+    const { invalidateCache } = await import("../src/config/redis.js");
+    await Vehicle.create({
+      name: "Guard Sedan",
+      seats: 4,
+      oneWayBaseFare: 100,
+      roundTripBaseFare: 100,
+      oneWayBaseKm: 0,
+      roundTripBaseKm: 0,
+      oneWayPerKm: 12,
+      roundTripPerKm: 12,
+      minimumDistance: 1,
+      isActive: true,
+    });
+    // Earlier tests cached the empty vehicle list for 5 minutes.
+    await invalidateCache("vehicles:*");
+
+    mockGet.mockImplementation(async (url, { params } = {}) => {
+      if (!String(url).includes("geocode")) return { data: {} };
+      const address = String(params?.address || "").toLowerCase();
+      const hit = [
+        { key: "trichy", lat: 10.7905, lng: 78.7047, label: "Tiruchirappalli, Tamil Nadu, India" },
+        { key: "chennai", lat: 13.0827, lng: 80.2707, label: "Chennai, Tamil Nadu, India" },
+      ].find((c) => address.includes(c.key));
+      return {
+        data: {
+          results: hit
+            ? [{ geometry: { location: { lat: hit.lat, lng: hit.lng } }, formatted_address: hit.label }]
+            : [],
+        },
+      };
+    });
+    mockPost.mockImplementation(async (url) => {
+      if (String(url).includes("openrouter.ai")) {
+        // Every amount here is in the prompt (the vehicle rate card), so the
+        // money guard passes — only the route-fare guard can reject it.
+        return openRouterReply("Sedan ₹100 + ₹12/km. Date and pickup time sollunga.");
+      }
+      if (String(url).includes("computeRoutes")) {
+        return { data: { routes: [{ distanceMeters: 330000, duration: "21600s", polyline: {} }] } };
+      }
+      return { data: {} };
+    });
+
+    try {
+      const reply = await chat("Trichy to Chennai cab evlo aagum? 2 peru mattum.");
+      const modelCalls = mockPost.mock.calls.filter(([url]) =>
+        String(url).includes("openrouter.ai")
+      );
+      expect(modelCalls).toHaveLength(2); // both models answered the rate card
+      expect(reply).toMatch(/₹/);
+      expect(reply).not.toMatch(/₹100 \+/); // deterministic router prices the route
+      expect(reply).toMatch(/₹\s?[1-9][\d,]{3}/); // a real 4-digit route fare
+    } finally {
+      await Vehicle.deleteMany({});
+      await invalidateCache("vehicles:*");
+    }
+  });
+
+  it("tells the model which details the customer already gave", async () => {
+    mockGet.mockImplementation(async (url, { params } = {}) => {
+      if (!String(url).includes("geocode")) return { data: {} };
+      const address = String(params?.address || "").toLowerCase();
+      const hit = [
+        { key: "trichy", lat: 10.7905, lng: 78.7047, label: "Tiruchirappalli, Tamil Nadu, India" },
+        { key: "madurai", lat: 9.9252, lng: 78.1198, label: "Madurai, Tamil Nadu, India" },
+      ].find((c) => address.includes(c.key));
+      return {
+        data: {
+          results: hit
+            ? [{ geometry: { location: { lat: hit.lat, lng: hit.lng } }, formatted_address: hit.label }]
+            : [],
+        },
+      };
+    });
+    mockPost.mockImplementation(async (url) => {
+      if (String(url).includes("openrouter.ai")) {
+        return openRouterReply("Innova ready. Unga booking panna sollunga.");
+      }
+      if (String(url).includes("computeRoutes")) {
+        return { data: { routes: [{ distanceMeters: 140000, duration: "10800s", polyline: {} }] } };
+      }
+      return { data: {} };
+    });
+
+    await chat("Naalaiku morning 6 maniku Trichy la irundhu Madurai poganum, Innova venum.");
+
+    const [, body] = mockPost.mock.calls.find(([url]) => String(url).includes("openrouter.ai"));
+    const system = body.messages[0].content;
+    // The prompt must acknowledge what is known so the model stops re-asking.
+    expect(system).toMatch(/CONFIRMED DETAILS/);
+    expect(system).toMatch(/route Tiruchirappalli, Tamil Nadu, India → Madurai, Tamil Nadu, India/);
+    expect(system).toMatch(/date tomorrow/);
+    expect(system).toMatch(/pickup time 6:00/);
+    expect(system).toMatch(/vehicle innova/);
+    expect(system).toMatch(/CUSTOMER LANGUAGE: Tanglish/);
+  });
 });

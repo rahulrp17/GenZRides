@@ -74,14 +74,19 @@ const TANGLISH_CITIES = {
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /* Tamil case suffixes: from (-ilirundhu), to (-kku), at (-il), acc (-ai).
-   Note "க்கு" (doubled-k, as in சென்னைக்கு), not "ுக்கு". */
-const TA_SUFFIX = "(?:யிலிருந்து|லிருந்து|இலிருந்து|க்கு|கு|யில்|இல்|ல்|ஐ)?";
+   Two spellings of "from" matter: "இலிருந்து" (independent vowel, as in
+   "திருச்சியிலிருந்து") and "ிலிருந்து" (vowel sign, as in
+   "கோயம்புத்தூரிலிருந்து"). Note "க்கு" (doubled-k), not "ுக்கு". */
+const TA_SUFFIX = "(?:யிலிருந்து|ிலிருந்து|இலிருந்து|லிருந்து|க்கு|கு|யில்|இல்|ில்|ல்|ஐ)?";
 
 export function normalizeLocations(message) {
   let text = String(message || "");
   const stems = Object.keys(TA_CITIES).sort((a, b) => b.length - a.length);
   for (const stem of stems) {
-    const re = new RegExp(stem + TA_SUFFIX, "g");
+    // The trailing virama is often dropped when a suffix is glued on
+    // ("கோயம்புத்தூரிலிருந்து" vs "கோயம்புத்தூரிலிருந்து"), so make it optional.
+    const flexible = stem.replace(/\u0BCD$/, "\u0BCD?");
+    const re = new RegExp(flexible + TA_SUFFIX, "g");
     text = text.replace(re, TA_CITIES[stem]);
   }
   const variants = Object.keys(TANGLISH_CITIES).sort((a, b) => b.length - a.length);
@@ -117,13 +122,22 @@ export function extractTanglishRoute(message) {
   return { from, to: to.name };
 }
 
+/* Tamil city lookup tolerant of a dropped virama / glued suffix. */
+function lookupTamilCity(text) {
+  const s = String(text || "").trim();
+  if (!s) return null;
+  const variants = [s, `${s}\u0BCD`, `${s.replace(/\u0BBF$/, "")}\u0BCD`];
+  for (const v of variants) if (TA_CITIES[v]) return TA_CITIES[v];
+  return null;
+}
+
 /* Tamil-script "Xil irundhu Ykku" (suffixes carry from/to). */
 export function extractTamilRoute(message) {
   const text = String(message || "");
-  const fromMatch = text.match(/(\S+?)(?:யிலிருந்து|லிருந்து|இலிருந்து)/);
+  const fromMatch = text.match(/(\S+?)(?:யிலிருந்து|ிலிருந்து|இலிருந்து|லிருந்து)/);
   if (!fromMatch) return null;
   const fromStem = fromMatch[1].replace(/^(எனக்கு|எனக்க)?\s*/, "").trim().split(/\s+/).pop();
-  const from = TA_CITIES[fromStem] || cleanPlaceName(fromStem);
+  const from = lookupTamilCity(fromStem) || cleanPlaceName(fromStem);
   const rest = text.slice(fromMatch.index + fromMatch[0].length);
   // Destination = first known Tamil city stem in the remainder.
   let to = null;
@@ -176,8 +190,12 @@ export function extractTamilWhen(message) {
 
   let time = null;
   const clock = text.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
+  // Tanglish/Tamil "6 maniku", "6.30 mani", "மணிக்கு" also carry a clock time.
+  const tamilClock = text.match(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(?:mani|maniku|மணி|மணிக்கு)\b/i);
   if (clock) {
     time = `${clock[1]}${clock[2] ? `:${clock[2]}` : ""} ${clock[3].toUpperCase()}`;
+  } else if (tamilClock) {
+    time = `${tamilClock[1]}:${tamilClock[2] || "00"}`;
   } else if (/morning|kaalaila|காலை/i.test(text)) time = "morning";
   else if (/evening|saayangal|மாலை/i.test(text)) time = "evening";
   else if (/\bnight\b|இரவு/i.test(text)) time = "night";
@@ -194,6 +212,30 @@ export function extractTripTypeMention(message) {
   if (/round[\s-]?trips?/i.test(message)) return "Round Trip";
   if (/one[\s-]?ways?/i.test(message)) return "One Way";
   return null;
+}
+
+/* Canonical English city name for a spoken place, or null. */
+export function canonicalCity(name) {
+  const key = String(name || "").trim().toLowerCase();
+  return TANGLISH_CITIES[key] || null;
+}
+
+/* First two known cities in a message, in reading order. Works for Tamil
+   script, Tanglish and English because normalizeLocations maps every
+   spelling to one English name — e.g. "Trichy to Chennai cab evlo aagum?"
+   and "கோயம்புத்தூரிலிருந்து சென்னைக்கு" both resolve here. */
+export function extractCityPair(message) {
+  const text = normalizeLocations(message);
+  const keys = Object.keys(TANGLISH_CITIES).sort((a, b) => b.length - a.length);
+  const re = new RegExp(`\\b(${keys.map(escapeRegExp).join("|")})\\b`, "gi");
+  const hits = [];
+  let match;
+  while ((match = re.exec(text))) {
+    const city = TANGLISH_CITIES[match[1].toLowerCase()];
+    if (!hits.length || hits[hits.length - 1] !== city) hits.push(city);
+  }
+  if (hits.length < 2) return null;
+  return { from: hits[0], to: hits[1] };
 }
 
 /* Intent signals in Tamil / Tanglish (English covered by main router). */

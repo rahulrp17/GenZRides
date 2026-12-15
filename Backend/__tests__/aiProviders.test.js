@@ -37,7 +37,7 @@ describe("buildProviderChain", () => {
     const chain = buildProviderChain(
       envWith({ AI_PROVIDER_ORDER: "gemini,grok", NVIDIA_API_KEY: "", XAI_API_KEY: "" })
     );
-    expect(chain.map((c) => c.provider)).toEqual(["gemini", "gemini", "gemini"]);
+    expect(chain.map((c) => c.provider)).toEqual(["gemini", "gemini"]);
   });
 
   it("accepts provider key aliases", () => {
@@ -120,7 +120,7 @@ describe("callProvider request shapes", () => {
     expect(result.text).toBe("₹5350");
     const [url, body, config] = mockPost.mock.calls[0];
     expect(url).toBe(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent"
     );
     expect(config.headers["x-goog-api-key"]).toBe("gk");
     expect(body.systemInstruction.parts[0].text).toBe("SYSTEM");
@@ -129,7 +129,9 @@ describe("callProvider request shapes", () => {
       { role: "model", parts: [{ text: "Hello" }] },
       { role: "user", parts: [{ text: "Fare?" }] },
     ]);
-    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
+    // No thinkingConfig unless the model is known to need it: current lite
+    // models do not think, and models that reject thinkingBudget answer 400.
+    expect(body.generationConfig.thinkingConfig).toBeUndefined();
   });
 
   it("posts an OpenAI-compatible body for Grok/NVIDIA/OpenRouter", async () => {

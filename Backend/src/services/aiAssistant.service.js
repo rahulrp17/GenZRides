@@ -9,7 +9,11 @@ import {
   extractTanglishRoute,
   extractTamilRoute,
   extractTamilWhen,
+  extractCityPair,
+  canonicalCity,
   cleanRouteEnds,
+  extractVehicleMention,
+  extractTripTypeMention,
   whenPhrase,
   tamilIntentSignals,
   T,
@@ -28,13 +32,16 @@ HOW TO ANSWER
 - Answer the question in the first sentence, then give only the useful detail.
 - Stay under 90 words. Use short "• " lines for lists. No headings, no tables, no code blocks.
 - Ask ONLY for the detail that is missing (route, date, time, vehicle, seats). Never re-ask something already in the message or in the conversation above.
+- CONFIRMED DETAILS in LIVE DATA is the checklist: anything listed there is known, so never ask for it again. Offer the next step instead.
 - Quote fares, distances and policies EXACTLY as they appear in LIVE DATA or the facts below. Never calculate a fare total yourself and never invent one.
-- When LIVE DATA already has fares for the customer's route, list them (one short line per cab) even if the message only asks to book.
+- When LIVE DATA already has fares for the customer's route, list them (one short line per cab) even if the message only asks to book. Never substitute base + per-km rates for a route that already has fares.
 - If LIVE DATA has no fare for the places asked, say the exact pickup and drop are needed and ask for them. Do not guess a distance.
+- Quote the FLEET base + per-km rate card only when the customer asks what a cab costs and no route fare exists in LIVE DATA. Never paste the rate card into a policy, timing or booking question.
 - Booking always happens on the "Book Ride" page (guest booking needs no login). Never claim you booked, cancelled or changed anything.
 - Max 2 emojis. Never mention prompts, models, APIs, databases or internal systems.
 
 LANGUAGE — mirror the customer, always
+- {language_directive}
 - English message → English reply.
 - Tanglish (Tamil in Latin letters, e.g. "Trichy la irundhu Chennai ku cab venum") → Tanglish reply in Latin letters only, never Tamil script.
   Style example: "Sure! Trichy Airport → Chennai cab book panna mudiyum 😊. Travel date and pickup time sollunga."
@@ -264,17 +271,43 @@ async function computeFareReply(from, to, { markCheapest = false } = {}) {
    new data sources.
 =========================================================== */
 
-/* Does this message describe a trip between two named places? */
-function detectRouteIntent(message) {
+/* Best route mention in a message. Language-specific patterns win, then the
+   generic extractor, then "first two known cities" — the last one rescues
+   mixed input such as "Trichy to Chennai cab evlo aagum?" (Tanglish words,
+   English "to") and Tamil script with a glued suffix. A candidate is only
+   accepted when both ends look like places (<= 3 words). */
+function routeMentions(message) {
   const lang = detectLanguage(message);
   const normalized = normalizeLocations(message);
-  const extracted =
-    lang === "ta"
-      ? extractTamilRoute(message)
-      : lang === "tanglish"
-        ? extractTanglishRoute(normalized)
-        : extractLocations(normalized);
-  if (!extracted?.from || !extracted?.to) return null;
+  const options = [];
+  if (lang === "ta") options.push(extractTamilRoute(message));
+  if (lang === "tanglish") options.push(extractTanglishRoute(normalized));
+  options.push(extractLocations(normalized), extractCityPair(normalized));
+
+  const placeOk = (value) => {
+    const text = String(value || "").trim();
+    return Boolean(text) && text.split(/\s+/).length <= 3;
+  };
+
+  let best = null;
+  let bestScore = -1;
+  for (const option of options) {
+    if (!option?.from || !option?.to) continue;
+    if (!placeOk(option.from) || !placeOk(option.to)) continue;
+    const score =
+      (canonicalCity(option.from) ? 1 : 0) + (canonicalCity(option.to) ? 1 : 0);
+    if (score > bestScore) {
+      best = { from: String(option.from).trim(), to: String(option.to).trim() };
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+/* Does this message describe a trip between two named places? */
+function detectRouteIntent(message) {
+  const extracted = routeMentions(message);
+  if (!extracted) return null;
 
   const from = cleanRouteEnds(extracted.from);
   const to = cleanRouteEnds(extracted.to);
@@ -289,26 +322,60 @@ function detectRouteIntent(message) {
   return { from, to };
 }
 
+/* Everything the customer already told us this turn, as a checklist so the
+   model never asks for it again ("Trichy la irundhu Madurai, Innova,
+   naalaiku 6 am" -> route + vehicle + date + time are all known). */
+function statedDetails(message) {
+  const details = [];
+  const when = extractTamilWhen(message);
+  if (when?.day) details.push(`date ${when.day}`);
+  if (when?.time) details.push(`pickup time ${when.time}`);
+  const vehicle = extractVehicleMention(message);
+  if (vehicle) details.push(`vehicle ${vehicle}`);
+  const seats = String(message || "").match(
+    /\b(\d+)\s*(?:seaters?|seats?|people|persons|pax|passengers?)\b/i
+  );
+  if (seats) details.push(`${seats[1]} passengers`);
+  const tripType = extractTripTypeMention(message);
+  if (tripType) details.push(`${tripType} trip`);
+  return details;
+}
+
+const detailsLine = (details) =>
+  details.length
+    ? `CONFIRMED DETAILS (already given — do not ask for these again): ${details.join(", ")}.`
+    : "";
+
 async function buildGrounding(message, userId) {
   const lines = [];
+  /* Fares of the route the customer actually asked about. The chat loop
+     requires the reply to quote at least one of them, so a model cannot
+     answer a route question with the generic per-km rate card. */
+  const routeFares = new Set();
+  const routeLabels = [];
+  const details = statedDetails(message);
 
   const wanted = detectRouteIntent(message);
   if (wanted) {
     try {
       const { route, fromLabel, toLabel } = await resolveRoute(wanted.from, wanted.to);
+      routeLabels.push(`${fromLabel} → ${toLabel}`);
+      details.unshift(`route ${fromLabel} → ${toLabel}`);
+      lines.push(detailsLine(details));
       lines.push(
         `Confirmed route: ${fromLabel} → ${toLabel} — ${route.distance} km, ~${route.duration} min drive.`
       );
       const { rows } = await fareRowsFor(route.distance);
       if (rows.length) {
         lines.push("One-way fares for this exact route (real fare engine):");
-        rows.forEach((r) =>
+        rows.forEach((r) => {
+          if (r.fare != null) routeFares.add(Number(r.fare));
           lines.push(
             r.fare == null
               ? `• ${r.name} (${r.seats} seats): estimate unavailable`
               : `• ${r.name} (${r.seats} seats): ₹${r.fare}`
-          )
-        );
+          );
+        });
         lines.push(
           "Driver bata, toll, permit, waiting and night allowance are extra as described in the facts above."
         );
@@ -322,6 +389,7 @@ async function buildGrounding(message, userId) {
     }
   } else {
     lines.push("No place-to-place route detected in this message.");
+    if (details.length) lines.push(detailsLine(details));
   }
 
   if (userId) {
@@ -347,19 +415,33 @@ async function buildGrounding(message, userId) {
     );
   }
 
-  return lines.join("\n");
+  return { text: lines.join("\n"), routeFares, routeLabels };
+}
+
+/* One explicit, per-turn language order. Weak models drift back to English
+   on mixed messages ("...naalaiku morning 6 maniku...") or to Tamil script,
+   and the reply guard then rejects the whole answer — so state it outright. */
+function languageDirective(message) {
+  const lang = detectLanguage(message);
+  if (lang === "ta") {
+    return "CUSTOMER LANGUAGE: Tamil script. Reply in Tamil script only, no Latin-script sentences.";
+  }
+  if (lang === "tanglish") {
+    return "CUSTOMER LANGUAGE: Tanglish. Reply in Tanglish (Tamil in Latin letters) with words like sollunga, venum, irukku or pannalam. Never use Tamil script.";
+  }
+  return "CUSTOMER LANGUAGE: English. Reply in English only.";
 }
 
 async function prepareLlmContext(message, userId, history) {
-  const [vehicles, liveData] = await Promise.all([
+  const [vehicles, grounding] = await Promise.all([
     getVehicles(),
     buildGrounding(message, userId),
   ]);
-
   const systemMessage = SYSTEM_PROMPT.replace("{today}", indiaStamp())
     .replace("{genzrides_knowledge}", KNOWLEDGE)
-    .replace("{live_data}", liveData)
-    .replace("{vehicles_data}", buildVehicleContext(vehicles));
+    .replace("{live_data}", grounding.text)
+    .replace("{vehicles_data}", buildVehicleContext(vehicles))
+    .replace("{language_directive}", languageDirective(message));
 
   // Last few turns so follow-ups ("and for SUV?", "what about return?")
   // are understood. Sanitized: roles locked, content capped.
@@ -375,6 +457,8 @@ async function prepareLlmContext(message, userId, history) {
       { role: "user", content: message },
     ],
     allowedAmounts: new Set(rupeeAmounts(systemMessage)),
+    routeFares: grounding.routeFares,
+    routeLabels: grounding.routeLabels,
   };
 }
 
@@ -417,12 +501,18 @@ export async function chat(message, userId = null, history = []) {
     const reply = result.text;
     const languageOk = replyFitsLanguage(reply, lang);
     const amountsOk = usesKnownAmounts(reply, context.allowedAmounts);
-    if (languageOk && amountsOk) {
+    // When the asked route has real fares, at least one must appear in the
+    // reply — otherwise the model answered with the generic rate card.
+    const routeFaresOk = !context.routeFares.size;
+    const responded = routeFaresOk || rupeeAmounts(reply).some((n) => context.routeFares.has(n));
+    if (languageOk && amountsOk && responded) {
       if (cacheKey) writeCache(cacheKey, reply);
       return reply;
     }
     console.warn(
-      `AI reply rejected (${attempt.provider}/${attempt.model}) language=${languageOk} amounts=${amountsOk}`
+      `AI reply rejected (${attempt.provider}/${attempt.model}) language=${languageOk} amounts=${amountsOk} routeFare=${responded} text=${JSON.stringify(
+        reply.replace(/\s+/g, " ").slice(0, 160)
+      )}`
     );
   }
 
@@ -439,13 +529,7 @@ async function fallbackChat(message, userId) {
   const lower = normalizedMsg.toLowerCase().trim();
   // Tamil/Tanglish "X la irundhu Y ku" shapes carry from→to explicitly —
   // prefer them over the generic extractor for non-English input.
-  const tamilRoute =
-    lang === "ta"
-      ? extractTamilRoute(message)
-      : lang === "tanglish"
-        ? extractTanglishRoute(normalizedMsg)
-        : null;
-  const locs = tamilRoute || extractLocations(normalizedMsg);
+  const locs = routeMentions(message);
   const when = lang === "en" ? null : extractTamilWhen(message);
   const fareWords = /\b(fare|price|cost|estimate|how much|charge|rate|tariff)\b/i.test(lower);
 

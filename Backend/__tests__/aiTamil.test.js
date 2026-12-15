@@ -18,12 +18,14 @@ const {
   extractTanglishRoute,
   extractTamilRoute,
   extractTamilWhen,
+  extractCityPair,
 } = await import("../src/services/tamilLanguage.js");
 
 let mongoServer;
 
 const COORDS = {
   chennai: { lat: 13.0827, lng: 80.2707, label: "Chennai, Tamil Nadu, India" },
+  coimbatore: { lat: 11.0168, lng: 76.9558, label: "Coimbatore, Tamil Nadu, India" },
   madurai: { lat: 9.9252, lng: 78.1198, label: "Madurai, Tamil Nadu, India" },
   trichy: { lat: 10.7905, lng: 78.7047, label: "Tiruchirappalli, Tamil Nadu, India" },
 };
@@ -107,6 +109,13 @@ describe("normalizeLocations", () => {
     expect(normalizeLocations("Kovai airport")).toBe("Coimbatore airport");
     expect(normalizeLocations("சென்னைக்கு")).toBe("Chennai");
   });
+
+  it("handles a glued 'from' suffix with the virama dropped", () => {
+    // "கோயம்புத்தூரிலிருந்து" drops the final ் before the case suffix.
+    expect(normalizeLocations("கோயம்புத்தூரிலிருந்து சென்னைக்கு")).toBe(
+      "Coimbatore Chennai"
+    );
+  });
 });
 
 describe("route extraction", () => {
@@ -124,11 +133,38 @@ describe("route extraction", () => {
     });
   });
 
+  it("Tamil-script glued suffix", () => {
+    expect(extractTamilRoute("கோயம்புத்தூரிலிருந்து சென்னைக்கு கேப் கட்டணம் என்ன?")).toEqual({
+      from: "Coimbatore",
+      to: "Chennai",
+    });
+  });
+
   it("relative day + time", () => {
     expect(extractTamilWhen("Naalaiku morning Chennai poganum")).toEqual({
       day: "tomorrow",
       time: "morning",
     });
+  });
+
+  it("Tanglish o'clock time counts as a stated pickup time", () => {
+    expect(extractTamilWhen("Naalaiku morning 6 maniku Madurai poganum")).toEqual({
+      day: "tomorrow",
+      time: "6:00",
+    });
+  });
+});
+
+describe("extractCityPair", () => {
+  it("finds two known cities in mixed Tanglish + English input", () => {
+    expect(extractCityPair("Trichy to Chennai cab evlo aagum? 2 peru mattum.")).toEqual({
+      from: "Trichy",
+      to: "Chennai",
+    });
+  });
+
+  it("returns null when only one city is mentioned", () => {
+    expect(extractCityPair("Is Chennai airport pickup available?")).toBeNull();
   });
 });
 
@@ -159,6 +195,19 @@ describe("end-to-end Tanglish/Tamil fare + booking (mocked HTTP, real DB/APIs)",
     expect(reply).toMatch(/₹/);
     expect(reply).toMatch(/Book Ride/);
     expect(reply).toMatch(/சொல்லுங்க|sollunga/i);
+  }, 30000);
+
+  it("Coimbatore → Chennai in Tamil script resolves the real route", async () => {
+    const reply = await chat("கோயம்புத்தூரிலிருந்து சென்னைக்கு கேப் கட்டணம் என்ன?");
+    expect(reply).toMatch(/₹/);
+    expect(reply).not.toMatch(/₹100 \+/); // rate card, not a route fare
+  }, 30000);
+
+  it("mixed Tanglish + English 'to' route question prices the route", async () => {
+    const reply = await chat("Trichy to Chennai cab evlo aagum? 2 peru mattum.");
+    expect(reply).toMatch(/₹/);
+    expect(reply).toMatch(/330/);
+    expect(reply).not.toMatch(/₹100 \+/); // rate card, not a route fare
   }, 30000);
 
   it("English still replies in English", async () => {

@@ -60,7 +60,10 @@ const PROVIDERS = {
     keyEnvs: ["GEMINI_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY", "GOOGLE_AI_API_KEY"],
     endpoint: GEMINI_ENDPOINT,
     modelEnv: "GEMINI_MODEL",
-    models: ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"],
+    // Probed live: 3.1-flash-lite answers in ~1 s without spending tokens
+    // thinking, while gemini-3.5/3.6/3.7/3.8-flash either think for 40-160 s
+    // or return 503 under load. gemini-2.5-flash is retired for new keys.
+    models: ["gemini-3.1-flash-lite", "gemini-flash-latest"],
     timeout: 20000,
     maxTokens: 900,
   },
@@ -151,6 +154,7 @@ export function buildProviderChain(env = process.env) {
         maxTokens: provider.maxTokens,
         timeout: provider.timeout,
         reasoning: index === 0 ? provider.reasoning : undefined,
+        thinking: provider.thinking,
         endpoint: provider.endpoint,
         extraHeaders: provider.extraHeaders || {},
       });
@@ -164,7 +168,6 @@ function buildBody(attempt, messages) {
   if (attempt.style === "gemini") {
     const system = messages.find((m) => m.role === "system");
     const turns = messages.filter((m) => m.role !== "system");
-    const wantsNoThinking = /flash|2\.0/i.test(attempt.model);
     return {
       ...(system ? { systemInstruction: { parts: [{ text: system.content }] } } : {}),
       contents: turns.map((m) => ({
@@ -174,7 +177,9 @@ function buildBody(attempt, messages) {
       generationConfig: {
         temperature: 0.4,
         maxOutputTokens: attempt.maxTokens,
-        ...(wantsNoThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        // No thinkingConfig by default: current lite models do not think, and
+        // sending thinkingBudget to a model that rejects it returns 400.
+        ...(attempt.thinking ? { thinkingConfig: attempt.thinking } : {}),
       },
     };
   }
